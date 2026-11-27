@@ -4,8 +4,9 @@ const PORT = 3100;
 
 /**
  * End-to-end smoke test of the no-key path: the app as a judge sees it after `docker compose up`.
- * It starts its own server on a throwaway database with both keys forced blank, so a local `.env`
- * cannot change the result.
+ * It builds the app and starts the production server on a throwaway database with both keys forced
+ * blank, so a local `.env` cannot change the result. Stop `npm run dev` first: the build writes
+ * to the same `.next` folder.
  */
 export default defineConfig({
   testDir: "./e2e",
@@ -26,10 +27,10 @@ export default defineConfig({
   ],
   webServer: {
     // Start from an empty database every run, so one run cannot leak orders into the next.
-    command: `node -e "require('fs').rmSync('data/e2e',{recursive:true,force:true})" && npx next dev -p ${PORT}`,
+    command: `node -e "require('fs').rmSync('data/e2e',{recursive:true,force:true})" && npm run build && npx next start -p ${PORT}`,
     url: `http://localhost:${PORT}/api/health`,
     reuseExistingServer: false,
-    timeout: 180_000,
+    timeout: 420_000,
     env: {
       DATA_DIR: "./data/e2e",
       SARVAM_API_KEY: "",
