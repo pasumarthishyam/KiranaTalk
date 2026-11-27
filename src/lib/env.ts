@@ -9,6 +9,8 @@ export interface Env {
   anthropicModel: string;
   rateStaleDays: number;
   dataDir: string;
+  /** Full path to an ffmpeg binary, for machines where it is not on PATH. */
+  ffmpegPath: string | null;
 }
 
 /** `.env.example` placeholders such as "your-sarvam-key-here" count as "not set". */
@@ -34,5 +36,6 @@ export function getEnv(source: Record<string, string | undefined> = process.env)
     anthropicModel: source.ANTHROPIC_MODEL?.trim() || "claude-haiku-5-5",
     rateStaleDays: positiveInt(source.RATE_STALE_DAYS, 3),
     dataDir: source.DATA_DIR?.trim() || "./data",
+    ffmpegPath: source.FFMPEG_PATH?.trim() || null,
   };
 }

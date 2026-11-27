@@ -1,0 +1,141 @@
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { getDb, type Db } from "@/db/client";
+import { buyers, orderLines, orders, shops, type OrderRow, type OrderSource } from "@/db/schema";
+import { computeTotals } from "@/engine";
+import type { DraftLine, ExtractResult, SpeechProviderName, UnderstandingProviderName } from "@/engine/types";
+import type { OrderDTO, OrderSummaryDTO } from "@/lib/api-types";
+import { AppError } from "@/lib/errors";
+import { formatBillNo } from "@/lib/money";
+import { catalogueMap, loadCatalogue } from "./catalogue";
+import { readLineRows, replaceLines, rowToDraft, toLineDTO } from "./lines";
+import { getShop } from "./shop";
+
+/** Saving a new draft order and turning stored orders into DTOs. Shared by orders and buyers. */
+
+export interface NewDraft {
+  buyerId: number | null;
+  source: OrderSource;
+  audioPath: string | null;
+  transcript: string | null;
+  extract: ExtractResult | null;
+  lines: DraftLine[];
+  speechProvider: SpeechProviderName;
+  understandingProvider: UnderstandingProviderName;
+  processingMs: number;
+  now?: number;
+}
+
+/** Saves a draft with the next bill number, all in one transaction. Returns the new order id. */
+export function saveNewDraft(draft: NewDraft, db: Db = getDb()): number {
+  const shop = getShop(db);
+  const totals = computeTotals(draft.lines);
+  return db.transaction(() => {
+    const seq = db
+      .update(shops)
+      .set({ lastBillSeq: sql`${shops.lastBillSeq} + 1` })
+      .where(eq(shops.id, shop.id))
+      .returning({ lastBillSeq: shops.lastBillSeq })
+      .get();
+    if (!seq) throw new AppError("INTERNAL", "Could not number the bill.");
+    const order = db
+      .insert(orders)
+      .values({
+        shopId: shop.id,
+        buyerId: draft.buyerId,
+        billNo: seq.lastBillSeq,
+        source: draft.source,
+        audioPath: draft.audioPath,
+        transcript: draft.transcript,
+        extract: draft.extract,
+        status: "draft",
+        totalPaise: totals.totalPaise,
+        speechProvider: draft.speechProvider,
+        understandingProvider: draft.understandingProvider,
+        processingMs: Math.max(0, Math.round(draft.processingMs)),
+        ...(draft.now === undefined ? {} : { createdAt: draft.now }),
+      })
+      .returning({ id: orders.id })
+      .get();
+    replaceLines(db, order.id, draft.lines);
+    return order.id;
+  });
+}
+
+export function getOrderRow(orderId: number, db: Db = getDb()): OrderRow {
+  const shop = getShop(db);
+  const row = db
+    .select()
+    .from(orders)
+    .where(and(eq(orders.id, orderId), eq(orders.shopId, shop.id)))
+    .get();
+  if (!row) throw new AppError("NOT_FOUND", "No such order.");
+  return row;
+}
+
+export function toOrderDTO(row: OrderRow, db: Db = getDb()): OrderDTO {
+  const shop = getShop(db);
+  const byId = catalogueMap(loadCatalogue(db));
+  const lineRows = readLineRows(db, row.id);
+  const totals = computeTotals(lineRows.map(rowToDraft));
+  const buyer =
+    row.buyerId === null
+      ? undefined
+      : db.select({ id: buyers.id, name: buyers.name }).from(buyers).where(eq(buyers.id, row.buyerId)).get();
+  return {
+    id: row.id,
+    billNo: formatBillNo(row.billNo),
+    buyer: buyer ?? null,
+    source: row.source,
+    status: row.status,
+    transcript: row.transcript,
+    hasAudio: row.audioPath !== null,
+    lines: lineRows.map((line) => toLineDTO(line, byId, shop.language)),
+    totalPaise: totals.totalPaise,
+    canShare: totals.canShare,
+    notAvailable: Array.isArray(row.notAvailable) ? [...row.notAvailable] : [],
+    speechProvider: row.speechProvider as OrderDTO["speechProvider"],
+    understandingProvider: row.understandingProvider as OrderDTO["understandingProvider"],
+    processingMs: row.processingMs,
+    createdAt: row.createdAt,
+    sentAt: row.sentAt,
+  };
+}
+
+/** Rows for "today's orders" and a buyer's history, newest first. */
+export function toOrderSummaries(rows: OrderRow[], db: Db = getDb()): OrderSummaryDTO[] {
+  if (rows.length === 0) return [];
+  const ids = rows.map((row) => row.id);
+  const counts = new Map(
+    db
+      .select({ orderId: orderLines.orderId, n: sql<number>`count(*)` })
+      .from(orderLines)
+      .where(inArray(orderLines.orderId, ids))
+      .groupBy(orderLines.orderId)
+      .all()
+      .map((row) => [row.orderId, Number(row.n)]),
+  );
+  const buyerIds = [...new Set(rows.map((row) => row.buyerId).filter((id): id is number => id !== null))];
+  const names = new Map(
+    buyerIds.length === 0
+      ? []
+      : db
+          .select({ id: buyers.id, name: buyers.name })
+          .from(buyers)
+          .where(inArray(buyers.id, buyerIds))
+          .all()
+          .map((row) => [row.id, row.name]),
+  );
+  return rows.map((row) => ({
+    id: row.id,
+    billNo: formatBillNo(row.billNo),
+    buyerName: row.buyerId === null ? null : (names.get(row.buyerId) ?? null),
+    status: row.status,
+    itemCount: counts.get(row.id) ?? 0,
+    totalPaise: row.totalPaise,
+    createdAt: row.createdAt,
+  }));
+}
+
+export function newestFirst() {
+  return [desc(orders.createdAt), desc(orders.id)];
+}

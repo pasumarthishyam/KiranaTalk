@@ -1,0 +1,59 @@
+import { eq } from "drizzle-orm";
+import { getDb, type Db } from "@/db/client";
+import { items } from "@/db/schema";
+import type { RateUpdate } from "@/engine/types";
+import type { RatesVoiceResult } from "@/lib/api-client";
+import type { RateChangeDTO } from "@/lib/api-types";
+import { catalogueMap, loadCatalogue, mostOrderedItemNames, setShopRate } from "./catalogue";
+import { lineName } from "./lines";
+import { readVoiceInput, type VoiceInput } from "./orders";
+import { getProviders } from "./providers";
+import { getShop } from "./shop";
+
+/**
+ * "pappu 150, oil 135": sets the shop rate of each item named, and nothing else. A rate is per
+ * the unit said, else the item's default unit; an item said twice keeps the last rate.
+ */
+export async function applyRatesByVoice(input: VoiceInput, db: Db = getDb()): Promise<RatesVoiceResult> {
+  const shop = getShop(db);
+  const heard = await readVoiceInput(input, () => mostOrderedItemNames(50, db), db);
+  const catalogue = loadCatalogue(db);
+  const { understanding } = getProviders();
+  const { value: updates } = await understanding.extractRates({
+    text: heard,
+    lang: shop.language,
+    catalogue,
+  });
+
+  const byId = catalogueMap(catalogue);
+  const latest = new Map<number, RateUpdate>();
+  for (const update of updates) {
+    if (byId.has(update.itemId) && Number.isInteger(update.ratePaise) && update.ratePaise > 0) {
+      latest.set(update.itemId, update);
+    }
+  }
+
+  const now = Date.now();
+  const changes: RateChangeDTO[] = [];
+  db.transaction(() => {
+    for (const update of latest.values()) {
+      const item = byId.get(update.itemId);
+      if (!item) continue;
+      // A rate counts only for its unit, so "oil 135 per litre" moves the item to litres.
+      const unit = update.unit ?? item.defaultUnit;
+      if (unit !== item.defaultUnit) {
+        db.update(items).set({ defaultUnit: unit }).where(eq(items.id, item.id)).run();
+      }
+      setShopRate(item.id, update.ratePaise, db, now);
+      changes.push({
+        itemId: item.id,
+        name: lineName(item.id, item.nameEn, byId, shop.language),
+        oldRatePaise: unit === item.defaultUnit ? item.ratePaise : null,
+        newRatePaise: update.ratePaise,
+        unit,
+        heard: update.heard,
+      });
+    }
+  });
+  return { heard, changes };
+}
