@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "1673783a-c220-4394-a3f0-8aa7c6fab3ba",
+  "id": "ca6c9301-7ecd-4819-88bb-54cb5f451daa",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "buyer_items": {
@@ -534,6 +534,13 @@
         },
         "transcript": {
           "name": "transcript",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "extract": {
+          "name": "extract",
           "type": "text",
           "primaryKey": false,
           "notNull": false,

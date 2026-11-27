@@ -74,6 +74,7 @@ CREATE TABLE `orders` (
 	`source` text NOT NULL,
 	`audio_path` text,
 	`transcript` text,
+	`extract` text,
 	`status` text DEFAULT 'draft' NOT NULL,
 	`total_paise` integer DEFAULT 0 NOT NULL,
 	`speech_provider` text NOT NULL,

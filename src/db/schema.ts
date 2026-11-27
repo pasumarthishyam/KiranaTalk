@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
-import type { LineFlag, RateType, Unit } from "@/engine/types";
+import type { ExtractResult, LineFlag, RateType, Unit } from "@/engine/types";
 
 /**
  * Data model from spec section 6.
@@ -93,6 +93,8 @@ export const orders = sqliteTable(
     source: text("source").$type<OrderSource>().notNull(),
     audioPath: text("audio_path"),
     transcript: text("transcript"),
+    /** What the understanding provider returned, kept so the draft can be rebuilt when the buyer is picked. */
+    extract: text("extract", { mode: "json" }).$type<ExtractResult>(),
     status: text("status").$type<OrderStatus>().notNull().default("draft"),
     totalPaise: integer("total_paise").notNull().default(0),
     speechProvider: text("speech_provider").notNull(),
