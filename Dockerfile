@@ -7,7 +7,7 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 # ---- build: install, compile, then drop dev dependencies ----
 FROM base AS build
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json .npmrc ./
 RUN npm ci --no-audit --no-fund
 # Fail here, with a clear message, if the SQLite binding does not load on this platform.
 RUN node -e "require('better-sqlite3')(':memory:').prepare('select 1').get(); console.log('sqlite ok')"
