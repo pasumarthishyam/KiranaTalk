@@ -122,27 +122,27 @@ export function NewOrderSheet({ open, onOpenChange, buyerId, buyerName, voiceMod
         </form>
       ) : (
         <div className="flex flex-col items-center gap-4">
-          <MicButton
-            state={micStateOf(voice, busy)}
-            level={voice.level}
-            seconds={voice.seconds}
-            onPress={toggleMic}
-            labels={{
-              idle: t("buyers.sayOrder"),
-              listening: t("voice.tapToStop"),
-              working: t("voice.working"),
-            }}
-          />
-          <p
-            aria-live="polite"
-            className="min-h-[1.5em] w-full rounded-control text-center text-item text-ink"
-          >
-            {heard ? (
-              heard
-            ) : voice.state === "idle" && !problem ? (
-              <span className="text-body text-ink-mute">{t("voice.tapToSpeak")}</span>
-            ) : null}
-          </p>
+          {/* Mic, label and caption as one group, spaced as the hero mic on Home. */}
+          <div className="flex w-full flex-col items-center">
+            <MicButton
+              state={micStateOf(voice, busy)}
+              level={voice.level}
+              seconds={voice.seconds}
+              onPress={toggleMic}
+              labels={{
+                idle: t("buyers.sayOrder"),
+                listening: t("voice.tapToStop"),
+                working: t("voice.working"),
+              }}
+            />
+            <p aria-live="polite" className="min-h-6 w-full text-center text-item text-ink">
+              {heard ? (
+                heard
+              ) : voice.state === "idle" && !problem ? (
+                <span className="text-caption text-ink-mute">{t("voice.tapToSpeak")}</span>
+              ) : null}
+            </p>
+          </div>
           {voice.error ? (
             <VoiceProblem
               className="w-full"

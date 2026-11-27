@@ -56,7 +56,8 @@ export function Sheet({
           onOpenAutoFocus={(event) => {
             event.preventDefault();
             const opener = document.activeElement;
-            returnFocusRef.current = opener instanceof HTMLElement && opener !== document.body ? opener : null;
+            returnFocusRef.current =
+              opener instanceof HTMLElement && opener !== document.body ? opener : null;
             contentRef.current?.focus({ preventScroll: true });
           }}
           // Radix returns focus to a Dialog.Trigger, and our sheets are opened without one: hand focus
@@ -77,7 +78,7 @@ export function Sheet({
           <div aria-hidden className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-rule-strong" />
           <div className="flex shrink-0 items-start gap-2 px-5 pb-3 pt-3">
             <div className="min-w-0 flex-1 pt-1">
-              <Drawer.Title className="text-title font-semibold text-ink">{title}</Drawer.Title>
+              <Drawer.Title className="text-title font-semibold text-balance text-ink">{title}</Drawer.Title>
               {description ? (
                 <Drawer.Description className="mt-1 text-body text-ink-mute">
                   {description}

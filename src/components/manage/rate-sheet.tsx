@@ -67,7 +67,7 @@ function RateForm({ item, onSaved }: { item: ItemDTO; onSaved: (item: ItemDTO) =
       <NumberField
         label={t("rates.rateLabel")}
         prefix="₹"
-        suffix={t("rates.perUnit", { unit: t(`units.${item.defaultUnit}`) })}
+        suffix={t("draft.ratePer", { unit: t(`units.${item.defaultUnit}`) })}
         value={rate}
         onChange={(event) => {
           setRate(event.target.value);

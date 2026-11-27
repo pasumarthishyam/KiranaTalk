@@ -24,6 +24,8 @@ Try it in three taps: **Sample order** (నమూనా ఆర్డర్) → 
 
 ![Home, draft bill and the bill image](docs/screenshots/strip.png)
 
+More: [Home](docs/screenshots/home.png) · [Draft bill](docs/screenshots/draft.png) · [Bill screen](docs/screenshots/bill-screen.png) · [Bill image](docs/screenshots/bill.png) · [Desktop](docs/screenshots/desktop.png)
+
 ## What works without keys
 
 | Feature                                                                      | With no keys                                                                                  |

@@ -37,7 +37,8 @@ function Figure({ value, unit }: { value: string; unit?: string }) {
   return (
     <span className="num text-total font-bold text-ink">
       {value}
-      {unit ? <span className="ml-0.5 text-title font-semibold text-ink-soft">{unit}</span> : null}
+      {/* The unit is a word in Telugu and Hindi: the sans stack (not the digit face) and a real gap. */}
+      {unit ? <span className="ml-1 font-sans text-title font-semibold text-ink-soft">{unit}</span> : null}
     </span>
   );
 }

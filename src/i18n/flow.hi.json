@@ -33,6 +33,7 @@
     "asideStep2": "सुझाया गया ग्राहक चुनिए।",
     "asideStep3": "बिल भेजिए दबाइए।",
     "asideStatus": "अभी चल रहा है",
+    "asideSwitch": "हर स्क्रीन अंग्रेज़ी में देखने के लिए ऊपर {lang} दबाइए।",
     "statusSpeechSarvam": "वॉइस नोट और कॉल को Sarvam स्पीच-टू-टेक्स्ट लिखता है।",
     "statusSpeechBrowser": "माइक ब्राउज़र की वॉइस टाइपिंग से चलता है। ऑडियो फ़ाइलों के लिए Sarvam की चाहिए।",
     "statusMatchClaude": "सामान Claude पहचानता है।",

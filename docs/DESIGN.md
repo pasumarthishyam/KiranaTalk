@@ -49,7 +49,9 @@ Colour is never the only signal: every mark also has words or an icon.
 
 Top-level screens share a bottom tab bar with four tabs: Orders (`/`), Buyers (`/buyers`), Rates (`/rates`), More (`/more`). Each tab is an icon over a label, at least 56 px tall, the active one in `pen`. Screens inside the order flow (buyer pick, draft, bill) and onboarding have no tab bar: they have a back arrow and their own bottom action bar. A header title takes at most two lines, balanced so neither is a lone word, and is clipped after that; never a one-line ellipsis, which cuts Telugu names mid-letter. When a bar holds two actions whose labels would wrap side by side, they stack full width with the primary on top.
 
-On wide screens the app is a 480 px column centred on `paper-deep` with a hairline border, like a sheet on a desk. Sheets and toasts centre on that column, not on the window. A short note sits beside the column on the screens a judge opens from a laptop, so a desktop screenshot explains itself: Home (what this is, the three-tap demo, which providers are running), the draft (how to read it, with the five line marks drawn as they appear on the rows) and the Bill (this is the exact image the buyer receives).
+On wide screens the app is a 480 px column centred on `paper-deep` with a hairline border, like a sheet on a desk. Sheets and toasts centre on that column, not on the window. A short note sits beside the column on the screens a judge opens from a laptop, so a desktop screenshot explains itself: Home (what this is, the three-tap demo, which providers are running), the draft (how to read it, with the five line marks drawn as they appear on the rows) and the Bill (this is the exact image the buyer receives). In a Telugu or Hindi shop the Home note gives the three taps in English, each naming the label to tap as it appears on screen (a small tag in the shop's script), and shows where to switch the app to English: a judge who reads neither script can still follow the demo.
+
+Sheet titles, like header titles, wrap to balanced lines, so a buyer's name is not split with one word left alone.
 
 A banner's action sits under its text, lined up with it, never beside it: beside it, the text was squeezed into a column three or four lines tall.
 
@@ -59,7 +61,7 @@ A banner's action sits under its text, lined up with it, never beside it: beside
 
 Top to bottom:
 
-1. Header: shop name (title weight 600, at most two balanced lines) on the left; a language button on the right showing the current language name with a globe icon. It opens a sheet with three large options: తెలుగు, हिन्दी, English.
+1. Header: shop name (title weight 600, at most two balanced lines) on the left; a language button on the right: a white bordered pill (40 px inside a 48 px target) with a globe, the current language name and a chevron, so it reads as a picker even to someone who cannot read the name. It opens a sheet with three large options: తెలుగు, हिन्दी, English.
 2. Demo banner, only when a key is missing: one quiet `pen-wash` strip with the demo sentence.
 3. Hero: the 96 px mic, centred, with "Say the order" beneath it in title size and "Tap and speak" as a caption.
 4. Three equal tiles in a row (icon above a short label, 76 px tall, white, hairline): "Voice note", "Paste a list", "Sample order".
@@ -116,7 +118,7 @@ Buyer page: name as the title. Two actions at the top, stacked full width: prima
 
 ### Rates `/rates`
 
-A sticky search field. Filter chips: All, Needs rate, Old. A ruled list: item name, unit in caption size, the rate on the right (`num`); a missing rate is a red outlined "Rate?" pill and an old changing rate has the clock mark. Tapping a row opens a sheet: rate field, "Fixed" or "Changing" switch, "Save". A bottom bar holds the compact mic and "Say rate changes" with the example "pappu 150, oil 135". After speaking, a sheet lists what changed ("Toor dal ₹140 → ₹150"); a rate said at its current value is listed apart under "Same as before" and not counted as a change.
+A sticky search field. Filter chips: All, Needs rate, Old. A ruled list: item name, unit in caption size, the rate on the right (`num`); a missing rate is a red outlined "Rate?" pill and an old changing rate has the clock mark. Tapping a row opens a sheet: rate field ("₹ 150 / kg", the same suffix as the line sheet and onboarding review; "per kg" is only the caption under an item name), "Fixed" or "Changing" switch, "Save". A bottom bar holds the compact mic and "Say rate changes" with the example "pappu 150, oil 135". After speaking, a sheet lists what changed ("Toor dal ₹140 → ₹150"); a rate said at its current value is listed apart under "Same as before" and not counted as a change.
 
 ### More `/more`
 

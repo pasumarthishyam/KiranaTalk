@@ -109,7 +109,8 @@ export function ItemsStep({ headingRef, items, onAdd, voiceMode }: ItemsStepProp
           {!voice.supported ? <Banner>{t("voice.notSupported")}</Banner> : null}
           <TextField
             label={t("onboarding.typeItemsLabel")}
-            placeholder={t("onboarding.samplePhrase")}
+            // No placeholder: the sample phrase is in the card right above, and repeated here it was
+            // cut off mid-letter at the field's edge.
             value={typed}
             onChange={(event) => setTyped(event.target.value)}
             autoComplete="off"

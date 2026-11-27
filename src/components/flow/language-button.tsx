@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Globe } from "lucide-react";
+import { Check, ChevronDown, Globe } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { failureText } from "@/components/shared/voice";
@@ -50,10 +50,15 @@ export function LanguageButton({ current }: { current: Lang }) {
           setOpen(true);
         }}
         aria-label={t("home.languageButton", { lang: LANG_NAMES[current] })}
-        className="inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-1.5 rounded-control px-3 text-body font-semibold text-pen transition-colors duration-150 hover:bg-pen-wash active:bg-pen-ring"
+        // A 48 px target around a bordered 40 px pill: it reads as a picker (globe, name, chevron)
+        // even to someone who cannot read the language name in it.
+        className="group inline-flex min-h-12 shrink-0 cursor-pointer items-center rounded-control pr-2 pl-1"
       >
-        <Globe size={20} strokeWidth={2.1} aria-hidden />
-        <span lang={current}>{LANG_NAMES[current]}</span>
+        <span className="inline-flex h-10 items-center gap-1.5 rounded-control border border-rule-strong bg-card pr-2 pl-2.5 text-body font-semibold text-pen transition-colors duration-150 group-hover:bg-pen-wash group-active:bg-pen-ring">
+          <Globe size={18} strokeWidth={2.1} aria-hidden />
+          <span lang={current}>{LANG_NAMES[current]}</span>
+          <ChevronDown size={16} strokeWidth={2.2} aria-hidden className="text-ink-mute" />
+        </span>
       </button>
       <Sheet
         open={open}

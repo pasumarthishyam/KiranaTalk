@@ -33,6 +33,7 @@
     "asideStep2": "Pick the suggested buyer.",
     "asideStep3": "Tap Share bill.",
     "asideStatus": "Running now",
+    "asideSwitch": "To read every screen in English, tap {lang} at the top.",
     "statusSpeechSarvam": "Voice notes and calls are written down by Sarvam speech-to-text.",
     "statusSpeechBrowser": "The mic uses the browser’s voice typing. Audio files need a Sarvam key.",
     "statusMatchClaude": "Items are matched by Claude.",
@@ -141,6 +142,6 @@
     "markPacked": "Mark packed",
     "missingTitle": "This order is not here",
     "missingBody": "It may have been removed. Start a new one from Orders.",
-    "backToOrders": "Back to orders"
+    "backToOrders": "Back to Orders"
   }
 }

@@ -141,7 +141,7 @@ function ItemForm({
       <NumberField
         label={t("rates.rateLabel")}
         prefix="₹"
-        suffix={t("rates.perUnit", { unit: t(`units.${unit}`) })}
+        suffix={t("draft.ratePer", { unit: t(`units.${unit}`) })}
         value={rate}
         onChange={(event) => {
           setRate(event.target.value);
