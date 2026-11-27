@@ -1,0 +1,107 @@
+import type { ReactNode } from "react";
+import { cx } from "./cx";
+
+export interface HeaderProps {
+  /** Screen title or shop name. */
+  title: ReactNode;
+  /** A small line under the title, e.g. the date or "Demo shop". */
+  subtitle?: ReactNode;
+  /** Left of the title, usually a back IconButton. */
+  leading?: ReactNode;
+  /** Right side: IconButtons, a language switch. */
+  actions?: ReactNode;
+  className?: string;
+}
+
+/** The sticky top bar of a screen. */
+export function Header({ title, subtitle, leading, actions, className }: HeaderProps) {
+  return (
+    <header
+      className={cx(
+        "sticky top-0 z-30 flex min-h-16 items-center gap-1 border-b border-rule bg-paper/95 py-2 pr-2 backdrop-blur-sm supports-[backdrop-filter]:bg-paper/85 lg:rounded-t-[13px]",
+        leading ? "pl-1" : "pl-4",
+        className,
+      )}
+    >
+      {leading ? <div className="flex shrink-0 items-center">{leading}</div> : null}
+      <div className="flex min-w-0 flex-1 flex-col justify-center">
+        <h1 className="break-words text-title font-semibold text-ink">{title}</h1>
+        {subtitle ? <p className="break-words text-caption text-ink-mute">{subtitle}</p> : null}
+      </div>
+      {actions ? <div className="flex shrink-0 items-center gap-1">{actions}</div> : null}
+    </header>
+  );
+}
+
+export interface BottomBarProps {
+  children: ReactNode;
+  className?: string;
+}
+
+/**
+ * The sticky action bar at the bottom of a screen, within thumb reach. Clears the phone's gesture
+ * bar. Stack several actions with a flex column in `children`.
+ */
+export function BottomBar({ children, className }: BottomBarProps) {
+  return (
+    <div
+      className={cx(
+        "sticky bottom-0 z-30 border-t border-rule bg-paper/95 px-4 pt-3 pb-safe backdrop-blur-sm supports-[backdrop-filter]:bg-paper/85 lg:rounded-b-[13px]",
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
+export interface AppShellProps {
+  /** Usually a `<Header />`. */
+  header?: ReactNode;
+  children: ReactNode;
+  /** Usually a `<BottomBar />`. */
+  bottomBar?: ReactNode;
+  /** Desktop only: a short note shown to the right of the app column. Hidden on phones. */
+  aside?: ReactNode;
+  /** `lang` of the screen content. */
+  lang?: string;
+  className?: string;
+  /** Classes for the scrollable content area. Default padding is 16 px sides, 16 px top, 32 px bottom. */
+  contentClassName?: string;
+}
+
+/**
+ * The page frame. Phones: a full-width paper column with a sticky header, scrolling content and an
+ * optional sticky action bar. Desktop (lg+): the same column, at most 480 px, centred on the deeper
+ * paper with a fine border so it reads as one sheet, and the `aside` note to its right.
+ */
+export function AppShell({
+  header,
+  children,
+  bottomBar,
+  aside,
+  lang,
+  className,
+  contentClassName,
+}: AppShellProps) {
+  return (
+    <div
+      lang={lang}
+      className={cx(
+        "min-h-dvh bg-paper text-ink lg:grid lg:grid-cols-[minmax(0,1fr)_480px_minmax(0,1fr)] lg:gap-10 lg:bg-paper-deep lg:px-8 lg:py-8",
+        className,
+      )}
+    >
+      <div className="flex min-h-dvh w-full flex-col bg-paper lg:col-start-2 lg:min-h-[calc(100dvh-4rem)] lg:rounded-card lg:border lg:border-rule lg:shadow-card">
+        {header}
+        <main className={cx("flex-1 px-4 pt-4 pb-8", contentClassName)}>{children}</main>
+        {bottomBar}
+      </div>
+      {aside ? (
+        <aside className="hidden lg:col-start-3 lg:block lg:max-w-[300px] lg:self-start lg:pt-4 lg:sticky lg:top-8">
+          <div className="border-l-2 border-rule-strong pl-4 text-body text-ink-soft">{aside}</div>
+        </aside>
+      ) : null}
+    </div>
+  );
+}

@@ -1,0 +1,77 @@
+import Link from "next/link";
+import { CircleExclamationPoint, Info, TriangleExclamationPoint, type LucideIcon } from "lucide-react";
+import type { ReactNode } from "react";
+import { cx } from "./cx";
+
+export type BannerTone = "info" | "warning" | "error";
+
+export interface BannerAction {
+  label: string;
+  onClick?: () => void;
+  href?: string;
+}
+
+export interface BannerProps {
+  tone?: BannerTone;
+  /** One line, two at most. */
+  children: ReactNode;
+  action?: BannerAction;
+  /** Replaces the tone's icon. */
+  icon?: LucideIcon;
+  className?: string;
+}
+
+const TONES: Record<BannerTone, { box: string; icon: string; action: string; Icon: LucideIcon }> = {
+  info: {
+    box: "border-pen-ring bg-pen-wash text-ink",
+    icon: "text-pen",
+    action: "text-pen hover:bg-pen-ring active:bg-pen-ring",
+    Icon: Info,
+  },
+  warning: {
+    box: "border-marker-deep bg-marker text-marker-ink",
+    icon: "text-marker-ink",
+    action: "text-marker-ink hover:bg-marker-deep/40 active:bg-marker-deep/60",
+    Icon: TriangleExclamationPoint,
+  },
+  error: {
+    box: "border-stamp/30 bg-stamp-wash text-stamp-deep",
+    icon: "text-stamp",
+    action: "text-stamp-deep hover:bg-stamp/10 active:bg-stamp/15",
+    Icon: CircleExclamationPoint,
+  },
+};
+
+/** A quiet notice: icon, a line of text and an optional action. Errors are announced at once. */
+export function Banner({ tone = "info", children, action, icon, className }: BannerProps) {
+  const style = TONES[tone];
+  const Icon = icon ?? style.Icon;
+  const actionClasses = cx(
+    "-my-2 -mr-2 inline-flex min-h-12 shrink-0 cursor-pointer items-center rounded-control px-3 text-body font-semibold transition-colors duration-150",
+    style.action,
+  );
+
+  return (
+    <div
+      role={tone === "error" ? "alert" : "status"}
+      className={cx("flex items-center gap-3 rounded-control border px-4 py-3", style.box, className)}
+    >
+      <Icon
+        size={20}
+        strokeWidth={2.1}
+        aria-hidden
+        className={cx("shrink-0 self-start mt-0.5", style.icon)}
+      />
+      <div className="min-w-0 flex-1 text-body">{children}</div>
+      {action?.href !== undefined ? (
+        <Link href={action.href} className={actionClasses}>
+          {action.label}
+        </Link>
+      ) : action ? (
+        <button type="button" onClick={action.onClick} className={actionClasses}>
+          {action.label}
+        </button>
+      ) : null}
+    </div>
+  );
+}
