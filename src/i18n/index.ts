@@ -1,13 +1,23 @@
 import type { Lang } from "@/engine/types";
-import en from "./en.json";
-import hi from "./hi.json";
-import te from "./te.json";
+import coreEn from "./en.json";
+import flowEn from "./flow.en.json";
+import flowHi from "./flow.hi.json";
+import flowTe from "./flow.te.json";
+import coreHi from "./hi.json";
+import manageEn from "./manage.en.json";
+import manageHi from "./manage.hi.json";
+import manageTe from "./manage.te.json";
+import coreTe from "./te.json";
 
 /**
- * UI copy lives in `en.json`, `te.json` and `hi.json`; components never hardcode text (spec 9).
- * `en.json` defines the key set. The other two must have the same shape, which the type check
- * enforces through `Dictionary`, so a missing translation fails `npm run typecheck`.
+ * UI copy lives in JSON files; components never hardcode text (spec 9). Each language has three
+ * files: `<lang>.json` (shared copy and the bill), `flow.<lang>.json` (the order-to-bill screens)
+ * and `manage.<lang>.json` (buyers, rates, stats, settings, onboarding). Top-level keys are unique
+ * across the three. English defines the key set; Telugu and Hindi must have the same shape, which
+ * the type check enforces through `Dictionary`, so a missing translation fails `npm run typecheck`.
  */
+const en = { ...coreEn, ...flowEn, ...manageEn };
+
 export type Dictionary = typeof en;
 
 type Leaves<T, Prefix extends string = ""> = {
@@ -17,7 +27,11 @@ type Leaves<T, Prefix extends string = ""> = {
 /** Every valid key, e.g. "home.sayOrder". */
 export type MessageKey = Leaves<Dictionary>;
 
-const dictionaries: Record<Lang, Dictionary> = { en, te: te satisfies Dictionary, hi: hi satisfies Dictionary };
+const dictionaries: Record<Lang, Dictionary> = {
+  en,
+  te: { ...coreTe, ...flowTe, ...manageTe } satisfies Dictionary,
+  hi: { ...coreHi, ...flowHi, ...manageHi } satisfies Dictionary,
+};
 
 export const LANG_NAMES: Record<Lang, string> = { te: "తెలుగు", hi: "हिन्दी", en: "English" };
 

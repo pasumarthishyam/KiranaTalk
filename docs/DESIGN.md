@@ -1,0 +1,136 @@
+# Design system and screens: "Bill book"
+
+Kirana Talk looks like the thing it replaces: an Indian bill book. Paper, blue ballpoint ink, a red stamped serial number, a yellow highlighter. The retailer already trusts that object; the app borrows its calm and its clarity.
+
+This file is the reference for anyone building or reviewing a screen. Tokens live in `src/app/globals.css`; components live in `src/components/ui`.
+
+## Principles
+
+1. **Voice first.** The mic is the largest thing on any screen that takes input. Typing is always possible and never required.
+2. **The bill is the hero.** Screens are quiet so the list of items and the total carry the weight.
+3. **Never guess silently.** A doubtful line is highlighted and shows the words that were heard. He decides.
+4. **One thumb, one glance.** The primary action sits at the bottom. A tap target is at least 48 px. A screen answers one question.
+5. **No dead ends.** Listening, working, nothing heard, key not set, offline and empty all have a designed state with a next step.
+6. **His language.** Telugu, Hindi or English everywhere, including the bill. Digits are always Western (0 to 9), set in tabular figures.
+
+## Tokens
+
+| Role | Token (Tailwind class stem) | Value |
+| --- | --- | --- |
+| Page behind the sheet (desktop) | `paper-deep` | `#F1EBDB` |
+| App background | `paper` | `#FAF6EC` |
+| Cards, lists, bottom bar | `card` | `#FFFFFF` |
+| Hairlines | `rule`, `rule-strong` | `#E5DFD0`, `#C9C2AE` |
+| Text | `ink`, `ink-soft`, `ink-mute` | `#16233F`, `#414B60`, `#5E6370` |
+| Primary actions, mic, links, "changed" | `pen`, `pen-deep`, `pen-wash`, `pen-ring` | `#1F3FA6` family |
+| Bill number, rate problems, recording | `stamp`, `stamp-deep`, `stamp-wash` | `#C22F2F` family |
+| Unclear lines | `marker`, `marker-deep`, `marker-ink` | `#FFF1BF` family |
+| Share only | `send`, `send-deep`, `send-wash`, `send-ink` | `#128C4B` family |
+
+Type: `text-caption` 13 px, `text-body` 16 px, `text-item` 17 px, `text-title` 20 px, `text-total` 28 px. Weights 400, 500, 600, 700. Latin and digits are Inter; Telugu is Noto Sans Telugu; Hindi is Noto Sans Devanagari. Amounts, quantities, bill numbers and times use the `num` utility.
+
+Space on an 8 px rhythm: 16 px screen gutters, 12 px between cards, 24 px between sections. Radii: 12 px controls, 14 px cards, 22 px sheets, full for the mic and chips. Elevation is a hairline plus `shadow-card`; only sheets and toasts float.
+
+Colour is never the only signal: every mark also has words or an icon.
+
+## Line marks on a draft bill
+
+| Flag | Look | Words |
+| --- | --- | --- |
+| `unclear` | Whole row filled with `marker` | "Heard: “…”" in `marker-ink` under the name |
+| `changed` | Blue chip (`pen-wash`, `pen`) after the quantity | "usually 2" |
+| `qty_assumed` | Neutral chip | "usual quantity" |
+| `rate_missing` | Rate shown as a red outlined pill, amount shown as a dash | "Rate?" |
+| `rate_old` | Rate in a red outlined pill with a clock icon | "old rate" |
+
+## Navigation
+
+Top-level screens share a bottom tab bar with four tabs: Orders (`/`), Buyers (`/buyers`), Rates (`/rates`), More (`/more`). Each tab is an icon over a label, at least 56 px tall, the active one in `pen`. Screens inside the order flow (buyer pick, draft, bill) and onboarding have no tab bar: they have a back arrow and their own bottom action bar.
+
+On wide screens the app is a 480 px column centred on `paper-deep` with a hairline border, like a sheet on a desk. Home shows a short note beside the column that explains the demo, so a desktop screenshot explains itself.
+
+## Screens
+
+### Home `/`
+
+Top to bottom:
+
+1. Header: shop name (title weight 600, one line, truncated) on the left; a language button on the right showing the current language name with a globe icon. It opens a sheet with three large options: తెలుగు, हिन्दी, English.
+2. Demo banner, only when a key is missing: one quiet `pen-wash` strip with the demo sentence.
+3. Hero: the 96 px mic, centred, with "Say the order" beneath it in title size and "Tap and speak" as a caption.
+4. Three equal tiles in a row (icon above a short label, 76 px tall, white, hairline): "Voice note", "Paste a list", "Sample order".
+5. Section label "Today's orders", then a ruled white list. Row: buyer name (or "No buyer yet"), a caption "9 items · ₹2,750", the status chip and the time on the right. Empty: a small empty state, "No orders yet today", with a "Try a sample order" action.
+6. Tab bar.
+
+States:
+
+- **Listening.** The mic turns stamp red with a level ring and a timer. The tiles and list give way to a white "heard so far" card where the interim words appear in item size. Below it a ghost "Cancel". Tapping the mic stops.
+- **Working.** A full-height paper panel replaces the content: the heard words at the top (for a sample, its transcript), then three steps (Listening, Finding items, Pricing) ticking off. Minimum display time 900 ms so it never flashes.
+- **Voice note.** The tile opens the system file picker (`accept="audio/*"` plus the extensions in spec 7.2). With no speech key the answer is the "Speech key not set" message in an inline banner under the tiles; nothing else changes.
+- **Paste a list.** A sheet with a large textarea (placeholder: a three-line example), "Paste" from clipboard when the browser allows, and a primary "Make bill".
+- **Sample order.** A sheet listing the four samples: title, a kind chip (Voice note, Call, Typed list), the first line of the transcript in caption size, and a play button when audio exists. One tap runs it.
+- **Mic unsupported or blocked.** A banner under the hero with the reason and a "Type instead" action that opens the paste sheet.
+
+### Whose order? `/orders/[id]/buyer`
+
+Header: back, title "Whose order?". A one-line summary card: "9 items heard" and the total so far. "Suggested": one large `pen-wash` row with the buyer name, "matches 8 of 9 usual items" and a chevron. "Recent": ruled rows of other buyers. A "New buyer" row with a plus opens a sheet: compact mic to say the name, the name shown in a text field, "Add". Bottom bar: a ghost "Skip, one-off buyer". Picking a buyer saves it and replaces this screen with the draft.
+
+### Draft bill `/orders/[id]`
+
+Header: back; buyer name (tap to change, or "Choose buyer"); the bill number on the right in stamp red, `num`, weight 600.
+
+Under the header, one collapsible line: "Heard: …" with the transcript in caption size (one line, tap to expand), and a small "Basic matching" neutral chip when the rules provider was used.
+
+The lines are a white ruled list. Row, at least 64 px:
+
+- Left: item name in item size, weight 600. Beneath: "2 kg × ₹140" in caption size with any chips.
+- Right: the amount, `num`, weight 600. No rupee sign per row; the total carries it.
+- An unmatched line shows the heard words as its name and a "Choose item" link.
+
+After the last line, a dashed "Add item" row.
+
+Tapping a row opens the line sheet: item name (tap to choose another from a searchable list with a mic), quantity stepper with a unit picker, rate field with ₹ prefix. When the rate was changed, a two-option switch appears: "Only this buyer" or "Everyone". Actions: "Not available" (removes the line and lists it on the bill), "Remove", primary "Done".
+
+Bottom bar, white with a top hairline: a row with "Total" and the amount in total size; then the compact mic and a green "Share bill" button filling the rest. If a line still blocks sharing, the button stays tappable: it scrolls to the first problem line and shows a toast ("Add the missing rates first").
+
+Voice fix: tapping the compact mic expands the bottom bar to show the words being heard. On stop the fix is applied, changed rows flash `pen-wash` once, and a toast says how many lines changed.
+
+Arrival: the first time a new draft opens, lines write themselves in one at a time (90 ms apart) and the total counts up over about 600 ms.
+
+A sent order is read-only: the bottom bar shows "View bill" and the next status action ("Mark confirmed", then "Mark packed").
+
+### Bill `/orders/[id]/bill`
+
+Header: back, "Bill", the bill number. The bill image sits on `paper-deep` like a slip on a counter, with a soft card shadow, scaled to the column width. Bottom bar: a large green "Share" with a share icon and a secondary "Download". After a successful share the order becomes Sent and the screen shows a small confirmation ("Sent" with a tick, the buyer name) with "New order" and "Mark confirmed". After a download, a toast offers "Mark as sent".
+
+### Buyers `/buyers` and `/buyers/[id]`
+
+List: name, caption "15 usual items · last order 2 days ago". Header action: "New buyer".
+
+Buyer page: name as the title. Two actions at the top: primary "Repeat last order" and secondary "New order" with a mic icon (starts a voice order already assigned to this buyer). "Usual list": ruled rows of item, usual quantity and unit, with a blue chip when the buyer has a special rate. "Past bills": rows of bill number, date, total and status.
+
+### Rates `/rates`
+
+A sticky search field. Filter chips: All, Needs rate, Old. A ruled list: item name, unit in caption size, the rate on the right (`num`); a missing rate is a red outlined "Rate?" pill and an old changing rate has the clock mark. Tapping a row opens a sheet: rate field, "Fixed" or "Changing" switch, "Save". A bottom bar holds the compact mic and "Say rate changes" with the example "pappu 150, oil 135". After speaking, a sheet lists what changed ("Toor dal ₹140 → ₹150").
+
+### More `/more`
+
+A shop card (name, phone, language switch). Rows: "Numbers" (stats), "Set up my own shop" (starts onboarding), "Restore the demo shop". A status card: speech (Sarvam or browser), matching (Claude or basic), in plain words. A "How to send an order" card with three steps and icons: hold the voice note in WhatsApp, tap Share, choose Kirana Talk.
+
+### Numbers `/stats`
+
+Three metric cards: orders processed, median seconds from input to draft, share of lines right first time. Then a per-day list with a thin bar for each day's orders. Before any order is sent, the page says so plainly instead of showing zeros as results.
+
+### Onboarding `/onboarding`
+
+Five steps with step dots at the top and "Skip" always available:
+
+1. Language: three large buttons.
+2. Shop name: the hero mic, the heard name in title size, "Say it again" and "Type instead".
+3. Items and rates: the question "What do you sell most? Say each item with its rate.", a card with the sample phrase, the hero mic. Parsed items appear as a list as soon as they are heard; he can speak more than once.
+4. Review: ruled list of item, unit and rate; missing rates marked; tap to fix; "Done" always enabled.
+5. How to send an order: the three-step card, then "Start".
+
+## Copy
+
+Short, plain, verb first. Sentence case. No exclamation marks, no "please", no "successfully". An error says what happened and what to do next.
