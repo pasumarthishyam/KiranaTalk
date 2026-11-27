@@ -1,0 +1,21 @@
+# Start with:  docker compose up
+# Then open:   http://localhost:3000
+# No .env file and no keys are needed. Keys in a .env file switch on audio-file
+# transcription (Sarvam) and smarter matching (Claude).
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - SARVAM_API_KEY=${SARVAM_API_KEY:-}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - ANTHROPIC_MODEL=${ANTHROPIC_MODEL:-claude-haiku-5-5}
+      - RATE_STALE_DAYS=${RATE_STALE_DAYS:-3}
+      - DATA_DIR=/data
+    volumes:
+      - kirana_data:/data
+    restart: unless-stopped
+
+volumes:
+  kirana_data:

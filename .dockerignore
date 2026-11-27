@@ -1,0 +1,12 @@
+node_modules
+.next
+.git
+data
+private-samples
+playwright-report
+test-results
+.env
+.env.*
+!.env.example
+*.md
+!README.md

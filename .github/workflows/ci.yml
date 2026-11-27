@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    name: Lint, types, tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+
+  docker:
+    name: docker compose up, no keys
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start with no .env file
+        run: docker compose up --build --detach
+      - name: Wait for the app
+        run: |
+          for i in $(seq 1 60); do
+            if curl --silent --fail http://localhost:3000/api/health > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          docker compose logs
+          exit 1
+      - name: Main screen answers on the port
+        run: |
+          curl --silent --fail http://localhost:3000/ | grep --quiet "Kirana Talk"
+          curl --silent --fail http://localhost:3000/api/status
+      - if: always()
+        run: docker compose down --volumes

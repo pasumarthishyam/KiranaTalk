@@ -1,0 +1,77 @@
+{
+  "app": {
+    "name": "Kirana Talk",
+    "tagline": "Say the order. Send the bill."
+  },
+  "common": {
+    "back": "Back",
+    "cancel": "Cancel",
+    "done": "Done",
+    "save": "Save",
+    "retry": "Try again",
+    "skip": "Skip",
+    "close": "Close",
+    "remove": "Remove",
+    "add": "Add",
+    "edit": "Edit",
+    "search": "Search",
+    "or": "or",
+    "loading": "Working…",
+    "today": "Today",
+    "yesterday": "Yesterday"
+  },
+  "units": {
+    "kg": "kg",
+    "g": "g",
+    "l": "L",
+    "packet": "packet",
+    "bag": "bag",
+    "dozen": "dozen",
+    "piece": "piece"
+  },
+  "status": {
+    "draft": "Draft",
+    "sent": "Sent",
+    "confirmed": "Confirmed",
+    "packed": "Packed"
+  },
+  "voice": {
+    "tapToSpeak": "Tap and speak",
+    "listening": "Listening…",
+    "tapToStop": "Tap to stop",
+    "working": "Writing it down…",
+    "notSupported": "Voice typing is not available in this browser",
+    "micBlocked": "Allow the microphone to speak an order",
+    "nothingHeard": "Didn't catch that. Tap and speak again.",
+    "typeInstead": "Type instead"
+  },
+  "demo": {
+    "banner": "Demo mode: sample orders, typed lists and mic work. Add keys for audio files and smarter matching.",
+    "speechKeyNotSet": "Speech key not set. Add SARVAM_API_KEY to transcribe audio files.",
+    "basicMatching": "Basic matching"
+  },
+  "errors": {
+    "KEY_NOT_SET": "Speech key not set. Add SARVAM_API_KEY to transcribe audio files.",
+    "NOTHING_HEARD": "No order was heard. Try again, closer to the phone.",
+    "AUDIO_TOO_LARGE": "That recording is over 25 MB. Share a shorter one.",
+    "AUDIO_UNSUPPORTED": "That file is not audio. Choose a voice note or recording.",
+    "AUDIO_FAILED": "That recording could not be read. Try another file.",
+    "SPEECH_FAILED": "Listening failed just now. Try again.",
+    "NOT_FOUND": "That is no longer here.",
+    "INVALID_INPUT": "That did not look right. Check and try again.",
+    "RATE_MISSING": "Add the missing rates first.",
+    "INTERNAL": "Something went wrong. Try again.",
+    "offline": "No internet. It will work when you are back online."
+  },
+  "bill": {
+    "title": "Bill",
+    "item": "Item",
+    "quantity": "Quantity",
+    "rate": "Rate",
+    "amount": "Amount",
+    "total": "Total",
+    "notAvailable": "Not available",
+    "footer": "Made with Kirana Talk",
+    "to": "To"
+  }
+}

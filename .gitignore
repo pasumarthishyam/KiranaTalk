@@ -1,0 +1,17 @@
+node_modules
+.next
+out
+data
+*.db
+*.db-shm
+*.db-wal
+.env
+.env.*
+!.env.example
+private-samples
+playwright-report
+test-results
+next-env.d.ts
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
