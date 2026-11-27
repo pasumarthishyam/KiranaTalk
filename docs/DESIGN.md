@@ -27,9 +27,9 @@ This file is the reference for anyone building or reviewing a screen. Tokens liv
 | Unclear lines                          | `marker`, `marker-deep`, `marker-ink`        | `#FFF1BF` family                |
 | Share only                             | `send`, `send-deep`, `send-wash`, `send-ink` | `#128C4B` family                |
 
-Type: `text-caption` 13 px, `text-body` 16 px, `text-item` 17 px, `text-title` 20 px, `text-total` 28 px. Weights 400, 500, 600, 700. Latin and digits are Inter; Telugu is Noto Sans Telugu; Hindi is Noto Sans Devanagari. Amounts, quantities, bill numbers and times use the `num` utility.
+Type: `text-caption` 13 px, `text-body` 16 px, `text-item` 17 px, `text-title` 20 px, `text-total` 28 px. Weights 400, 500, 600, 700. Latin and digits are Inter; Telugu is Noto Sans Telugu; Hindi is Noto Sans Devanagari. Amounts, quantities, bill numbers and times use the `num` utility. Telugu and Hindi captions and body text get a line height of at least 1.6 (the `text-*` utilities alone would set 1.4 and 1.5, too tight for vowel signs and conjuncts).
 
-Space on an 8 px rhythm: 16 px screen gutters, 12 px between cards, 24 px between sections. Radii: 12 px controls, 14 px cards, 22 px sheets, full for the mic and chips. Elevation is a hairline plus `shadow-card`; only sheets and toasts float.
+Space on an 8 px rhythm: 16 px screen gutters, 12 px between cards, 24 px between sections. Radii: 12 px controls, 14 px cards, 22 px sheets, full for the mic and chips. Elevation is a hairline plus `shadow-card`; only sheets and toasts float. Headers and bottom bars are opaque (header on `paper`, bottom bar on `card`): content never shows through them.
 
 Colour is never the only signal: every mark also has words or an icon.
 
@@ -45,7 +45,7 @@ Colour is never the only signal: every mark also has words or an icon.
 
 ## Navigation
 
-Top-level screens share a bottom tab bar with four tabs: Orders (`/`), Buyers (`/buyers`), Rates (`/rates`), More (`/more`). Each tab is an icon over a label, at least 56 px tall, the active one in `pen`. Screens inside the order flow (buyer pick, draft, bill) and onboarding have no tab bar: they have a back arrow and their own bottom action bar.
+Top-level screens share a bottom tab bar with four tabs: Orders (`/`), Buyers (`/buyers`), Rates (`/rates`), More (`/more`). Each tab is an icon over a label, at least 56 px tall, the active one in `pen`. Screens inside the order flow (buyer pick, draft, bill) and onboarding have no tab bar: they have a back arrow and their own bottom action bar. A header title takes at most two lines, balanced so neither is a lone word, and is clipped after that; never a one-line ellipsis, which cuts Telugu names mid-letter. When a bar holds two actions whose labels would wrap side by side, they stack full width with the primary on top.
 
 On wide screens the app is a 480 px column centred on `paper-deep` with a hairline border, like a sheet on a desk. Home shows a short note beside the column that explains the demo, so a desktop screenshot explains itself.
 
@@ -55,7 +55,7 @@ On wide screens the app is a 480 px column centred on `paper-deep` with a hairli
 
 Top to bottom:
 
-1. Header: shop name (title weight 600, one line, truncated) on the left; a language button on the right showing the current language name with a globe icon. It opens a sheet with three large options: తెలుగు, हिन्दी, English.
+1. Header: shop name (title weight 600, at most two balanced lines) on the left; a language button on the right showing the current language name with a globe icon. It opens a sheet with three large options: తెలుగు, हिन्दी, English.
 2. Demo banner, only when a key is missing: one quiet `pen-wash` strip with the demo sentence.
 3. Hero: the 96 px mic, centred, with "Say the order" beneath it in title size and "Tap and speak" as a caption.
 4. Three equal tiles in a row (icon above a short label, 76 px tall, white, hairline): "Voice note", "Paste a list", "Sample order".
@@ -89,15 +89,15 @@ The lines are a white ruled list. Row, at least 64 px:
 
 After the last line, a dashed "Add item" row.
 
-Tapping a row opens the line sheet: item name (tap to choose another from a searchable list with a mic), quantity stepper with a unit picker, rate field with ₹ prefix. When the rate was changed, a two-option switch appears: "Only this buyer" or "Everyone". Actions: "Not available" (removes the line and lists it on the bill), "Remove", primary "Done".
+Tapping a row opens the line sheet: item name (tap to choose another from a searchable list with a mic; the list sheet keeps its full height while it loads), quantity stepper with a unit picker, rate field with ₹ prefix. Switching between kg and g keeps the weight (8 kg becomes 8000 g); in any other unit than the rate's, the rate field empties and the rate list for that unit prices the line. When the rate was changed, a two-option switch appears: "Only this buyer" or "Everyone". Actions: "Not available" (removes the line and lists it on the bill), "Remove", primary "Done".
 
 Bottom bar, white with a top hairline: a row with "Total" and the amount in total size; then the compact mic and a green "Share bill" button filling the rest. If a line still blocks sharing, the button stays tappable: it scrolls to the first problem line and shows a toast ("Add the missing rates first").
 
 Voice fix: tapping the compact mic expands the bottom bar to show the words being heard. On stop the fix is applied, changed rows flash `pen-wash` once, and a toast says how many lines changed.
 
-Arrival: the first time a new draft opens, lines write themselves in one at a time (90 ms apart) and the total counts up over about 600 ms.
+Arrival: the first time a new draft opens, lines write themselves in one at a time (90 ms apart) and the total counts up while they do (at least 600 ms), keeping its paise from the first frame, so it never sits at ₹0 beside priced lines and never changes width at the end.
 
-A sent order is read-only: the bottom bar shows "View bill" and the next status action ("Mark confirmed", then "Mark packed").
+A sent order is read-only: the bottom bar shows the next status action ("Mark confirmed", then "Mark packed") as the primary button and "View bill" under it.
 
 ### Bill `/orders/[id]/bill`
 
@@ -107,11 +107,11 @@ Header: back, "Bill", the bill number. The bill image sits on `paper-deep` like 
 
 List: name, caption "15 usual items · last order 2 days ago". Header action: "New buyer".
 
-Buyer page: name as the title. Two actions at the top: primary "Repeat last order" and secondary "New order" with a mic icon (starts a voice order already assigned to this buyer). "Usual list": ruled rows of item, usual quantity and unit, with a blue chip when the buyer has a special rate. "Past bills": rows of bill number, date, total and status.
+Buyer page: name as the title. Two actions at the top, stacked full width: primary "Repeat last order" and secondary "New order" with a mic icon (starts a voice order already assigned to this buyer). "Usual list": ruled rows of item, usual quantity and unit, with a blue chip when the buyer has a special rate. "Past bills": rows of bill number, date, total and status.
 
 ### Rates `/rates`
 
-A sticky search field. Filter chips: All, Needs rate, Old. A ruled list: item name, unit in caption size, the rate on the right (`num`); a missing rate is a red outlined "Rate?" pill and an old changing rate has the clock mark. Tapping a row opens a sheet: rate field, "Fixed" or "Changing" switch, "Save". A bottom bar holds the compact mic and "Say rate changes" with the example "pappu 150, oil 135". After speaking, a sheet lists what changed ("Toor dal ₹140 → ₹150").
+A sticky search field. Filter chips: All, Needs rate, Old. A ruled list: item name, unit in caption size, the rate on the right (`num`); a missing rate is a red outlined "Rate?" pill and an old changing rate has the clock mark. Tapping a row opens a sheet: rate field, "Fixed" or "Changing" switch, "Save". A bottom bar holds the compact mic and "Say rate changes" with the example "pappu 150, oil 135". After speaking, a sheet lists what changed ("Toor dal ₹140 → ₹150"); a rate said at its current value is listed apart under "Same as before" and not counted as a change.
 
 ### More `/more`
 

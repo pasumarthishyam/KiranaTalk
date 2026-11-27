@@ -98,6 +98,26 @@ describe("applyRatesByVoice", () => {
     expect(change).toMatchObject({ newRatePaise: 16000, oldRatePaise: 15000 });
     expect(db.select().from(items).where(eq(items.id, toor)).get()?.ratePaise).toBe(16000);
     expect(db.select().from(items).where(eq(items.id, ghee)).get()?.ratePaise).toBe(gheeBefore);
+    expect(change?.unchanged).toBeUndefined();
+  });
+
+  it("marks a rate said at its current value as unchanged, and refreshes its date", async () => {
+    const toor = itemIdByName(db, "Toor Dal");
+    const before = db.select().from(items).where(eq(items.id, toor)).get();
+    if (!before?.ratePaise) throw new Error("seeded Toor Dal has no rate");
+    db.update(items).set({ rateUpdatedAt: 1 }).where(eq(items.id, toor)).run();
+
+    const result = await applyRatesByVoice({ transcript: `kandi pappu ${before.ratePaise / 100}` }, db);
+    const change = result.changes.find((c) => c.itemId === toor);
+    expect(change).toMatchObject({
+      oldRatePaise: before.ratePaise,
+      newRatePaise: before.ratePaise,
+      applied: true,
+      unchanged: true,
+    });
+    const after = db.select().from(items).where(eq(items.id, toor)).get();
+    expect(after?.ratePaise).toBe(before.ratePaise);
+    expect(after?.rateUpdatedAt).toBeGreaterThan(1);
   });
 });
 

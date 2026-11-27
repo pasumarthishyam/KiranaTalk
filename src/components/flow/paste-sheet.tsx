@@ -56,7 +56,7 @@ export function PasteSheet({ open, onOpenChange, value, onChange, onSubmit }: Pa
           if (text !== "") onSubmit(text);
         }}
       >
-        <div className="flex min-h-12 items-end justify-between gap-3">
+        <div className="flex min-h-12 items-center justify-between gap-3">
           <label htmlFor={fieldId} className="text-body font-medium text-ink">
             {t("home.pasteLabel")}
           </label>

@@ -3,7 +3,7 @@
 import { Mic, Repeat } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Button, cx, useToast } from "@/components/ui";
+import { Button, useToast } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import { api } from "@/lib/api-client";
 import type { VoiceMode } from "@/voice/use-voice-input";
@@ -39,14 +39,16 @@ export function BuyerActions({ buyerId, buyerName, canRepeat, voiceMode }: Buyer
 
   return (
     <>
-      <div className={cx("grid gap-3", canRepeat && "grid-cols-2")}>
+      {/* Stacked, full width: side by side, Telugu and Hindi labels broke over two or three lines. */}
+      <div className="flex flex-col gap-3">
         {canRepeat ? (
-          <Button size="lg" icon={Repeat} loading={repeating} onClick={() => void repeat()}>
+          <Button size="lg" fullWidth icon={Repeat} loading={repeating} onClick={() => void repeat()}>
             {t("buyers.repeatLast")}
           </Button>
         ) : null}
         <Button
           size="lg"
+          fullWidth
           variant={canRepeat ? "secondary" : "primary"}
           icon={Mic}
           disabled={repeating}

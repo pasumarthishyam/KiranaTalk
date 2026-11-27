@@ -31,7 +31,23 @@ export const seedItemSchema = z.object({
   /** Rupees per default unit; null leaves the rate blank. */
   rateRupees: z.number().positive().nullable(),
   rateType: z.enum(RATE_TYPES),
+  /**
+   * Demo only: the rate was last set this many days before seeding, so a changing rate shows the
+   * "old rate" mark and the Rates screen's Old filter has something in it.
+   */
+  rateAgeDays: z.number().int().positive().optional(),
 });
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** When a seed item's rate was set: `now`, or `rateAgeDays` before it; null without a rate. */
+export function seedRateUpdatedAt(
+  item: Pick<SeedItem, "rateRupees" | "rateAgeDays">,
+  now: number,
+): number | null {
+  if (item.rateRupees === null) return null;
+  return now - (item.rateAgeDays ?? 0) * DAY_MS;
+}
 
 export const seedBuyerSchema = z.object({
   key,
@@ -111,7 +127,7 @@ export function seedCatalogueItems(seed: SeedItem[] = loadSeedCatalogue(), now =
     aliases: item.aliases,
     defaultUnit: item.defaultUnit,
     ratePaise: item.rateRupees === null ? null : rupeesToPaise(item.rateRupees),
-    rateUpdatedAt: item.rateRupees === null ? null : now,
+    rateUpdatedAt: seedRateUpdatedAt(item, now),
     rateType: item.rateType,
   }));
 }

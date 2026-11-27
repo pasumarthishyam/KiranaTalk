@@ -134,6 +134,18 @@
   }
 }
 
+/*
+ * The text-* utilities carry their own line heights (caption 1.4, body 1.5), which would override
+ * the taller line Telugu and Devanagari need for vowel signs above and conjuncts below. Unlayered,
+ * so it wins over the utilities layer: captions and body text in te and hi get at least 1.6.
+ */
+.text-caption:lang(te),
+.text-caption:lang(hi),
+.text-body:lang(te),
+.text-body:lang(hi) {
+  line-height: 1.6;
+}
+
 /* Digits and amounts: Latin face with tabular figures so columns line up. */
 @utility num {
   font-family: var(--font-inter), var(--font-inter-ext), system-ui, sans-serif;

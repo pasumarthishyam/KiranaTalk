@@ -61,6 +61,7 @@
     "changedMany": "{count} ధరలు మారాయి",
     "noneChanged": "ఏ ధరా మారలేదు",
     "notChangedLabel": "మారనివి",
+    "sameLabel": "ముందున్న ధరే",
     "notApplied": "ఒక్కో {unit} కి చెప్పారు; షాప్ ధర ఒక్కో {shopUnit} కి ఉంది, అందుకే మార్చలేదు.",
     "newRate": "కొత్త ధర",
     "nothingTitle": "ధర మార్పులు అర్థం కాలేదు",
@@ -121,7 +122,7 @@
     "dayDetailSpeed": "డ్రాఫ్ట్‌కు {seconds} సె"
   },
   "onboarding": {
-    "title": "మీ షాప్ సెట్ చేయండి",
+    "title": "షాప్ సెటప్",
     "stepOf": "అడుగు {step} / {total}",
     "introTitle": "మీ సొంత షాప్ సెట్ చేయండి",
     "introDemo": "డెమో కస్టమర్లు, ఆర్డర్లు తీసేస్తాం. సరుకుల పేర్లు ఉంటాయి; ధరలు మీరే చెప్పండి.",

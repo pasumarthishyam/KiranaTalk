@@ -76,7 +76,9 @@ export function MicButton({
   const iconKey = working ? "working" : listening ? "listening" : "idle";
 
   const button = (
-    <span className={cx("relative inline-grid shrink-0 place-items-center", size === "hero" && "m-8")}>
+    <span
+      className={cx("relative inline-grid shrink-0 place-items-center", size === "hero" ? "m-8" : "m-1.5")}
+    >
       {/* Soft ring: blue at rest, red and breathing with the voice while listening. */}
       <motion.span
         aria-hidden

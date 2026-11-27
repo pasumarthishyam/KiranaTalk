@@ -43,7 +43,8 @@ export function StatsDays({ days, todayKey, yesterdayKey, lang, t }: StatsDaysPr
                 ? t("stats.dayDetailSpeed", { seconds: seconds(day.medianProcessingMs) })
                 : null;
         return (
-          <div key={day.day} className="flex flex-col gap-1.5 px-4 py-3">
+          // A day with no orders is one quiet line: no empty bar, less height, so the busy days stand out.
+          <div key={day.day} className={day.orders === 0 ? "px-4 py-2.5" : "flex flex-col gap-1.5 px-4 py-3"}>
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-body font-medium text-ink">
                 <Digits text={label} />
@@ -64,12 +65,14 @@ export function StatsDays({ days, todayKey, yesterdayKey, lang, t }: StatsDaysPr
                 />
               </span>
             </div>
-            <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-paper-deep">
-              <div
-                className="h-full rounded-full bg-pen"
-                style={{ width: `${(day.orders / busiest) * 100}%` }}
-              />
-            </div>
+            {day.orders > 0 ? (
+              <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-paper-deep">
+                <div
+                  className="h-full rounded-full bg-pen"
+                  style={{ width: `${(day.orders / busiest) * 100}%` }}
+                />
+              </div>
+            ) : null}
             {detail ? (
               <p className="text-caption text-ink-mute">
                 <Digits text={detail} />

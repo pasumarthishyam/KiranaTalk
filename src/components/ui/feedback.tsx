@@ -22,11 +22,9 @@ export function EmptyState({ icon: Icon, headline, body, action, className }: Em
       >
         <Icon size={26} strokeWidth={1.9} />
       </span>
-      <p className="text-title font-semibold text-ink">{headline}</p>
-      {body ? <p className="mt-1.5 max-w-[34ch] text-body text-ink-mute">{body}</p> : null}
-      {action ? (
-        <div className="mt-6 flex w-full max-w-80 flex-col items-stretch gap-2">{action}</div>
-      ) : null}
+      <p className="text-title font-semibold text-balance text-ink">{headline}</p>
+      {body ? <p className="mt-1.5 max-w-[34ch] text-body text-balance text-ink-mute">{body}</p> : null}
+      {action ? <div className="mt-6 flex w-full max-w-80 flex-col items-stretch gap-2">{action}</div> : null}
     </div>
   );
 }

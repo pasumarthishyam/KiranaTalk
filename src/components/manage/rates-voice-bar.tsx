@@ -77,12 +77,14 @@ export function RatesVoiceBar({ voiceMode, onChanges }: RatesVoiceBarProps) {
   const label = listening ? t("voice.tapToStop") : working ? t("voice.working") : t("rates.sayChanges");
   const changes = result?.changes ?? [];
   // A rate said for another unit than the shop's comes back with `applied: false`: not saved.
-  const saved = changes.filter((change) => change.applied !== false);
+  // A rate said at its current value is saved (its date refreshed) but is not a change.
+  const saved = changes.filter((change) => change.applied !== false && !change.unchanged);
+  const same = changes.filter((change) => change.applied !== false && change.unchanged);
   const notSaved = changes.filter((change) => change.applied === false);
   const applied = saved.length;
 
   return (
-    <div className="border-t border-rule bg-paper/95 px-4 pt-3 pb-3 backdrop-blur-sm supports-[backdrop-filter]:bg-paper/85">
+    <div className="border-t border-rule bg-card px-4 pt-3 pb-3">
       {voice.error ? (
         <VoiceProblem className="mb-3" error={voice.error} onRetry={toggleMic} onTypeInstead={openTyping} />
       ) : problem ? (
@@ -169,6 +171,16 @@ export function RatesVoiceBar({ voiceMode, onChanges }: RatesVoiceBarProps) {
                 ))}
               </Card>
             ) : null}
+            {same.length > 0 ? (
+              <section>
+                <SectionLabel as="h3">{t("rates.sameLabel")}</SectionLabel>
+                <Card className="divide-y divide-rule">
+                  {same.map((change) => (
+                    <SameRow key={change.itemId} change={change} />
+                  ))}
+                </Card>
+              </section>
+            ) : null}
             {notSaved.length > 0 ? (
               <section>
                 <SectionLabel as="h3">{t("rates.notChangedLabel")}</SectionLabel>
@@ -220,6 +232,24 @@ export function RatesVoiceBar({ voiceMode, onChanges }: RatesVoiceBarProps) {
           {problem ? <Banner tone="error">{t(problem)}</Banner> : null}
         </form>
       </Sheet>
+    </div>
+  );
+}
+
+/** A rate said at the value the shop already had: confirmed, not changed. */
+function SameRow({ change }: { change: RateChangeDTO }) {
+  const t = useT();
+  return (
+    <div className="flex min-h-16 items-center gap-3 px-4 py-3">
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="break-words text-item font-medium text-ink">{change.name}</span>
+        <span className="text-caption text-ink-mute">
+          {t("rates.perUnit", { unit: t(`units.${change.unit}`) })}
+        </span>
+      </span>
+      <span className="num shrink-0 text-item font-semibold text-ink">
+        {formatRupees(change.newRatePaise)}
+      </span>
     </div>
   );
 }

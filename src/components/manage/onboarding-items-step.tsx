@@ -1,6 +1,6 @@
 "use client";
 
-import { Keyboard } from "lucide-react";
+import { Keyboard, Mic } from "lucide-react";
 import { useState, type FormEvent, type RefObject } from "react";
 import { Banner, Button, Card, MicButton, SectionLabel, TextField } from "@/components/ui";
 import { useLang, useT } from "@/i18n/client";
@@ -69,6 +69,13 @@ export function ItemsStep({ headingRef, items, onAdd, voiceMode }: ItemsStepProp
     setTyping(true);
   };
 
+  // Back from typing to the mic, listening at once: typing is never a one-way door.
+  const speakInstead = () => {
+    setProblem(null);
+    setTyping(false);
+    voice.start();
+  };
+
   const submitTyped = async (event?: FormEvent) => {
     event?.preventDefault();
     if (typed.trim() === "" || busy) return;
@@ -111,6 +118,11 @@ export function ItemsStep({ headingRef, items, onAdd, voiceMode }: ItemsStepProp
           <Button type="submit" variant="secondary" loading={busy} disabled={typed.trim() === ""}>
             {t("common.add")}
           </Button>
+          {voice.supported ? (
+            <Button variant="ghost" icon={Mic} onClick={speakInstead} disabled={busy} className="self-center">
+              {items.length === 0 ? t("onboarding.sayItems") : t("onboarding.sayMore")}
+            </Button>
+          ) : null}
         </form>
       ) : (
         <div className="flex flex-col items-center">

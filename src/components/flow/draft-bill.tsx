@@ -35,13 +35,16 @@ interface DraftBillProps {
   arrive: boolean;
 }
 
-/** Arrival timing (DESIGN.md): one line every 90 ms, each line-in 320 ms, total over 600 ms. */
+/**
+ * Arrival timing (DESIGN.md): one line every 90 ms, each line-in 320 ms. The total counts up while
+ * the lines are written (at least 600 ms), so it never sits at ₹0 beside priced lines.
+ */
 const LINE_GAP_MS = 90;
 const LINE_IN_MS = 320;
 const COUNT_MS = 600;
 const FLASH_MS = 1400;
 /** Space the draft's bottom bar takes, so toasts sit above it. */
-const TOAST_OFFSET = 168;
+const TOAST_OFFSET = 208;
 
 /** Lines that are new or differ from before (item, quantity, unit, rate or amount). */
 function changedLines(before: OrderDTO, after: OrderDTO): { ids: number[]; count: number } {
@@ -95,7 +98,12 @@ function DraftScreen({ initialOrder, captureMode, arrive }: DraftBillProps) {
 
   const editable = order.status === "draft";
   const arrivalMs = initialOrder.lines.length * LINE_GAP_MS + LINE_IN_MS;
-  const shownTotal = useCountUp(order.totalPaise, arrived, COUNT_MS, Math.max(0, arrivalMs - COUNT_MS));
+  const shownTotal = useCountUp(
+    order.totalPaise,
+    arrived,
+    Math.max(COUNT_MS, arrivalMs - LINE_GAP_MS),
+    LINE_GAP_MS,
+  );
 
   useEffect(() => {
     if (!arrived) return;
@@ -171,11 +179,13 @@ function DraftScreen({ initialOrder, captureMode, arrive }: DraftBillProps) {
       href={`/orders/${order.id}/buyer`}
       aria-label={order.buyer ? t("draft.changeBuyer", { name: order.buyer.name }) : undefined}
       className={cx(
-        "-mx-1 -my-2 inline-flex min-h-12 max-w-full items-center gap-1.5 rounded-md px-1 underline-offset-4 hover:underline",
+        "-mx-1 -my-2 inline-flex min-h-12 max-w-full items-center gap-1.5 rounded-md px-1 align-middle underline-offset-4 hover:underline",
         order.buyer ? "text-ink" : "text-pen",
       )}
     >
-      <span className="min-w-0 break-words">{order.buyer?.name ?? t("draft.chooseBuyer")}</span>
+      <span className="line-clamp-2 min-w-0 py-0.5 text-balance">
+        {order.buyer?.name ?? t("draft.chooseBuyer")}
+      </span>
       <Pencil size={16} strokeWidth={2.25} aria-hidden className="shrink-0 text-pen" />
     </Link>
   ) : (

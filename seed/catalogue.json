@@ -76,7 +76,8 @@
     ],
     "defaultUnit": "l",
     "rateRupees": 190,
-    "rateType": "changing"
+    "rateType": "changing",
+    "rateAgeDays": 5
   },
   {
     "key": "sesame-oil",

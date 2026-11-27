@@ -13,19 +13,23 @@ export interface HeaderProps {
   className?: string;
 }
 
-/** The sticky top bar of a screen. */
+/** The sticky top bar of a screen: opaque paper, so content never shows through it. */
 export function Header({ title, subtitle, leading, actions, className }: HeaderProps) {
   return (
     <header
       className={cx(
-        "sticky top-0 z-30 flex min-h-16 items-center gap-1 border-b border-rule bg-paper/95 py-2 pr-2 backdrop-blur-sm supports-[backdrop-filter]:bg-paper/85 lg:rounded-t-[13px]",
+        "sticky top-0 z-30 flex min-h-16 items-center gap-1 border-b border-rule bg-paper py-2 pr-2 lg:rounded-t-[13px]",
         leading ? "pl-1" : "pl-4",
         className,
       )}
     >
       {leading ? <div className="flex shrink-0 items-center">{leading}</div> : null}
       <div className="flex min-w-0 flex-1 flex-col justify-center">
-        <h1 className="break-words text-title font-semibold text-ink">{title}</h1>
+        {/*
+         * At most two balanced lines, then clipped. Not a one-line ellipsis: Chrome cut Telugu names
+         * mid-letter with no ellipsis. The padding keeps vowel signs and conjuncts inside the clip.
+         */}
+        <h1 className="line-clamp-2 py-0.5 text-title font-semibold text-balance text-ink">{title}</h1>
         {subtitle ? <p className="break-words text-caption text-ink-mute">{subtitle}</p> : null}
       </div>
       {actions ? <div className="flex shrink-0 items-center gap-1">{actions}</div> : null}
@@ -39,14 +43,14 @@ export interface BottomBarProps {
 }
 
 /**
- * The sticky action bar at the bottom of a screen, within thumb reach. Clears the phone's gesture
- * bar. Stack several actions with a flex column in `children`.
+ * The sticky action bar at the bottom of a screen, within thumb reach: white with a top hairline
+ * (DESIGN.md), opaque so rows never show through. Clears the phone's gesture bar. Stack several actions with a flex column in `children`.
  */
 export function BottomBar({ children, className }: BottomBarProps) {
   return (
     <div
       className={cx(
-        "sticky bottom-0 z-30 border-t border-rule bg-paper/95 px-4 pt-3 pb-safe backdrop-blur-sm supports-[backdrop-filter]:bg-paper/85 lg:rounded-b-[13px]",
+        "sticky bottom-0 z-30 border-t border-rule bg-card px-4 pt-3 pb-safe lg:rounded-b-[13px]",
         className,
       )}
     >

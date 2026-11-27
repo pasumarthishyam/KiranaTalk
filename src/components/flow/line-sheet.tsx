@@ -35,6 +35,16 @@ const STEPS: Record<Unit, QtyStep> = {
   piece: 1000,
 };
 
+/** Grams per kilo: switching between the two keeps the weight, so 8 kg becomes 8000 g. */
+const GRAMS_PER_KG = 1000;
+
+/** The same amount in another unit where the two convert (kg and g); otherwise the same number. */
+function convertQty(qtyMilli: number, from: Unit, to: Unit): number {
+  if (from === "kg" && to === "g") return qtyMilli * GRAMS_PER_KG;
+  if (from === "g" && to === "kg") return Math.max(1, Math.round(qtyMilli / GRAMS_PER_KG));
+  return qtyMilli;
+}
+
 /**
  * Edits one draft line (or adds one): the item, the quantity and unit, the rate and who the rate
  * is for, or takes it off the bill. Done sends one edit; the server prices it and answers with the
@@ -102,6 +112,16 @@ export function LineSheet({ open, onOpenChange, target, order, onSaved }: LineSh
     void submit([edit], "done");
   };
 
+  // A rate belongs to its unit: in another unit the field empties, and Done leaves pricing to the
+  // rate list for that unit instead of showing "₹150 / g".
+  const changeUnit = (next: Unit) => {
+    if (next === unit) return;
+    setQtyMilli((current) => convertQty(current, unit, next));
+    setUnit(next);
+    if (!itemChanged) setRateText(next === line?.unit ? initialRate : "");
+    setShowRateError(false);
+  };
+
   const pick = (picked: ItemDTO) => {
     setItem({ id: picked.id, name: picked.name });
     setUnit(picked.defaultUnit);
@@ -155,6 +175,9 @@ export function LineSheet({ open, onOpenChange, target, order, onSaved }: LineSh
       title={title}
       closeLabel={t("common.close")}
       actions={actions}
+      // The picker always takes the full sheet height, so the search field stays put while the
+      // list loads, filters or comes back empty.
+      className={view === "picker" ? "h-[92dvh]" : undefined}
     >
       {error ? (
         <Banner tone="error" className="mb-4">
@@ -189,7 +212,7 @@ export function LineSheet({ open, onOpenChange, target, order, onSaved }: LineSh
               labels={{ decrease: t("draft.less"), increase: t("draft.more"), group: t("draft.quantity") }}
               className="self-start"
             />
-            <UnitPicker label={t("draft.unit")} showLabel={false} value={unit} onChange={setUnit} />
+            <UnitPicker label={t("draft.unit")} showLabel={false} value={unit} onChange={changeUnit} />
           </div>
 
           {target.mode === "edit" ? (
@@ -204,7 +227,11 @@ export function LineSheet({ open, onOpenChange, target, order, onSaved }: LineSh
                   setShowRateError(false);
                 }}
                 error={showRateError && rateInvalid ? t("draft.rateInvalid") : undefined}
-                hint={itemChanged && rateText.trim() === "" ? t("draft.rateAuto") : undefined}
+                hint={
+                  (itemChanged || unit !== line?.unit) && rateText.trim() === ""
+                    ? t("draft.rateAuto")
+                    : undefined
+                }
               />
               {rateChanged && order.buyer ? (
                 <div className="flex flex-col gap-2">

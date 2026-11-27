@@ -56,7 +56,7 @@ export interface SectionLabelProps {
 /** A quiet label above a group of cards or rows. No letter spacing, so native script stays intact. */
 export function SectionLabel({ children, trailing, as: Tag = "h2", className }: SectionLabelProps) {
   return (
-    <div className={cx("flex min-h-8 items-end justify-between gap-3 px-1 pb-2", className)}>
+    <div className={cx("flex items-baseline justify-between gap-3 px-1 pt-1.5 pb-2", className)}>
       <Tag className="text-caption font-semibold text-ink-mute">{children}</Tag>
       {trailing ? <div className="-my-2 shrink-0">{trailing}</div> : null}
     </div>

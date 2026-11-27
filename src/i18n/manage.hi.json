@@ -61,6 +61,7 @@
     "changedMany": "{count} दरें बदलीं",
     "noneChanged": "कोई दर नहीं बदली",
     "notChangedLabel": "नहीं बदली",
+    "sameLabel": "पहले जैसी दर",
     "notApplied": "{unit} के हिसाब से बोला; दुकान की दर प्रति {shopUnit} है, इसलिए नहीं बदली।",
     "newRate": "नई दर",
     "nothingTitle": "दर का कोई बदलाव समझ नहीं आया",

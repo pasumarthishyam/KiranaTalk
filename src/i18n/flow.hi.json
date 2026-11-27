@@ -126,8 +126,8 @@
     "items": "{n} सामान",
     "itemsOne": "{n} सामान",
     "billNumber": "बिल नंबर {no}",
-    "markConfirmed": "पक्का हुआ",
-    "markPacked": "पैक हुआ",
+    "markConfirmed": "पक्का करें",
+    "markPacked": "पैक करें",
     "missingTitle": "यह ऑर्डर यहाँ नहीं है",
     "missingBody": "शायद हटा दिया गया। ऑर्डर में नया शुरू कीजिए।",
     "backToOrders": "ऑर्डर पर जाइए"

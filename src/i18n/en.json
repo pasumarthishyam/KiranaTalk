@@ -1,7 +1,6 @@
 {
   "app": {
-    "name": "Kirana Talk",
-    "tagline": "Say the order. Send the bill."
+    "name": "Kirana Talk"
   },
   "common": {
     "back": "Back",
@@ -14,8 +13,6 @@
     "remove": "Remove",
     "add": "Add",
     "edit": "Edit",
-    "search": "Search",
-    "or": "or",
     "loading": "Working…",
     "today": "Today",
     "yesterday": "Yesterday"
@@ -44,17 +41,15 @@
   },
   "voice": {
     "tapToSpeak": "Tap and speak",
-    "listening": "Listening…",
     "tapToStop": "Tap to stop",
     "working": "Writing it down…",
     "notSupported": "Voice typing is not available in this browser",
     "micBlocked": "Allow the microphone to speak an order",
-    "nothingHeard": "Didn't catch that. Tap and speak again.",
+    "nothingHeard": "Didn’t catch that. Tap and speak again.",
     "typeInstead": "Type instead"
   },
   "demo": {
     "banner": "Demo mode: sample orders, typed lists and mic work. Add keys for audio files and smarter matching.",
-    "speechKeyNotSet": "Speech key not set. Add SARVAM_API_KEY to transcribe audio files.",
     "basicMatching": "Basic matching"
   },
   "errors": {

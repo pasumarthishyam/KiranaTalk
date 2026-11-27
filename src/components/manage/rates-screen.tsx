@@ -91,7 +91,7 @@ export function RatesScreen({ initialItems, voiceMode }: RatesScreenProps) {
         </div>
       }
     >
-      <div className="sticky top-16 z-20 -mx-4 -mt-4 flex flex-col gap-3 bg-paper/95 px-4 pt-3 pb-3 backdrop-blur-sm supports-[backdrop-filter]:bg-paper/85">
+      <div className="sticky top-16 z-20 -mx-4 -mt-4 flex flex-col gap-3 bg-paper px-4 pt-3 pb-3">
         <TextField
           type="search"
           label={<span className="sr-only">{t("rates.searchLabel")}</span>}

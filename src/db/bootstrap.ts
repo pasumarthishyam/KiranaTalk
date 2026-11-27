@@ -4,7 +4,7 @@ import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 import { qtyToMilli, rupeesToPaise } from "@/lib/money";
 import { getDb, type Db } from "./client";
 import { buyerItems, buyers, items, shops } from "./schema";
-import { loadSeedBuyers, loadSeedCatalogue, loadSeedShop } from "./seed-data";
+import { loadSeedBuyers, loadSeedCatalogue, loadSeedShop, seedRateUpdatedAt } from "./seed-data";
 
 /**
  * Runs on server start (see `src/instrumentation.ts`): apply migrations, then seed the demo shop
@@ -44,7 +44,7 @@ export function seedIfEmpty(db: Db, now: number = Date.now()): boolean {
           aliases: item.aliases,
           defaultUnit: item.defaultUnit,
           ratePaise,
-          rateUpdatedAt: ratePaise === null ? null : now,
+          rateUpdatedAt: seedRateUpdatedAt(item, now),
           rateType: item.rateType,
           isStarter: true,
         })

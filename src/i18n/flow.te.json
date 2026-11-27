@@ -126,8 +126,8 @@
     "items": "{n} సరుకులు",
     "itemsOne": "{n} సరుకు",
     "billNumber": "బిల్లు నంబర్ {no}",
-    "markConfirmed": "ఖరారు అయింది",
-    "markPacked": "ప్యాక్ అయింది",
+    "markConfirmed": "ఖరారు చేయండి",
+    "markPacked": "ప్యాక్ చేయండి",
     "missingTitle": "ఈ ఆర్డర్ ఇక్కడ లేదు",
     "missingBody": "తీసేసి ఉండవచ్చు. ఆర్డర్లలో కొత్తది మొదలుపెట్టండి.",
     "backToOrders": "ఆర్డర్లకు వెళ్ళండి"

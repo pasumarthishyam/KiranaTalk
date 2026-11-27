@@ -146,6 +146,11 @@ export interface RateChangeDTO {
    * while the shop rate is per kg) is not applied once the shop has a rate.
    */
   applied?: boolean;
+  /**
+   * True when the rate said is the rate the shop already had: saved (its date is refreshed, so it
+   * is no longer old) but not a change, and not counted as one.
+   */
+  unchanged?: boolean;
   /** Why the rate was not applied: "other_unit" = said for a unit other than the shop rate's. */
   notAppliedReason?: RateNotAppliedReason;
   /** With "other_unit": the unit and rate the shop rate stays at, for "₹55 per kg kept". */

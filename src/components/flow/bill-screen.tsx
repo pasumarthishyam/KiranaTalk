@@ -29,7 +29,7 @@ interface BillScreenProps {
 type NextStatus = "sent" | "confirmed" | "packed";
 
 /** Space the bill's bottom bar takes, so toasts sit above it. */
-const TOAST_OFFSET = 168;
+const TOAST_OFFSET = 208;
 
 /** The bill screen: the PNG exactly as the buyer gets it, Share and Download, then Sent. */
 export function BillScreen(props: BillScreenProps) {
@@ -140,21 +140,22 @@ function BillView({ initialOrder, shop }: BillScreenProps) {
                   </span>
                 </span>
               </div>
-              <div className="flex gap-3">
-                <Button href="/" variant="secondary" size="lg" className="min-w-0 flex-1">
-                  {t("billScreen.newOrder")}
-                </Button>
+              {/* Stacked, primary first: side by side, the labels broke over two lines. */}
+              <div className="flex flex-col gap-2">
                 {next ? (
                   <Button
                     variant="primary"
                     size="lg"
+                    fullWidth
                     loading={pending === next}
                     onClick={() => void moveTo(next)}
-                    className="min-w-0 flex-1"
                   >
                     {t(next === "confirmed" ? "flowCommon.markConfirmed" : "flowCommon.markPacked")}
                   </Button>
                 ) : null}
+                <Button href="/" variant="secondary" fullWidth>
+                  {t("billScreen.newOrder")}
+                </Button>
               </div>
             </div>
           ) : (

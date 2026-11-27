@@ -63,7 +63,7 @@ export function Segmented<T extends string>({
       aria-disabled={disabled || undefined}
       onKeyDown={disabled ? undefined : onKeyDown}
       className={cx(
-        "grid-flow-col auto-cols-fr gap-0.5 rounded-control border border-rule bg-paper-deep p-0.5",
+        "grid-flow-col auto-cols-auto gap-0.5 rounded-control border border-rule bg-paper-deep p-0.5",
         fullWidth ? "grid w-full" : "inline-grid",
         className,
       )}
@@ -84,7 +84,7 @@ export function Segmented<T extends string>({
             lang={option.lang}
             onClick={() => onChange(option.value)}
             className={cx(
-              "min-h-12 min-w-0 rounded-[10px] border px-3 py-1.5 text-center text-body transition-[background-color,border-color,color,box-shadow] duration-150",
+              "min-h-12 rounded-[10px] border px-3 py-1.5 text-center text-body whitespace-nowrap transition-[background-color,border-color,color,box-shadow] duration-150",
               selected
                 ? "border-rule bg-card font-semibold text-ink shadow-card"
                 : "border-transparent font-medium text-ink-soft hover:text-ink active:bg-rule/60",

@@ -142,26 +142,22 @@ export function DraftBottomBar({
             </Button>
           </div>
         ) : (
-          <div className="flex gap-3">
-            <Button
-              href={`/orders/${order.id}/bill`}
-              variant="secondary"
-              size="lg"
-              className="min-w-0 flex-1"
-            >
-              {t("draft.viewBill")}
-            </Button>
+          // Stacked, primary first: side by side, the labels broke over two lines.
+          <div className="flex flex-col gap-2">
             {next ? (
               <Button
                 variant="primary"
                 size="lg"
+                fullWidth
                 loading={advancing}
                 onClick={() => onAdvance(next)}
-                className="min-w-0 flex-1"
               >
                 {t(next === "confirmed" ? "flowCommon.markConfirmed" : "flowCommon.markPacked")}
               </Button>
             ) : null}
+            <Button href={`/orders/${order.id}/bill`} variant="secondary" fullWidth>
+              {t("draft.viewBill")}
+            </Button>
           </div>
         )}
       </div>
