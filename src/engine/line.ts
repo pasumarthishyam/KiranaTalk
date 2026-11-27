@@ -4,8 +4,15 @@
  * prices it, and flags `qty_assumed`, `changed` and `unclear`. Shared by reconcile and voice fixes.
  */
 import { lineAmountPaise } from "@/lib/money";
-import { resolveRate, sortFlags, usualFor, type DraftContext } from "./pricing";
-import { UNUSUAL_MULTIPLE, type DraftLine, type LineFlag, type Unit, type UsualItem } from "./types";
+import { PRICE_FLAGS, resolveRate, sortFlags, usualFor, type DraftContext } from "./pricing";
+import {
+  MIN_MATCH_CONFIDENCE,
+  UNUSUAL_MULTIPLE,
+  type DraftLine,
+  type LineFlag,
+  type Unit,
+  type UsualItem,
+} from "./types";
 
 export interface LineRequest {
   itemId: number | null;
@@ -47,9 +54,58 @@ export function reviewFlags(
   return flags;
 }
 
+/**
+ * The largest quantity, in whole units, that a bare number (no unit said) may stand for when there is
+ * no usual quantity to compare with. "jeera 100" is far more likely 100 g or a slip than 100 kg, so
+ * anything above this is flagged `unclear` for the retailer to look at. Loose goods sold by weight
+ * or volume stop at 25 (a 25 kg bag); counted goods at 100; grams at 5000 (5 kg).
+ */
+export const BARE_QTY_LIMIT: Readonly<Record<Unit, number>> = {
+  kg: 25,
+  l: 25,
+  bag: 25,
+  g: 5000,
+  packet: 100,
+  piece: 100,
+  dozen: 100,
+};
+
+/** True when a quantity given without a unit is implausibly large for `unit` (see `BARE_QTY_LIMIT`). */
+export function isImplausibleBareQty(qtyMilli: number, unit: Unit): boolean {
+  return qtyMilli > BARE_QTY_LIMIT[unit] * ONE;
+}
+
 /** The usual quantity to show beside a line ("usually 2"), only when it is in the same unit. */
 const usualQtyFor = (usual: UsualItem | undefined, unit: Unit): number | null =>
   usual && usual.unit === unit ? usual.usualQtyMilli : null;
+
+/**
+ * Recomputes the flags that depend on a line's quantity after an edit (spec 7.7), against the
+ * buyer's usual row for its item:
+ * - `changed` and the more-than-5× `unclear` are worked out again from the current quantity, unit
+ *   and amount, and `usualQtyMilli` ("usually 2") follows the line's unit;
+ * - `qty_assumed` goes once the retailer has set the quantity himself (`qtySet`);
+ * - `unclear` from matching (no item, or a match below `MIN_MATCH_CONFIDENCE`) stays until he picks
+ *   or confirms the item;
+ * - with no usual row to compare with, an `unclear` the line was built with (a large bare number)
+ *   stays until he sets the quantity himself.
+ * Rate flags are kept as they are; call this after pricing so the amount rule sees the new amount.
+ */
+export function reviewLine(line: DraftLine, usual: UsualItem | undefined, qtySet: boolean): DraftLine {
+  const assumed = !qtySet && line.flags.includes("qty_assumed");
+  const matchUnclear = line.itemId === null || line.confidence < MIN_MATCH_CONFIDENCE;
+  const keptUnclear = !usual && !qtySet && line.flags.includes("unclear");
+  return {
+    ...line,
+    flags: sortFlags([
+      ...(line.itemId === null ? [] : reviewFlags(line, usual, assumed)),
+      ...(matchUnclear || keptUnclear ? (["unclear"] as const) : []),
+      ...line.flags.filter((flag) => PRICE_FLAGS.includes(flag)),
+      ...(assumed ? (["qty_assumed"] as const) : []),
+    ]),
+    usualQtyMilli: line.itemId === null ? null : usualQtyFor(usual, line.unit),
+  };
+}
 
 /** One priced, flagged draft line for a request; an unknown item becomes an `unclear` line with no rate. */
 export function buildLine(request: LineRequest, ctx: DraftContext, position: number): DraftLine {
@@ -76,6 +132,9 @@ export function buildLine(request: LineRequest, ctx: DraftContext, position: num
   const { qtyMilli, unit } = toItemUnit(saidQty, saidUnit, usual?.unit ?? item.defaultUnit);
   const price = resolveRate(item, usual, ctx.now, ctx.staleDays, unit);
   const amountPaise = lineAmountPaise(qtyMilli, price.ratePaise);
+  // No unit said and nothing to compare with: "jeera 100" must not pass quietly as 100 kg.
+  const bareTooBig =
+    request.qtyMilli !== null && request.unit === null && !usual && isImplausibleBareQty(qtyMilli, unit);
   return {
     itemId: item.id,
     heardText: request.heard,
@@ -86,6 +145,7 @@ export function buildLine(request: LineRequest, ctx: DraftContext, position: num
     confidence: request.confidence,
     flags: sortFlags([
       ...reviewFlags({ qtyMilli, unit, amountPaise }, usual, assumed),
+      ...(bareTooBig ? (["unclear"] as const) : []),
       ...price.flags,
       ...(assumed ? (["qty_assumed"] as const) : []),
     ]),

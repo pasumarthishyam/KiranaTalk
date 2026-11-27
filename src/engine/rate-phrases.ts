@@ -23,9 +23,46 @@ export interface RatePhrase {
 const SEPARATORS = /\r?\n|[,;!?।|:]+|(?<!\d)\.|\.(?!\d)/;
 const RUPEES = /^(?:rs)?(\d+(?:\.\d+)?)(?:rs)?$/;
 
+/** "Rs.150": the dot after "Rs" is not a sentence end. */
+const RS_DOT = /\b(rs)\.\s*/gi;
+
 /** Every (name, unit, rupees) phrase in rate or onboarding speech, in order. */
 export function splitRatePhrases(text: string): RatePhrase[] {
-  return text.split(SEPARATORS).flatMap((segment) => phrasesOf(quantityTokens(segment)));
+  return text
+    .replace(RS_DOT, "$1 ")
+    .split(SEPARATORS)
+    .flatMap((segment) => priceFirst(phrasesOf(quantityTokens(segment))));
+}
+
+/**
+ * Price said before the name ("Rs.150 pappu", "150 rupees kandi pappu"): a phrase with a rate and no
+ * name, followed by a phrase with a name and no rate, is one phrase. Name-first phrases never take
+ * this shape (their number closes a phrase that already has a name), so they read as before.
+ */
+function priceFirst(phrases: RatePhrase[]): RatePhrase[] {
+  const merged: RatePhrase[] = [];
+  for (let at = 0; at < phrases.length; at += 1) {
+    const phrase = phrases[at] as RatePhrase;
+    const next = phrases[at + 1];
+    if (
+      phrase.words.length === 0 &&
+      phrase.rupees !== null &&
+      next &&
+      next.words.length > 0 &&
+      next.rupees === null
+    ) {
+      merged.push({
+        ...next,
+        unit: next.unit ?? phrase.unit,
+        rupees: phrase.rupees,
+        heard: `${phrase.heard} ${next.heard}`.trim(),
+      });
+      at += 1;
+      continue;
+    }
+    merged.push(phrase);
+  }
+  return merged;
 }
 
 function phrasesOf(tokens: Token[]): RatePhrase[] {

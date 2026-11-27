@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
-import type { ComponentPropsWithRef, ReactNode } from "react";
+import type { ComponentPropsWithRef, MouseEvent, MouseEventHandler, ReactNode } from "react";
 import { cx } from "./cx";
 import { Spinner } from "./spinner";
 
@@ -14,7 +14,10 @@ interface ButtonOwnProps {
   size?: ButtonSize;
   /** Leading lucide icon. */
   icon?: LucideIcon;
-  /** Shows a spinner in place of the label without changing the button's size; blocks clicks. */
+  /**
+   * Shows a spinner in place of the label without changing the button's size; blocks clicks.
+   * The button stays focusable (aria-disabled, not `disabled`), so keyboard focus is not lost.
+   */
   loading?: boolean;
   fullWidth?: boolean;
   disabled?: boolean;
@@ -39,12 +42,22 @@ const SIZES: Record<ButtonSize, string> = {
 
 const ICON_SIZES: Record<ButtonSize, number> = { md: 20, lg: 22 };
 
+/** Resting colours of each variant. */
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: "border-transparent bg-pen text-white hover:bg-pen-deep active:bg-pen-deep",
-  send: "border-transparent bg-send text-white hover:bg-send-deep active:bg-send-deep",
-  secondary: "border-rule-strong bg-card text-ink hover:bg-paper active:bg-paper-deep",
-  ghost: "border-transparent bg-transparent text-pen hover:bg-pen-wash active:bg-pen-ring",
-  danger: "border-transparent bg-stamp text-white hover:bg-stamp-deep active:bg-stamp-deep",
+  primary: "border-transparent bg-pen text-white",
+  send: "border-transparent bg-send text-white",
+  secondary: "border-rule-strong bg-card text-ink",
+  ghost: "border-transparent bg-transparent text-pen",
+  danger: "border-transparent bg-stamp text-white",
+};
+
+/** Hover and press feedback; left off while loading so a busy button does not react. */
+const VARIANT_FEEDBACK: Record<ButtonVariant, string> = {
+  primary: "hover:bg-pen-deep active:bg-pen-deep",
+  send: "hover:bg-send-deep active:bg-send-deep",
+  secondary: "hover:bg-paper active:bg-paper-deep",
+  ghost: "hover:bg-pen-wash active:bg-pen-ring",
+  danger: "hover:bg-stamp-deep active:bg-stamp-deep",
 };
 
 /** Disabled still reads: muted ink on a quiet fill, never a faded ghost of the colour. */
@@ -68,8 +81,9 @@ export function buttonClasses({
     BASE,
     SIZES[size],
     disabled ? cx(DISABLED[variant], "cursor-not-allowed") : VARIANTS[variant],
-    !disabled && !loading && "cursor-pointer active:scale-[0.98]",
-    loading && "cursor-progress",
+    !disabled && !loading && cx(VARIANT_FEEDBACK[variant], "cursor-pointer active:scale-[0.98]"),
+    // Busy: the variant's colour stays (the spinner sits on it), slightly quietened, inert to hover.
+    !disabled && loading && "cursor-progress opacity-80",
     fullWidth && "w-full",
     className,
   );
@@ -95,6 +109,24 @@ function ButtonContent({
       ) : null}
     </>
   );
+}
+
+/**
+ * Click handler for a button that may be loading. While loading, the click is swallowed
+ * (`preventDefault`, so a submit button does not submit its form either) and `onClick` is not
+ * called; otherwise `onClick` runs as usual.
+ */
+export function guardLoadingClick<E extends Pick<MouseEvent, "preventDefault">>(
+  loading: boolean | undefined,
+  onClick: ((event: E) => void) | undefined,
+): (event: E) => void {
+  return (event) => {
+    if (loading) {
+      event.preventDefault();
+      return;
+    }
+    onClick?.(event);
+  };
 }
 
 /**
@@ -124,14 +156,20 @@ export function Button(props: ButtonProps) {
     );
   }
 
-  const { variant, size, icon, loading, fullWidth, disabled, className, children, type, ...rest } = props;
+  const { variant, size, icon, loading, fullWidth, disabled, className, children, type, onClick, ...rest } =
+    props;
+  // Loading keeps the button focusable: no `disabled` attribute, only aria-disabled plus a guard.
+  const busy = Boolean(loading) && !disabled;
+  const handleClick: MouseEventHandler<HTMLButtonElement> = guardLoadingClick(busy, onClick);
   return (
     <button
       type={type ?? "button"}
-      disabled={disabled || loading}
-      aria-busy={loading || undefined}
-      className={buttonClasses({ variant, size, fullWidth, disabled, loading, className })}
       {...rest}
+      disabled={disabled}
+      aria-disabled={busy ? true : rest["aria-disabled"]}
+      aria-busy={loading || undefined}
+      onClick={handleClick}
+      className={buttonClasses({ variant, size, fullWidth, disabled, loading, className })}
     >
       <ButtonContent icon={icon} size={size} loading={loading}>
         {children}

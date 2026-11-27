@@ -102,6 +102,8 @@ export interface BuyerSuggestionDTO extends BuyerRefDTO {
   /** 0..1 overlap with this order; 0 for buyers listed only because they are recent. */
   score: number;
   usualCount: number;
+  /** How many of this order's items are on the buyer's usual list: "matches 8 of 12 usual items". */
+  matchedCount?: number;
 }
 
 export interface UsualItemDTO {
@@ -138,7 +140,20 @@ export interface RateChangeDTO {
   newRatePaise: number;
   unit: Unit;
   heard: string;
+  /**
+   * False when the rate was understood but not saved; absent or true when it was saved. The shop
+   * keeps one rate, for the item's default unit, so a rate said for another unit ("rice bag 1430"
+   * while the shop rate is per kg) is not applied once the shop has a rate.
+   */
+  applied?: boolean;
+  /** Why the rate was not applied: "other_unit" = said for a unit other than the shop rate's. */
+  notAppliedReason?: RateNotAppliedReason;
+  /** With "other_unit": the unit and rate the shop rate stays at, for "₹55 per kg kept". */
+  shopUnit?: Unit;
+  shopRatePaise?: number | null;
 }
+
+export type RateNotAppliedReason = "other_unit";
 
 export interface OnboardingItemDTO {
   /** Null when the spoken item is not in the starter catalogue yet. */
@@ -169,6 +184,14 @@ export interface StatsDTO {
 
 /** A manual edit to one draft line (`PATCH /api/orders/:id/lines`). */
 export type LineEdit =
-  | { op: "update"; lineId: number; itemId?: number; qtyMilli?: number; unit?: Unit; ratePaise?: number | null; rateScope?: "buyer" | "shop" }
+  | {
+      op: "update";
+      lineId: number;
+      itemId?: number;
+      qtyMilli?: number;
+      unit?: Unit;
+      ratePaise?: number | null;
+      rateScope?: "buyer" | "shop";
+    }
   | { op: "add"; itemId: number; qtyMilli: number; unit?: Unit }
   | { op: "remove"; lineId: number; notAvailable?: boolean };

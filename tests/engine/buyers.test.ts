@@ -27,8 +27,8 @@ describe("suggestBuyers", () => {
       usual: [usual(ID.sugar, 1, "kg"), usual(ID.salt, 1, "kg")],
     };
     expect(suggestBuyers([ID.oil], [small, large])).toEqual([
-      { buyerId: 8, score: 0 },
-      { buyerId: 7, score: 0 },
+      { buyerId: 8, score: 0, matchedCount: 0 },
+      { buyerId: 7, score: 0, matchedCount: 0 },
     ]);
   });
 });

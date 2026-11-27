@@ -53,7 +53,9 @@ export function mergeRepeated(base: string, next: string): string {
   const fb = folded(b);
   // A long phrase already at the end of the text is a repeat; a short one may be real speech.
   if (fa === fb || (fa.endsWith(` ${fb}`) && fb.split(" ").length >= 3)) return a;
-  if (fb.startsWith(fa)) return b;
+  // The utterance so far, repeated and extended. The prefix must end on a whole word, so "2"
+  // followed by "25 kg" is new speech, not "2" grown into "25".
+  if (fb.startsWith(`${fa} `)) return b;
   return `${a} ${b}`;
 }
 

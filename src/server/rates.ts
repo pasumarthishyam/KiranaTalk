@@ -12,7 +12,8 @@ import { getShop } from "./shop";
 
 /**
  * "pappu 150, oil 135": sets the shop rate of each item named, and nothing else. A rate is per
- * the unit said, else the item's default unit; an item said twice keeps the last rate.
+ * the unit said, else the item's default unit; an item said twice keeps the last rate. A rate said
+ * for a unit other than the one the shop rate is kept in comes back with `applied: false`.
  */
 export async function applyRatesByVoice(input: VoiceInput, db: Db = getDb()): Promise<RatesVoiceResult> {
   const shop = getShop(db);
@@ -39,19 +40,38 @@ export async function applyRatesByVoice(input: VoiceInput, db: Db = getDb()): Pr
     for (const update of latest.values()) {
       const item = byId.get(update.itemId);
       if (!item) continue;
-      // A rate counts only for its unit, so "oil 135 per litre" moves the item to litres.
+      const name = lineName(item.id, item.nameEn, byId, shop.language);
+      // The shop holds one rate, for the item's default unit (as `saveRate` on a draft): a rate said
+      // for another unit moves the default unit only while the shop has no rate yet; otherwise it is
+      // reported back as not applied, so a per-bag rate never replaces the per-kg rate.
       const unit = update.unit ?? item.defaultUnit;
       if (unit !== item.defaultUnit) {
+        if (item.ratePaise !== null) {
+          changes.push({
+            itemId: item.id,
+            name,
+            oldRatePaise: null,
+            newRatePaise: update.ratePaise,
+            unit,
+            heard: update.heard,
+            applied: false,
+            notAppliedReason: "other_unit",
+            shopUnit: item.defaultUnit,
+            shopRatePaise: item.ratePaise,
+          });
+          continue;
+        }
         db.update(items).set({ defaultUnit: unit }).where(eq(items.id, item.id)).run();
       }
       setShopRate(item.id, update.ratePaise, db, now);
       changes.push({
         itemId: item.id,
-        name: lineName(item.id, item.nameEn, byId, shop.language),
+        name,
         oldRatePaise: unit === item.defaultUnit ? item.ratePaise : null,
         newRatePaise: update.ratePaise,
         unit,
         heard: update.heard,
+        applied: true,
       });
     }
   });

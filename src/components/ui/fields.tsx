@@ -69,7 +69,7 @@ function Field({
           aria-invalid={error ? true : undefined}
           aria-describedby={note ? noteId : undefined}
           className={cx(
-            "min-w-0 flex-1 bg-transparent py-3 text-ink outline-none placeholder:text-ink-mute/70 focus-visible:outline-none disabled:cursor-not-allowed disabled:text-ink-mute",
+            "min-w-0 flex-1 bg-transparent py-3 text-ink outline-none placeholder:text-ink-mute focus-visible:outline-none disabled:cursor-not-allowed disabled:text-ink-mute",
             numeric ? "num text-title font-semibold" : "text-item",
             inputClassName,
           )}

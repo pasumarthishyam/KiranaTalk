@@ -60,6 +60,18 @@ describe("mergeRepeated", () => {
     expect(mergeRepeated("rice one kg", "one kg")).toBe("rice one kg one kg");
   });
 
+  it("only treats a prefix as a repeat when it ends on a whole word", () => {
+    expect(mergeRepeated("2", "25 kg")).toBe("2 25 kg");
+    expect(mergeRepeated("rice 2", "rice 25 kg")).toBe("rice 2 rice 25 kg");
+    expect(mergeRepeated("rice 2", "rice 2 kg")).toBe("rice 2 kg");
+  });
+
+  it("only absorbs an end repeat that starts on a whole word", () => {
+    expect(mergeRepeated("sugar two kgrice one kg", "rice one kg")).toBe(
+      "sugar two kgrice one kg rice one kg",
+    );
+  });
+
   it("appends unrelated text", () => {
     expect(mergeRepeated("rice one kg", "dal two kg")).toBe("rice one kg dal two kg");
   });
@@ -101,7 +113,12 @@ describe("assembleTranscript", () => {
   });
 
   it("skips empty, blank and missing results", () => {
-    const sparse: ResultListLike = { length: 4, 0: result("  ", true), 2: { isFinal: true, length: 0 }, 3: result("oil", true) };
+    const sparse: ResultListLike = {
+      length: 4,
+      0: result("  ", true),
+      2: { isFinal: true, length: 0 },
+      3: result("oil", true),
+    };
     expect(assembleTranscript(sparse)).toEqual({ final: "oil", interim: "" });
   });
 

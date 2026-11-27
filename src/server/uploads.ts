@@ -16,6 +16,25 @@ export function audioDir(): string {
 }
 
 /**
+ * Deletes stored recordings, best effort: a missing file, or any other failure, is logged at most
+ * and never thrown. Only files inside `DATA_DIR/audio` are touched, whatever a path says.
+ */
+export function removeAudioFiles(paths: readonly (string | null)[]): void {
+  const dir = path.resolve(audioDir());
+  for (const stored of paths) {
+    if (!stored) continue;
+    const target = path.resolve(stored);
+    const relative = path.relative(dir, target);
+    if (relative === "" || relative.startsWith("..") || path.isAbsolute(relative)) continue;
+    try {
+      fs.rmSync(target, { force: true });
+    } catch (error) {
+      console.warn("[upload] could not delete a recording", error);
+    }
+  }
+}
+
+/**
  * Validates an uploaded recording and streams it to `DATA_DIR/audio/<uuid><ext>`.
  * The file is kept even when transcription later fails, so nothing the retailer sent is lost.
  */

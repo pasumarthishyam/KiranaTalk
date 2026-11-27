@@ -530,6 +530,7 @@ describe("review: buyer suggestion and learning", () => {
     expect(suggestBuyers([S.rice, S.oil, S.toorDal], [tiffin, CURRY])[0]).toEqual({
       buyerId: 11,
       score: 3 / 5,
+      matchedCount: 3,
     });
     expect(suggestBuyers([], [CURRY, tiffin]).every((s) => s.score === 0)).toBe(true);
     expect(suggestBuyers([S.rice], [])).toEqual([]);

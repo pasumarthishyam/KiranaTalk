@@ -11,13 +11,23 @@ import {
   type OrderStatus,
 } from "@/db/schema";
 import type { SeedSample } from "@/db/seed-data";
-import { applyFixOps, buildDraft, computeTotals, learnFromOrder, priceLines, suggestBuyers } from "@/engine";
+import {
+  applyFixOps,
+  buildDraft,
+  computeTotals,
+  learnFromOrder,
+  priceLines,
+  reviewLine,
+  suggestBuyers,
+} from "@/engine";
+import { usualFor } from "@/engine/pricing";
 import type {
   BuyerContext,
   CatalogueItem,
   DraftLine,
   ExtractResult,
   FixOp,
+  Lang,
   SpeechProviderName,
   UsualItem,
   UsualUpdate,
@@ -82,14 +92,17 @@ export function keytermsFor(buyerId: number | null, db: Db = getDb()): string[] 
     .map((item) => lineName(item.id, item.nameEn, byId, lang));
 }
 
-/** Transcribes an uploaded file. Typed errors (KEY_NOT_SET and so on) pass through untouched. */
+/**
+ * Transcribes an uploaded file in `lang` (default: the shop's language). Typed errors
+ * (KEY_NOT_SET and so on) pass through untouched.
+ */
 export async function transcribeFile(
   filePath: string,
   keyterms: string[],
   db: Db = getDb(),
+  lang: Lang = getShop(db).language,
 ): Promise<{ text: string; speechProvider: SpeechProviderName }> {
   const { speech } = getProviders();
-  const lang = getShop(db).language;
   try {
     const { text } = await speech.transcribe(filePath, { lang, keyterms: keyterms.slice(0, MAX_KEYTERMS) });
     return { text: text.trim(), speechProvider: speech.name };
@@ -100,15 +113,17 @@ export async function transcribeFile(
   }
 }
 
+/** The text of a spoken input: the transcript as sent, or the recording transcribed in `lang`. */
 export async function readVoiceInput(
   input: VoiceInput,
   keyterms: () => string[],
   db: Db = getDb(),
+  lang?: Lang,
 ): Promise<string> {
   const text =
     "transcript" in input
       ? input.transcript.trim()
-      : (await transcribeFile(input.filePath, keyterms(), db)).text;
+      : (await transcribeFile(input.filePath, keyterms(), db, lang)).text;
   if (text === "") throw new AppError("NOTHING_HEARD", "Nothing was heard.");
   return text;
 }
@@ -140,7 +155,9 @@ export function buyerSuggestions(
   const contexts = allBuyerContexts(db);
   const byId = new Map(contexts.map((context) => [context.buyerId, context]));
   const scores = new Map<number, number>();
+  const matched = new Map<number, number>();
   for (const suggestion of suggestBuyers(itemIds, contexts)) {
+    matched.set(suggestion.buyerId, suggestion.matchedCount);
     if (suggestion.score > 0) scores.set(suggestion.buyerId, suggestion.score);
   }
   const ranked = [...scores.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0]).map(([id]) => id);
@@ -152,7 +169,13 @@ export function buyerSuggestions(
     const context = byId.get(id);
     if (!context || seen.has(id)) continue;
     seen.add(id);
-    result.push({ id, name: context.name, score: scores.get(id) ?? 0, usualCount: context.usual.length });
+    result.push({
+      id,
+      name: context.name,
+      score: scores.get(id) ?? 0,
+      usualCount: context.usual.length,
+      matchedCount: matched.get(id) ?? 0,
+    });
     if (result.length === MAX_SUGGESTIONS) break;
   }
   return result;
@@ -297,9 +320,13 @@ export function setOrderBuyer(orderId: number, target: BuyerTarget, db: Db = get
     } else {
       const before = readLineRows(db, orderId);
       const typedIds = typedRateLineIds(db, orderId);
-      lines = keepTypedRates(
-        priceLines(before.map(rowToDraft), options),
-        before.map((line) => (typedIds.has(line.id) ? line.ratePaise : null)),
+      lines = reviewQuantities(
+        keepTypedRates(
+          priceLines(before.map(rowToDraft), options),
+          before.map((line) => (typedIds.has(line.id) ? line.ratePaise : null)),
+        ),
+        options.buyer,
+        [],
       );
       syncLines(db, orderId, before, lines, idsAfterPricing(before, lines));
     }
@@ -309,6 +336,21 @@ export function setOrderBuyer(orderId: number, target: BuyerTarget, db: Db = get
       .run();
   });
   return withSuggestions(orderId, null, db);
+}
+
+/**
+ * Recomputes the quantity flags of priced lines (`changed`, the 5× `unclear`, `qty_assumed`, "usually
+ * N") against the buyer's current usual list. `qtySet[i]` is true when the retailer set line i's
+ * quantity himself in this edit. The rule itself is the engine's `reviewLine`.
+ */
+function reviewQuantities(
+  lines: DraftLine[],
+  buyer: BuyerContext | undefined,
+  qtySet: boolean[],
+): DraftLine[] {
+  return lines.map((line, index) =>
+    reviewLine(line, line.itemId === null ? undefined : usualFor(buyer, line.itemId), qtySet[index] ?? false),
+  );
 }
 
 /** `priceLines` keeps lines in order; fall back to matching if it ever changes the count. */
@@ -477,6 +519,8 @@ export function editLines(orderId: number, edits: LineEdit[], db: Db = getDb()):
     const typedIds = typedRateLineIds(db, orderId);
     /** Lines carrying a rate the retailer set on this bill; a new item or unit drops it. */
     const rateTyped = new Set(working.filter((entry) => entry.id !== null && typedIds.has(entry.id)));
+    /** Lines whose quantity the retailer set in this edit (a new line, a quantity or a unit). */
+    const qtySet = new Set<WorkingLine>();
     const pending: PendingCorrection[] = [];
     const notAvailable = Array.isArray(row.notAvailable) ? [...row.notAvailable] : [];
     const findLine = (lineId: number): WorkingLine => {
@@ -510,6 +554,7 @@ export function editLines(orderId: number, edits: LineEdit[], db: Db = getDb()):
           },
         };
         working.push(entry);
+        qtySet.add(entry);
         pending.push({
           entry,
           field: "added",
@@ -555,37 +600,49 @@ export function editLines(orderId: number, edits: LineEdit[], db: Db = getDb()):
       if (edit.qtyMilli !== undefined && edit.qtyMilli !== line.qtyMilli) {
         pending.push({ entry, field: "qty", oldValue: text(line.qtyMilli), newValue: text(edit.qtyMilli) });
         line.qtyMilli = edit.qtyMilli;
-        line.flags = line.flags.filter((flag) => flag !== "qty_assumed" && flag !== "unclear");
+        qtySet.add(entry);
       }
       if (edit.unit !== undefined && edit.unit !== line.unit) {
         pending.push({ entry, field: "unit", oldValue: line.unit, newValue: edit.unit });
         line.unit = edit.unit;
         rateTyped.delete(entry);
+        qtySet.add(entry);
       }
-      if (edit.ratePaise !== undefined && edit.ratePaise !== line.ratePaise) {
+      // "Everyone" or "Only this buyer" is saved even when the rate typed is the one already shown.
+      const rateChanged = edit.ratePaise !== undefined && edit.ratePaise !== line.ratePaise;
+      if (edit.ratePaise !== undefined && (rateChanged || edit.rateScope !== undefined)) {
         if (line.itemId === null)
           throw new AppError("INVALID_INPUT", "Pick the item before setting its rate.");
         const scope = edit.rateScope ?? (row.buyerId === null ? "shop" : "buyer");
         saveRate(db, row.buyerId, line.itemId, edit.ratePaise, scope, line, now);
-        pending.push({
-          entry,
-          field: "rate",
-          oldValue: text(line.ratePaise),
-          newValue: text(edit.ratePaise),
-        });
+        // Only a new value is a correction of the bill; choosing who the same rate is for is not.
+        if (rateChanged) {
+          pending.push({
+            entry,
+            field: "rate",
+            oldValue: text(line.ratePaise),
+            newValue: text(edit.ratePaise),
+          });
+        }
         line.ratePaise = edit.ratePaise;
         if (edit.ratePaise === null) rateTyped.delete(entry);
         else rateTyped.add(entry);
       }
     }
 
-    // Rates may have changed above, so price against a fresh catalogue and usual list.
-    const priced = keepTypedRates(
-      priceLines(
-        working.map((entry) => entry.line),
-        engineOptions(db, row.buyerId, now),
+    // Rates (and a usual row's unit) may have changed above, so price against a fresh catalogue and
+    // usual list, then recompute the quantity flags against that usual list.
+    const fresh = engineOptions(db, row.buyerId, now);
+    const priced = reviewQuantities(
+      keepTypedRates(
+        priceLines(
+          working.map((entry) => entry.line),
+          fresh,
+        ),
+        working.map((entry) => (rateTyped.has(entry) ? entry.line.ratePaise : null)),
       ),
-      working.map((entry) => (rateTyped.has(entry) ? entry.line.ratePaise : null)),
+      fresh.buyer,
+      working.map((entry) => qtySet.has(entry)),
     );
     const ids =
       priced.length === working.length

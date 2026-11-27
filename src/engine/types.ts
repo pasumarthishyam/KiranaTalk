@@ -104,7 +104,14 @@ export interface DraftTotals {
 /** One change spoken against an existing draft ("rice okati", "sompu add cheyyi", "pappu rate 150"). */
 export type FixOp =
   | { op: "set_qty"; itemId: number; qty: number; unit: Unit | null; heard: string }
-  | { op: "add"; itemId: number | null; qty: number | null; unit: Unit | null; heard: string; confidence: number }
+  | {
+      op: "add";
+      itemId: number | null;
+      qty: number | null;
+      unit: Unit | null;
+      heard: string;
+      confidence: number;
+    }
   | { op: "remove"; itemId: number; heard: string }
   | { op: "set_rate"; itemId: number; ratePaise: number; heard: string };
 
@@ -179,6 +186,8 @@ export interface BuyerSuggestion {
   buyerId: number;
   /** Jaccard overlap between the order's items and the buyer's usual list, 0..1. */
   score: number;
+  /** How many of the order's items are on the buyer's usual list ("matches 8 of 12 usual items"). */
+  matchedCount: number;
 }
 
 /** What a sent order teaches about a buyer (spec 7.7). Applied to `buyer_items` by the server. */

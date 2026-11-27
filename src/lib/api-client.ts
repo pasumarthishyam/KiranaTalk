@@ -103,10 +103,12 @@ function json(method: "POST" | "PATCH", body: unknown): RequestInit {
   return { method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) };
 }
 
-function voice(upload: VoiceUpload): RequestInit {
-  if ("transcript" in upload) return json("POST", { transcript: upload.transcript });
+/** A spoken input as a request body, with optional extra text fields beside it. */
+function voice(upload: VoiceUpload, extra: Record<string, string> = {}): RequestInit {
+  if ("transcript" in upload) return json("POST", { transcript: upload.transcript, ...extra });
   const form = new FormData();
   form.append("audio", upload.audio, upload.fileName);
+  for (const [name, value] of Object.entries(extra)) form.append(name, value);
   return { method: "POST", body: form };
 }
 
@@ -162,8 +164,12 @@ export const api = {
   listSamples: () => call<SampleDTO[]>("/api/samples"),
 
   // Setup and shop
-  onboardingItems: (upload: VoiceUpload) =>
-    call<OnboardingItemsResult>("/api/onboarding/items", voice(upload)),
+  /** `language`: the one picked during onboarding, used instead of the saved shop language. */
+  onboardingItems: (upload: VoiceUpload, language?: Lang) =>
+    call<OnboardingItemsResult>(
+      "/api/onboarding/items",
+      voice(upload, language === undefined ? {} : { language }),
+    ),
   completeOnboarding: (input: CompleteOnboardingInput) =>
     call<ShopDTO>("/api/onboarding/complete", json("POST", input)),
   restoreDemo: () => call<ShopDTO>("/api/shop/demo", { method: "POST" }),

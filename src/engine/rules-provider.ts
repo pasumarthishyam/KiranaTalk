@@ -8,6 +8,7 @@ import { rupeesToPaise } from "@/lib/money";
 import { matchTokens, type MatchResult } from "./match";
 import { tokenise, type Token } from "./normalise";
 import { HINDI_DO, REPEAT_PHRASES, VERB_STEMS_BEFORE_DO, isRateWord } from "./order-words";
+import { dropPackSizes } from "./pack-sizes";
 import { quantityTokens } from "./parse-quantity";
 import { splitRatePhrases, type RatePhrase } from "./rate-phrases";
 import { segmentOrder, type SegmentCorrection, type SegmentLine } from "./segment";
@@ -43,11 +44,16 @@ const MAX_UNMATCHED_WORDS = 3;
 export function createRulesProvider(): UnderstandingProvider {
   return {
     name: "rules",
-    extractOrder: (input) => Promise.resolve(extractOrder(input)),
-    interpretFix: (input) => Promise.resolve(interpretFix(input)),
-    extractRates: (input) => Promise.resolve(extractRates(input)),
-    extractCatalogueItems: (input) => Promise.resolve(extractCatalogueItems(input)),
+    extractOrder: (input) => Promise.resolve(extractOrder(withoutPackSizes(input))),
+    interpretFix: (input) => Promise.resolve(interpretFix(withoutPackSizes(input))),
+    extractRates: (input) => Promise.resolve(extractRates(withoutPackSizes(input))),
+    extractCatalogueItems: (input) => Promise.resolve(extractCatalogueItems(withoutPackSizes(input))),
   };
+}
+
+/** "Rice 2 bags (25kg)": the bracketed pack size is not a correction of the quantity. */
+function withoutPackSizes<T extends { text: string }>(input: T): T {
+  return { ...input, text: dropPackSizes(input.text) };
 }
 
 function indexOfSequence(tokens: readonly Token[], phrase: readonly string[]): number {

@@ -16,7 +16,7 @@ import type {
 } from "@/engine/types";
 import type { Env } from "@/lib/env";
 
-import { createClaudeProvider } from "./claude";
+import { createClaudeProvider, type UnderstandingCallOptions } from "./claude";
 
 export interface UnderstandingResult<T> {
   value: T;
@@ -50,27 +50,55 @@ export class UnderstandingTimeoutError extends Error {
 export interface CreateUnderstandingOptions {
   primary?: UnderstandingProvider | null;
   fallback: UnderstandingProvider;
-  onFallback?: (info: { task: UnderstandingTask; primary: UnderstandingProviderName; error: unknown }) => void;
+  onFallback?: (info: {
+    task: UnderstandingTask;
+    primary: UnderstandingProviderName;
+    error: unknown;
+  }) => void;
   deadlineMs?: number;
 }
 
-function withDeadline<T>(promise: Promise<T>, ms: number): Promise<T> {
+/**
+ * Runs `start` with a fresh AbortSignal and rejects with `UnderstandingTimeoutError` after `ms`.
+ * When the deadline fires the signal is aborted, so the in-flight request (Claude's HTTP call) is
+ * cancelled instead of running on unseen; the timer is cleared as soon as the call settles.
+ */
+async function withDeadline<T>(start: (signal: AbortSignal) => Promise<T>, ms: number): Promise<T> {
+  const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const deadline = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new UnderstandingTimeoutError(ms)), ms);
+    timer = setTimeout(() => {
+      const error = new UnderstandingTimeoutError(ms);
+      reject(error);
+      controller.abort(error);
+    }, ms);
   });
-  return Promise.race([promise, deadline]).finally(() => clearTimeout(timer));
+  try {
+    return await Promise.race([start(controller.signal), deadline]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
+
+/** A provider method; providers that accept call options (Claude) get the deadline's signal. */
+type ProviderCall<I, T> = (input: I, options?: UnderstandingCallOptions) => Promise<T>;
 
 /** Wraps a primary provider with a deadline and the rules fallback, reporting which one answered. */
 export function createUnderstanding(options: CreateUnderstandingOptions): Understanding {
   const { primary, fallback, onFallback } = options;
   const deadlineMs = options.deadlineMs ?? PRIMARY_DEADLINE_MS;
 
-  async function run<I, T>(task: UnderstandingTask, input: I, pick: (p: UnderstandingProvider) => (i: I) => Promise<T>) {
+  async function run<I, T>(
+    task: UnderstandingTask,
+    input: I,
+    pick: (p: UnderstandingProvider) => ProviderCall<I, T>,
+  ) {
     if (primary) {
       try {
-        const value = await withDeadline(pick(primary).call(primary, input), deadlineMs);
+        const value = await withDeadline(
+          (signal) => pick(primary).call(primary, input, { signal }),
+          deadlineMs,
+        );
         return { value, providerUsed: primary.name };
       } catch (error) {
         onFallback?.({ task, primary: primary.name, error });
@@ -89,11 +117,19 @@ export function createUnderstanding(options: CreateUnderstandingOptions): Unders
   };
 }
 
-function logFallback(info: { task: UnderstandingTask; primary: UnderstandingProviderName; error: unknown }): void {
+function logFallback(info: {
+  task: UnderstandingTask;
+  primary: UnderstandingProviderName;
+  error: unknown;
+}): void {
   const reason =
-    info.error && typeof info.error === "object" && "reason" in info.error ? String(info.error.reason) : "error";
+    info.error && typeof info.error === "object" && "reason" in info.error
+      ? String(info.error.reason)
+      : "error";
   const message = info.error instanceof Error ? info.error.message : String(info.error);
-  console.warn(`[understanding] ${info.primary} failed on ${info.task} (${reason}): ${message}. Using rules.`);
+  console.warn(
+    `[understanding] ${info.primary} failed on ${info.task} (${reason}): ${message}. Using rules.`,
+  );
 }
 
 /** Claude as primary when `ANTHROPIC_API_KEY` is set; the rules provider always backs it up. */
@@ -112,9 +148,14 @@ export {
   classifyClaudeError,
   ClaudeUnderstandingError,
   createClaudeProvider,
+  defineTask,
+  TASKS,
+  type AbortableUnderstandingProvider,
   type ClaudeFailureReason,
   type ClaudeProviderOptions,
+  type ClaudeTask,
   type StructuredClient,
+  type UnderstandingCallOptions,
 } from "./claude";
 export * from "./prompts";
 export * from "./schemas";

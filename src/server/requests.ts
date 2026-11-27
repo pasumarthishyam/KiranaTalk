@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ORDER_STATUSES } from "@/db/schema";
-import { LANGS, RATE_TYPES, UNITS } from "@/engine/types";
+import { LANGS, RATE_TYPES, UNITS, type Lang } from "@/engine/types";
 import { AppError } from "@/lib/errors";
 import { MAX_UPLOAD_BYTES, SPEECH_KEY_NOT_SET_MESSAGE } from "@/speech";
 import { readJson } from "./http";
@@ -126,6 +126,29 @@ export async function readVoiceRequest(request: Request, kind: UploadKind): Prom
   }
   const body = await readJson(request, transcriptSchema);
   return { transcript: body.transcript };
+}
+
+const transcriptWithLanguageSchema = transcriptSchema.extend({ language: langSchema.optional() });
+
+/**
+ * `{ transcript, language? }` as JSON, or an `audio` file plus an optional `language` field as
+ * multipart. `language` is null when not sent ("" counts as not sent).
+ */
+export async function readVoiceRequestWithLanguage(
+  request: Request,
+  kind: UploadKind,
+): Promise<{ input: VoiceInput; language: Lang | null }> {
+  if (isMultipart(request)) {
+    assertSpeechKey();
+    const form = await readForm(request);
+    const raw = form.get("language");
+    const language = raw === null || raw === "" ? null : langSchema.safeParse(raw);
+    if (language !== null && !language.success)
+      throw new AppError("INVALID_INPUT", '"language" must be te, hi or en.');
+    return { input: { filePath: await readAudioField(form, kind) }, language: language?.data ?? null };
+  }
+  const body = await readJson(request, transcriptWithLanguageSchema);
+  return { input: { transcript: body.transcript }, language: body.language ?? null };
 }
 
 /** Room for the multipart boundaries and the small text fields sent beside the recording. */

@@ -11,22 +11,28 @@ import { lineName } from "./lines";
 import { readVoiceInput, type VoiceInput } from "./orders";
 import { getProviders } from "./providers";
 import { getShop, toShopDTO } from "./shop";
+import { removeAudioFiles } from "./uploads";
 
 /** First-run setup ("Set up my own shop") and the way back to the demo shop. */
 
-/** Parses "kandi pappu kilo 140, oil 135" into items with units and rates. Saves nothing. */
+/**
+ * Parses "kandi pappu kilo 140, oil 135" into items with units and rates. Saves nothing.
+ * `language` is the one picked in the first onboarding step: it is not saved until "Done", so
+ * the recording is transcribed and the items are named in it rather than in the saved shop language.
+ */
 export async function parseOnboardingItems(
   input: VoiceInput,
   db: Db = getDb(),
+  language?: Lang,
 ): Promise<OnboardingItemsResult> {
-  const shop = getShop(db);
-  const heard = await readVoiceInput(input, () => mostOrderedItemNames(50, db), db);
+  const lang = language ?? getShop(db).language;
+  const heard = await readVoiceInput(input, () => mostOrderedItemNames(50, db), db, lang);
   const catalogue = loadCatalogue(db);
   const byId = catalogueMap(catalogue);
   const { understanding } = getProviders();
   const { value: spoken } = await understanding.extractCatalogueItems({
     text: heard,
-    lang: shop.language,
+    lang,
     catalogue,
   });
 
@@ -36,7 +42,7 @@ export async function parseOnboardingItems(
       const known = item.itemId === null ? undefined : byId.get(item.itemId);
       return {
         itemId: known ? known.id : null,
-        name: known ? lineName(known.id, known.nameEn, byId, shop.language) : item.name.trim(),
+        name: known ? lineName(known.id, known.nameEn, byId, lang) : item.name.trim(),
         unit: item.unit ?? known?.defaultUnit ?? "kg",
         ratePaise: item.ratePaise,
         heard: item.name,
@@ -70,14 +76,16 @@ export function completeOnboarding(input: CompleteOnboardingInput, db: Db = getD
   if (name === "") throw new AppError("INVALID_INPUT", "The shop needs a name.");
   const now = Date.now();
   const known = new Set(loadCatalogue(db).map((item) => item.id));
+  let audioPaths: (string | null)[] = [];
 
   db.transaction(() => {
-    const orderIds = db
-      .select({ id: orders.id })
+    const orderRows = db
+      .select({ id: orders.id, audioPath: orders.audioPath })
       .from(orders)
       .where(eq(orders.shopId, shop.id))
-      .all()
-      .map((row) => row.id);
+      .all();
+    const orderIds = orderRows.map((row) => row.id);
+    audioPaths = orderRows.map((row) => row.audioPath);
     if (orderIds.length > 0) {
       db.delete(corrections).where(inArray(corrections.orderId, orderIds)).run();
       db.delete(orderLines).where(inArray(orderLines.orderId, orderIds)).run();
@@ -133,6 +141,8 @@ export function completeOnboarding(input: CompleteOnboardingInput, db: Db = getD
     }
   });
 
+  // Only once the orders are really gone (the transaction committed) do their recordings go.
+  removeAudioFiles(audioPaths);
   return toShopDTO(getShop(db));
 }
 
@@ -141,7 +151,13 @@ export function completeOnboarding(input: CompleteOnboardingInput, db: Db = getD
  * Ids restart at 1 so the seeded catalogue keeps the ids the tests and eval expect.
  */
 export function restoreDemo(db: Db = getDb()): ShopDTO {
+  let audioPaths: (string | null)[] = [];
   db.transaction(() => {
+    audioPaths = db
+      .select({ audioPath: orders.audioPath })
+      .from(orders)
+      .all()
+      .map((row) => row.audioPath);
     db.delete(corrections).run();
     db.delete(orderLines).run();
     db.delete(orders).run();
@@ -154,5 +170,6 @@ export function restoreDemo(db: Db = getDb()): ShopDTO {
     );
     seedIfEmpty(db);
   });
+  removeAudioFiles(audioPaths);
   return toShopDTO(getShop(db));
 }

@@ -12,8 +12,13 @@ export function suggestBuyers(itemIds: number[], buyers: BuyerContext[]): BuyerS
       const usual = new Set(buyer.usual.map((row) => row.itemId));
       const shared = [...order].filter((id) => usual.has(id)).length;
       const union = order.size + usual.size - shared;
-      return { buyerId: buyer.buyerId, score: union === 0 ? 0 : shared / union, size: usual.size };
+      return {
+        buyerId: buyer.buyerId,
+        score: union === 0 ? 0 : shared / union,
+        matchedCount: shared,
+        size: usual.size,
+      };
     })
     .sort((a, b) => b.score - a.score || b.size - a.size || a.buyerId - b.buyerId)
-    .map(({ buyerId, score }) => ({ buyerId, score }));
+    .map(({ buyerId, score, matchedCount }) => ({ buyerId, score, matchedCount }));
 }

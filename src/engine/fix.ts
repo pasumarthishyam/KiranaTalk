@@ -2,16 +2,29 @@
  * Applies spoken fixes to a draft ("rice okati", "sompu add cheyyi", "oil theeseyi", "pappu rate 150").
  * A quantity change keeps the line's current rate while the unit stays the same; a spoken rate is
  * taken as given and clears the rate flags. Positions are renumbered 0..n-1 afterwards.
+ * `set_qty` replaces a line's quantity; `add` on an item already on the bill goes on top of it in the
+ * line's unit ("rice inko okati"), as in reconcile, and replaces it only when said in a unit that
+ * cannot be converted to the line's.
  */
 import { lineAmountPaise, qtyToMilli } from "@/lib/money";
-import { buildLine, reviewFlags } from "./line";
-import { PRICE_FLAGS, sortFlags, usualFor, type DraftContext } from "./pricing";
+import { buildLine, reviewLine } from "./line";
+import { PRICE_FLAGS, usualFor, type DraftContext } from "./pricing";
 import type { DraftLine, FixOp, LineFlag, Unit } from "./types";
 
 /** Applies fixes in order and renumbers positions. Ops on items not on the draft add them. */
 export function applyFixOps(lines: DraftLine[], ops: FixOp[], ctx: DraftContext): DraftLine[] {
   const fixed = ops.reduce((draft, op) => applyOne(draft, op, ctx), lines);
   return fixed.map((line, position) => ({ ...line, position }));
+}
+
+const milliOf = (qty: number | null): number | null => (qty === null ? null : qtyToMilli(qty));
+
+/** `qtyMilli` said in `unit`, expressed in `lineUnit`: same unit as is, grams and kilos converted, else null. */
+function inLineUnit(qtyMilli: number, unit: Unit, lineUnit: Unit): number | null {
+  if (unit === lineUnit) return qtyMilli;
+  if (unit === "g" && lineUnit === "kg") return Math.round(qtyMilli / 1000);
+  if (unit === "kg" && lineUnit === "g") return qtyMilli * 1000;
+  return null;
 }
 
 function applyOne(draft: DraftLine[], op: FixOp, ctx: DraftContext): DraftLine[] {
@@ -21,17 +34,16 @@ function applyOne(draft: DraftLine[], op: FixOp, ctx: DraftContext): DraftLine[]
     case "set_rate":
       return draft.map((line) => (line.itemId === op.itemId ? withRate(line, op.ratePaise, ctx, []) : line));
     case "set_qty":
-      return setQty(draft, op.itemId, op.qty, op.unit, op.heard, 1, ctx);
-    case "add":
+      return setQty(draft, op.itemId, milliOf(op.qty), op.unit, op.heard, 1, ctx);
+    case "add": {
       if (op.itemId === null) {
-        const qtyMilli = op.qty === null ? null : qtyToMilli(op.qty);
         return [
           ...draft,
           buildLine(
             {
               itemId: null,
               heard: op.heard,
-              qtyMilli,
+              qtyMilli: milliOf(op.qty),
               unit: op.unit,
               confidence: op.confidence,
               fromUsual: false,
@@ -41,21 +53,25 @@ function applyOne(draft: DraftLine[], op: FixOp, ctx: DraftContext): DraftLine[]
           ),
         ];
       }
-      if (op.qty === null && draft.some((line) => line.itemId === op.itemId)) return draft;
-      return setQty(draft, op.itemId, op.qty, op.unit, op.heard, op.confidence, ctx);
+      const existing = draft.find((line) => line.itemId === op.itemId);
+      if (!existing) return setQty(draft, op.itemId, milliOf(op.qty), op.unit, op.heard, op.confidence, ctx);
+      if (op.qty === null) return draft;
+      const added = inLineUnit(qtyToMilli(op.qty), op.unit ?? existing.unit, existing.unit);
+      if (added === null) return setQty(draft, op.itemId, qtyToMilli(op.qty), op.unit, op.heard, 1, ctx);
+      return setQty(draft, op.itemId, existing.qtyMilli + added, existing.unit, op.heard, 1, ctx);
+    }
   }
 }
 
 function setQty(
   draft: DraftLine[],
   itemId: number,
-  qty: number | null,
+  qtyMilli: number | null,
   unit: Unit | null,
   heard: string,
   confidence: number,
   ctx: DraftContext,
 ): DraftLine[] {
-  const qtyMilli = qty === null ? null : qtyToMilli(qty);
   const at = draft.findIndex((line) => line.itemId === itemId);
   const existing = draft[at];
   if (!existing)
@@ -94,14 +110,15 @@ function withRate(
   ctx: DraftContext,
   priceFlags: readonly LineFlag[],
 ): DraftLine {
-  const amountPaise = lineAmountPaise(line.qtyMilli, ratePaise);
   const usual = line.itemId === null ? undefined : usualFor(ctx.buyer, line.itemId);
-  const assumed = line.flags.includes("qty_assumed");
-  const review = reviewFlags({ qtyMilli: line.qtyMilli, unit: line.unit, amountPaise }, usual, assumed);
-  return {
-    ...line,
-    ratePaise,
-    amountPaise,
-    flags: sortFlags([...review, ...priceFlags, ...(assumed ? (["qty_assumed"] as const) : [])]),
-  };
+  return reviewLine(
+    {
+      ...line,
+      ratePaise,
+      amountPaise: lineAmountPaise(line.qtyMilli, ratePaise),
+      flags: [...line.flags.filter((flag) => !PRICE_FLAGS.includes(flag)), ...priceFlags],
+    },
+    usual,
+    false,
+  );
 }

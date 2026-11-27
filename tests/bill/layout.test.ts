@@ -4,9 +4,12 @@ import { BILL_WIDTH, layoutBill, wrapText, type BillLayout, type TextCommand } f
 import { FONTS, fakeMeasure, model } from "./fixtures";
 
 const texts = (layout: BillLayout, role?: string): TextCommand[] =>
-  layout.commands.filter((c): c is TextCommand => c.kind === "text" && (role === undefined || c.role === role));
+  layout.commands.filter(
+    (c): c is TextCommand => c.kind === "text" && (role === undefined || c.role === role),
+  );
 
-const left = (c: TextCommand) => (c.align === "left" ? c.x : c.align === "right" ? c.x - c.width : c.x - c.width / 2);
+const left = (c: TextCommand) =>
+  c.align === "left" ? c.x : c.align === "right" ? c.x - c.width : c.x - c.width / 2;
 const right = (c: TextCommand) => left(c) + c.width;
 
 const LONG_NAME = "Aashirvaad Shudh Chakki Whole Wheat Atta Premium Family Pack";
@@ -79,8 +82,13 @@ describe("layoutBill", () => {
 
   it("grows in height with the number of lines", () => {
     const base = model();
-    const heights = [1, 2, 5, 12].map((n) =>
-      layoutBill(model({ lines: Array.from({ length: n }, (_, i) => base.lines[i % 3]!) }), fakeMeasure, FONTS).height,
+    const heights = [1, 2, 5, 12].map(
+      (n) =>
+        layoutBill(
+          model({ lines: Array.from({ length: n }, (_, i) => base.lines[i % 3]!) }),
+          fakeMeasure,
+          FONTS,
+        ).height,
     );
     for (let i = 1; i < heights.length; i += 1) expect(heights[i]!).toBeGreaterThan(heights[i - 1]!);
   });
@@ -106,7 +114,10 @@ describe("layoutBill", () => {
         model({
           shopName: "Sri Venkateswara Lakshmi Narasimha General and Kirana Merchants",
           buyerName: null,
-          lines: [{ ...base.lines[0]!, name: "Supercalifragilisticexpialidociousandthensome" }, ...base.lines],
+          lines: [
+            { ...base.lines[0]!, name: "Supercalifragilisticexpialidociousandthensome" },
+            ...base.lines,
+          ],
           notAvailable: ["Bournvita", "Horlicks", "Maggi masala"],
           totalText: "₹1,23,456.50",
         }),
@@ -157,6 +168,108 @@ describe("layoutBill", () => {
     const names = texts(layout, "item");
     expect(names.length).toBeGreaterThan(1);
     expect(names[1]!.y - names[0]!.y).toBeGreaterThanOrEqual(38 * 1.5);
+  });
+});
+
+describe("layoutBill with very wide number columns", () => {
+  /** [left, right] of everything drawn in a column: its header and every cell. */
+  const span = (cells: TextCommand[]): [number, number] => [
+    Math.min(...cells.map(left)),
+    Math.max(...cells.map(right)),
+  ];
+
+  const columns = (layout: BillLayout) => {
+    const [itemH, qtyH, rateH, amountH] = texts(layout, "header") as [
+      TextCommand,
+      TextCommand,
+      TextCommand,
+      TextCommand,
+    ];
+    return [
+      span([itemH, ...texts(layout, "item")]),
+      span([qtyH, ...texts(layout, "qty")]),
+      span([rateH, ...texts(layout, "rate")]),
+      span([amountH, ...texts(layout, "amount")]),
+    ];
+  };
+
+  const expectSafe = (layout: BillLayout) => {
+    const cols = columns(layout);
+    for (let i = 1; i < cols.length; i += 1) expect(cols[i - 1]![1]).toBeLessThan(cols[i]![0]);
+    for (const command of texts(layout)) {
+      expect(left(command)).toBeGreaterThanOrEqual(0);
+      expect(right(command)).toBeLessThanOrEqual(BILL_WIDTH);
+    }
+    // The total and its label never collide.
+    const label = texts(layout, "totalLabel")[0]!;
+    const total = texts(layout, "total")[0]!;
+    expect(right(label) < left(total) || total.y > label.y).toBe(true);
+  };
+
+  it("keeps columns apart with lakh amounts (paise 123456750) and a long Telugu unit", () => {
+    // 123456750 paise, as formatRupees prints it.
+    const lakhs = "₹12,34,567.50";
+    const qty = "1,000 క్వింటాళ్ళు బస్తాలు";
+    const layout = layoutBill(
+      model({
+        lines: [
+          { name: "కంది పప్పు లక్ష్మి బ్రాండ్ ప్రీమియం", qtyText: qty, rateText: lakhs, amountText: lakhs },
+          { name: "Sunflower oil", qtyText: "2 కిలో", rateText: "₹140", amountText: lakhs },
+        ],
+        totalText: "₹1,23,45,675.00",
+      }),
+      fakeMeasure,
+      FONTS,
+    );
+    expectSafe(layout);
+
+    // Every item line fits in the room left of the quantity column.
+    const [, qtyCol] = columns(layout) as [[number, number], [number, number]];
+    for (const name of texts(layout, "item")) expect(right(name)).toBeLessThanOrEqual(qtyCol[0]);
+
+    // The quantity is still all there, split only at spaces.
+    const firstRowY = texts(layout, "amount")[0]!.y;
+    const secondRowY = texts(layout, "amount")[1]!.y;
+    const qtyFirstRow = texts(layout, "qty").filter((c) => c.y < secondRowY);
+    expect(qtyFirstRow.map((c) => c.text).join(" ")).toBe(qty);
+    expect(qtyFirstRow[0]!.y).toBe(firstRowY);
+    // The row grew to hold every quantity line.
+    expect(secondRowY).toBeGreaterThan(Math.max(...qtyFirstRow.map((c) => c.y)));
+
+    // Header, item, qty, rate and amount share one smaller font size for this bill.
+    const sizes = new Set(
+      ["item", "qty", "rate", "amount"].flatMap((role) =>
+        texts(layout, role).map((c) => /(\d+)px/.exec(c.font)?.[1]),
+      ),
+    );
+    expect(sizes.size).toBe(1);
+    expect(Number([...sizes][0])).toBeLessThan(38);
+  });
+
+  it("wraps the quantity at full size before shrinking anything", () => {
+    const layout = layoutBill(
+      model({
+        lines: [
+          { name: "Bellam", qtyText: "12 పెద్ద బస్తాలు", rateText: "₹2,450", amountText: "₹1,23,456.50" },
+          { name: "Rice", qtyText: "1 కిలో", rateText: "₹60", amountText: "₹60" },
+        ],
+      }),
+      fakeMeasure,
+      FONTS,
+    );
+    expectSafe(layout);
+    const qty = texts(layout, "qty");
+    expect(qty.map((c) => c.text)).toEqual(["12 పెద్ద", "బస్తాలు", "1 కిలో"]);
+    for (const c of qty) expect(c.font.startsWith("400 38px")).toBe(true);
+    expect(qty[1]!.y - qty[0]!.y).toBe(57);
+    expect(texts(layout, "amount")[1]!.y).toBe(qty[2]!.y);
+  });
+
+  it("leaves ordinary bills untouched: one quantity line per row at full size", () => {
+    const layout = layoutBill(model(), fakeMeasure, FONTS);
+    expectSafe(layout);
+    expect(texts(layout, "qty")).toHaveLength(3);
+    expect(texts(layout, "total")[0]!.y).toBe(texts(layout, "totalLabel")[0]!.y);
   });
 });
 
