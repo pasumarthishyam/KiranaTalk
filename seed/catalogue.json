@@ -1,0 +1,2115 @@
+[
+  {
+    "key": "rice",
+    "nameEn": "Rice",
+    "nameTe": "బియ్యం",
+    "nameHi": "चावल",
+    "aliases": [
+      "biyyam",
+      "biyam",
+      "biyyamu",
+      "బియ్యము",
+      "sona masoori",
+      "sona masuri",
+      "sona rice",
+      "rice bag",
+      "chawal",
+      "chaval"
+    ],
+    "defaultUnit": "bag",
+    "rateRupees": 1450,
+    "rateType": "changing"
+  },
+  {
+    "key": "sunflower-oil",
+    "nameEn": "Sunflower Oil",
+    "nameTe": "సన్ ఫ్లవర్ ఆయిల్",
+    "nameHi": "सनफ्लावर तेल",
+    "aliases": [
+      "oil",
+      "oil packet",
+      "sunflower",
+      "refined oil",
+      "ఆయిల్",
+      "నూనె",
+      "nune",
+      "noone",
+      "tel",
+      "तेल",
+      "रिफाइंड तेल"
+    ],
+    "defaultUnit": "packet",
+    "rateRupees": 150,
+    "rateType": "changing"
+  },
+  {
+    "key": "palm-oil",
+    "nameEn": "Palmolein Oil",
+    "nameTe": "పామాయిల్",
+    "nameHi": "पामोलिन तेल",
+    "aliases": [
+      "palm oil",
+      "pamoil",
+      "pamayil",
+      "palmoil",
+      "palmolein",
+      "పామ్ ఆయిల్",
+      "पाम तेल"
+    ],
+    "defaultUnit": "packet",
+    "rateRupees": 125,
+    "rateType": "changing"
+  },
+  {
+    "key": "groundnut-oil",
+    "nameEn": "Groundnut Oil",
+    "nameTe": "వేరుశెనగ నూనె",
+    "nameHi": "मूंगफली तेल",
+    "aliases": [
+      "palli nune",
+      "pallinune",
+      "palli oil",
+      "verusenaga nune",
+      "peanut oil",
+      "పల్లీ నూనె",
+      "moongphali tel"
+    ],
+    "defaultUnit": "l",
+    "rateRupees": 190,
+    "rateType": "changing"
+  },
+  {
+    "key": "sesame-oil",
+    "nameEn": "Sesame Oil",
+    "nameTe": "నువ్వుల నూనె",
+    "nameHi": "तिल का तेल",
+    "aliases": [
+      "nuvvula nune",
+      "nuvvula noone",
+      "gingelly oil",
+      "til oil",
+      "til ka tel"
+    ],
+    "defaultUnit": "l",
+    "rateRupees": 320,
+    "rateType": "changing"
+  },
+  {
+    "key": "rice-bran-oil",
+    "nameEn": "Rice Bran Oil",
+    "nameTe": "రైస్ బ్రాన్ ఆయిల్",
+    "nameHi": "राइस ब्रान तेल",
+    "aliases": [
+      "bran oil",
+      "rice bran",
+      "ricebran oil"
+    ],
+    "defaultUnit": "l",
+    "rateRupees": 145,
+    "rateType": "changing"
+  },
+  {
+    "key": "ghee",
+    "nameEn": "Ghee",
+    "nameTe": "నెయ్యి",
+    "nameHi": "घी",
+    "aliases": [
+      "neyyi",
+      "neyi",
+      "nei",
+      "desi ghee"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 640,
+    "rateType": "changing"
+  },
+  {
+    "key": "vanaspati",
+    "nameEn": "Vanaspati",
+    "nameTe": "డాల్డా",
+    "nameHi": "वनस्पति",
+    "aliases": [
+      "dalda",
+      "vanaspathi",
+      "vanaspati ghee",
+      "डालडा"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 150,
+    "rateType": "fixed"
+  },
+  {
+    "key": "basmati-rice",
+    "nameEn": "Basmati Rice",
+    "nameTe": "బాస్మతి బియ్యం",
+    "nameHi": "बासमती चावल",
+    "aliases": [
+      "basmati",
+      "basmathi",
+      "biryani rice",
+      "basmati biyyam",
+      "బాస్మతి"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 110,
+    "rateType": "changing"
+  },
+  {
+    "key": "idli-rice",
+    "nameEn": "Idli Rice",
+    "nameTe": "ఇడ్లీ బియ్యం",
+    "nameHi": "इडली चावल",
+    "aliases": [
+      "idly rice",
+      "idli biyyam",
+      "idly biyyam",
+      "boiled rice",
+      "uppudu biyyam",
+      "ఉప్పుడు బియ్యం"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 42,
+    "rateType": "changing"
+  },
+  {
+    "key": "toor-dal",
+    "nameEn": "Toor Dal",
+    "nameTe": "కంది పప్పు",
+    "nameHi": "तूर दाल",
+    "aliases": [
+      "kandi pappu",
+      "kandipappu",
+      "kandhi pappu",
+      "kandi",
+      "pappu",
+      "పప్పు",
+      "కందిపప్పు",
+      "toor",
+      "tur dal",
+      "thur dal",
+      "tuvar dal",
+      "arhar",
+      "arhar dal",
+      "अरहर दाल",
+      "red gram dal"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 150,
+    "rateType": "changing"
+  },
+  {
+    "key": "chana-dal",
+    "nameEn": "Chana Dal",
+    "nameTe": "శనగ పప్పు",
+    "nameHi": "चना दाल",
+    "aliases": [
+      "senaga pappu",
+      "senagapappu",
+      "sanaga pappu",
+      "shanaga pappu",
+      "శెనగ పప్పు",
+      "శనగపప్పు",
+      "channa dal",
+      "chana dhal",
+      "bengal gram dal"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 92,
+    "rateType": "changing"
+  },
+  {
+    "key": "urad-dal",
+    "nameEn": "Urad Dal",
+    "nameTe": "మినప పప్పు",
+    "nameHi": "उड़द दाल",
+    "aliases": [
+      "minapa pappu",
+      "minapappu",
+      "minappappu",
+      "minumula pappu",
+      "మినపప్పు",
+      "urad",
+      "udad dal",
+      "urid dal",
+      "black gram dal",
+      "उड़द"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 130,
+    "rateType": "changing"
+  },
+  {
+    "key": "urad-gota",
+    "nameEn": "Urad Gota",
+    "nameTe": "మినప గుండ్లు",
+    "nameHi": "उड़द गोटा",
+    "aliases": [
+      "minapa gundlu",
+      "minapagundlu",
+      "minapa gundu",
+      "gundlu",
+      "మినపగుండ్లు",
+      "whole urad",
+      "urad whole"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 138,
+    "rateType": "changing"
+  },
+  {
+    "key": "moong-dal",
+    "nameEn": "Moong Dal",
+    "nameTe": "పెసర పప్పు",
+    "nameHi": "मूंग दाल",
+    "aliases": [
+      "pesara pappu",
+      "pesarapappu",
+      "pesarapapu",
+      "పెసరపప్పు",
+      "moong",
+      "mung dal",
+      "moong dhal",
+      "yellow moong"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 118,
+    "rateType": "changing"
+  },
+  {
+    "key": "green-gram",
+    "nameEn": "Green Gram",
+    "nameTe": "పెసలు",
+    "nameHi": "साबुत मूंग",
+    "aliases": [
+      "pesalu",
+      "pesarlu",
+      "పెసర్లు",
+      "whole moong",
+      "green moong",
+      "sabut moong"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 110,
+    "rateType": "changing"
+  },
+  {
+    "key": "masoor-dal",
+    "nameEn": "Masoor Dal",
+    "nameTe": "మసూర్ పప్పు",
+    "nameHi": "मसूर दाल",
+    "aliases": [
+      "masoor",
+      "masur dal",
+      "masoor pappu",
+      "erra pappu",
+      "red lentils"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 98,
+    "rateType": "changing"
+  },
+  {
+    "key": "roasted-gram",
+    "nameEn": "Roasted Gram",
+    "nameTe": "పుట్నాల పప్పు",
+    "nameHi": "भुना चना",
+    "aliases": [
+      "putnala pappu",
+      "putnalapappu",
+      "putnalu",
+      "పుట్నాలు",
+      "dalia chana",
+      "bhuna chana",
+      "roasted chana",
+      "chutney dal"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 105,
+    "rateType": "changing"
+  },
+  {
+    "key": "kabuli-chana",
+    "nameEn": "Kabuli Chana",
+    "nameTe": "తెల్ల శనగలు",
+    "nameHi": "काबुली चना",
+    "aliases": [
+      "tella senagalu",
+      "kabuli senagalu",
+      "chole",
+      "chickpeas",
+      "white chana",
+      "safed chana"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 120,
+    "rateType": "changing"
+  },
+  {
+    "key": "black-chana",
+    "nameEn": "Black Chana",
+    "nameTe": "నల్ల శనగలు",
+    "nameHi": "काला चना",
+    "aliases": [
+      "senagalu",
+      "nalla senagalu",
+      "శనగలు",
+      "kala chana",
+      "kale chane",
+      "brown chana"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 85,
+    "rateType": "changing"
+  },
+  {
+    "key": "dried-peas",
+    "nameEn": "Dried Peas",
+    "nameTe": "బఠాణీ",
+    "nameHi": "सफेद मटर",
+    "aliases": [
+      "batani",
+      "batana",
+      "battani",
+      "bathani",
+      "batanilu",
+      "బటాణీ",
+      "బఠాణి",
+      "బటానీ",
+      "బఠాణీలు",
+      "white peas",
+      "matar",
+      "safed matar",
+      "सूखी मटर"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 78,
+    "rateType": "changing"
+  },
+  {
+    "key": "green-peas-dried",
+    "nameEn": "Green Peas (dried)",
+    "nameTe": "పచ్చి బఠాణీ",
+    "nameHi": "हरी मटर",
+    "aliases": [
+      "pachi batani",
+      "pacchi batani",
+      "green batani",
+      "green peas",
+      "hari matar"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 110,
+    "rateType": "changing"
+  },
+  {
+    "key": "cowpeas",
+    "nameEn": "Cowpeas",
+    "nameTe": "బొబ్బర్లు",
+    "nameHi": "लोबिया",
+    "aliases": [
+      "bobbarlu",
+      "alasandalu",
+      "అలసందలు",
+      "lobia",
+      "chawli",
+      "black eyed peas"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 100,
+    "rateType": "changing"
+  },
+  {
+    "key": "horse-gram",
+    "nameEn": "Horse Gram",
+    "nameTe": "ఉలవలు",
+    "nameHi": "कुलथी",
+    "aliases": [
+      "ulavalu",
+      "ulvalu",
+      "kulthi",
+      "kulith"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 85,
+    "rateType": "changing"
+  },
+  {
+    "key": "rajma",
+    "nameEn": "Rajma",
+    "nameTe": "రాజ్మా",
+    "nameHi": "राजमा",
+    "aliases": [
+      "rajmah",
+      "kidney beans",
+      "red beans"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 140,
+    "rateType": "changing"
+  },
+  {
+    "key": "groundnuts",
+    "nameEn": "Groundnuts",
+    "nameTe": "వేరుశెనగ పప్పు",
+    "nameHi": "मूंगफली दाना",
+    "aliases": [
+      "palli",
+      "pallilu",
+      "pallelu",
+      "పల్లీలు",
+      "పల్లీ",
+      "verusenaga",
+      "verusenaga pappu",
+      "వేరుశనగ",
+      "groundnut",
+      "peanuts",
+      "moongphali",
+      "mungfali",
+      "singdana",
+      "मूंगफली"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 135,
+    "rateType": "changing"
+  },
+  {
+    "key": "besan",
+    "nameEn": "Besan",
+    "nameTe": "శనగ పిండి",
+    "nameHi": "बेसन",
+    "aliases": [
+      "senaga pindi",
+      "sanaga pindi",
+      "senagapindi",
+      "శెనగ పిండి",
+      "శనగపిండి",
+      "gram flour",
+      "chana pow",
+      "chana powder",
+      "chana pindi",
+      "channa powder",
+      "besan pindi"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 95,
+    "rateType": "changing"
+  },
+  {
+    "key": "wheat-flour",
+    "nameEn": "Wheat Flour",
+    "nameTe": "గోధుమ పిండి",
+    "nameHi": "गेहूं का आटा",
+    "aliases": [
+      "godhuma pindi",
+      "godhumapindi",
+      "goduma pindi",
+      "గోధుమపిండి",
+      "atta",
+      "aata",
+      "chakki atta",
+      "आटा"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 46,
+    "rateType": "changing"
+  },
+  {
+    "key": "maida",
+    "nameEn": "Maida",
+    "nameTe": "మైదా",
+    "nameHi": "मैदा",
+    "aliases": [
+      "maida pindi",
+      "maidha",
+      "మైదా పిండి",
+      "all purpose flour",
+      "refined flour"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 42,
+    "rateType": "changing"
+  },
+  {
+    "key": "rice-flour",
+    "nameEn": "Rice Flour",
+    "nameTe": "బియ్యపు పిండి",
+    "nameHi": "चावल का आटा",
+    "aliases": [
+      "biyyapu pindi",
+      "biyyam pindi",
+      "బియ్యం పిండి",
+      "rice powder",
+      "chawal atta"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 48,
+    "rateType": "changing"
+  },
+  {
+    "key": "idli-rava",
+    "nameEn": "Idli Rava",
+    "nameTe": "ఇడ్లీ రవ్వ",
+    "nameHi": "इडली रवा",
+    "aliases": [
+      "idly rava",
+      "idli ravva",
+      "idly ravva",
+      "idli rawa",
+      "idlirava",
+      "ఇడ్లి రవ్వ",
+      "ఇడ్లీరవ్వ",
+      "rice rava"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 50,
+    "rateType": "changing"
+  },
+  {
+    "key": "bombay-rava",
+    "nameEn": "Bombay Rava",
+    "nameTe": "బొంబాయి రవ్వ",
+    "nameHi": "सूजी",
+    "aliases": [
+      "bombay ravva",
+      "bombayi rava",
+      "bombai rava",
+      "upma rava",
+      "upma ravva",
+      "rava",
+      "ravva",
+      "రవ్వ",
+      "ఉప్మా రవ్వ",
+      "sooji",
+      "suji",
+      "semolina",
+      "रवा"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 48,
+    "rateType": "changing"
+  },
+  {
+    "key": "wheat-rava",
+    "nameEn": "Wheat Rava",
+    "nameTe": "గోధుమ రవ్వ",
+    "nameHi": "दलिया",
+    "aliases": [
+      "godhuma ravva",
+      "godhuma rava",
+      "goduma ravva",
+      "broken wheat",
+      "dalia",
+      "lapsi"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 52,
+    "rateType": "changing"
+  },
+  {
+    "key": "corn-flour",
+    "nameEn": "Corn Flour",
+    "nameTe": "కార్న్ ఫ్లోర్",
+    "nameHi": "कॉर्नफ्लोर",
+    "aliases": [
+      "cornflour",
+      "corn starch",
+      "corn powder",
+      "cornflor",
+      "corn pindi"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 90,
+    "rateType": "fixed"
+  },
+  {
+    "key": "ragi-flour",
+    "nameEn": "Ragi Flour",
+    "nameTe": "రాగి పిండి",
+    "nameHi": "रागी आटा",
+    "aliases": [
+      "ragi pindi",
+      "raagi pindi",
+      "ragi",
+      "finger millet flour"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 60,
+    "rateType": "changing"
+  },
+  {
+    "key": "poha",
+    "nameEn": "Poha",
+    "nameTe": "అటుకులు",
+    "nameHi": "पोहा",
+    "aliases": [
+      "atukulu",
+      "attukulu",
+      "atukalu",
+      "అటుకు",
+      "pohe",
+      "flattened rice",
+      "beaten rice"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 58,
+    "rateType": "changing"
+  },
+  {
+    "key": "vermicelli",
+    "nameEn": "Vermicelli",
+    "nameTe": "సేమియా",
+    "nameHi": "सेवई",
+    "aliases": [
+      "semiya",
+      "semya",
+      "సేమ్యా",
+      "seviyan",
+      "sevai",
+      "sewai"
+    ],
+    "defaultUnit": "packet",
+    "rateRupees": 45,
+    "rateType": "fixed"
+  },
+  {
+    "key": "sago",
+    "nameEn": "Sago",
+    "nameTe": "సగ్గుబియ్యం",
+    "nameHi": "साबूदाना",
+    "aliases": [
+      "saggubiyyam",
+      "saggu biyyam",
+      "saggubiyam",
+      "సగ్గు బియ్యం",
+      "sabudana",
+      "sabudhana"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 85,
+    "rateType": "changing"
+  },
+  {
+    "key": "sugar",
+    "nameEn": "Sugar",
+    "nameTe": "పంచదార",
+    "nameHi": "चीनी",
+    "aliases": [
+      "panchadara",
+      "panchadhara",
+      "panchdara",
+      "chakkera",
+      "chekkera",
+      "చక్కెర",
+      "cheeni",
+      "chini",
+      "shakkar",
+      "शक्कर"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 46,
+    "rateType": "changing"
+  },
+  {
+    "key": "salt",
+    "nameEn": "Salt",
+    "nameTe": "ఉప్పు",
+    "nameHi": "नमक",
+    "aliases": [
+      "uppu",
+      "namak",
+      "salt packet",
+      "iodised salt",
+      "table salt"
+    ],
+    "defaultUnit": "packet",
+    "rateRupees": 25,
+    "rateType": "fixed"
+  },
+  {
+    "key": "crystal-salt",
+    "nameEn": "Crystal Salt",
+    "nameTe": "గళ్ళ ఉప్పు",
+    "nameHi": "खड़ा नमक",
+    "aliases": [
+      "gallu uppu",
+      "galla uppu",
+      "ralla uppu",
+      "raalla uppu",
+      "kallu uppu",
+      "రాళ్ళ ఉప్పు",
+      "గల్లు ఉప్పు",
+      "crystal uppu",
+      "khada namak"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 12,
+    "rateType": "changing"
+  },
+  {
+    "key": "jaggery",
+    "nameEn": "Jaggery",
+    "nameTe": "బెల్లం",
+    "nameHi": "गुड़",
+    "aliases": [
+      "bellam",
+      "belam",
+      "gud",
+      "gur",
+      "गुड"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 62,
+    "rateType": "changing"
+  },
+  {
+    "key": "tasting-salt",
+    "nameEn": "Tasting Salt",
+    "nameTe": "టేస్టింగ్ సాల్ట్",
+    "nameHi": "अजीनोमोटो",
+    "aliases": [
+      "tasting",
+      "testing salt",
+      "tasting powder",
+      "ajinomoto",
+      "ajinamoto",
+      "ajinomotto",
+      "ajnomoto",
+      "msg",
+      "chinese salt",
+      "టేస్టింగ్",
+      "అజినమోటో",
+      "అజినోమోటో",
+      "टेस्टिंग सॉल्ट",
+      "टेस्टिंग"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 180,
+    "rateType": "fixed"
+  },
+  {
+    "key": "dried-red-chilli",
+    "nameEn": "Dried Red Chilli",
+    "nameTe": "ఎండు మిర్చి",
+    "nameHi": "सूखी लाल मिर्च",
+    "aliases": [
+      "endu mirchi",
+      "yendu mirchi",
+      "yendi mirchi",
+      "endi mirchi",
+      "endumirchi",
+      "endu mirapakayalu",
+      "endu mirapa",
+      "ఎండుమిర్చి",
+      "ఎండు మిరపకాయలు",
+      "red chilli",
+      "red chillies",
+      "lal mirch",
+      "sukhi mirch",
+      "sookhi mirch",
+      "sukhi lal mirch"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 230,
+    "rateType": "changing"
+  },
+  {
+    "key": "chilli-powder",
+    "nameEn": "Chilli Powder",
+    "nameTe": "కారం",
+    "nameHi": "लाल मिर्च पाउडर",
+    "aliases": [
+      "karam",
+      "kaaram",
+      "karam podi",
+      "kaaram podi",
+      "కారం పొడి",
+      "mirchi powder",
+      "mirchi podi",
+      "red chilli powder",
+      "lal mirch powder",
+      "mirch powder"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 280,
+    "rateType": "changing"
+  },
+  {
+    "key": "kashmiri-chilli-powder",
+    "nameEn": "Kashmiri Chilli Powder",
+    "nameTe": "కాశ్మీరీ కారం",
+    "nameHi": "कश्मीरी मिर्च पाउडर",
+    "aliases": [
+      "kashmiri karam",
+      "kashmiri mirchi",
+      "kashmiri chilli",
+      "kashmiri powder",
+      "kashmiri mirch",
+      "colour karam"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 480,
+    "rateType": "changing"
+  },
+  {
+    "key": "green-chilli",
+    "nameEn": "Green Chilli",
+    "nameTe": "పచ్చి మిర్చి",
+    "nameHi": "हरी मिर्च",
+    "aliases": [
+      "pachi mirchi",
+      "pacchi mirchi",
+      "pachimirchi",
+      "pachi mirapakayalu",
+      "పచ్చిమిర్చి",
+      "పచ్చి మిరపకాయలు",
+      "green chillies",
+      "hari mirch"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 60,
+    "rateType": "changing"
+  },
+  {
+    "key": "turmeric",
+    "nameEn": "Turmeric Powder",
+    "nameTe": "పసుపు",
+    "nameHi": "हल्दी",
+    "aliases": [
+      "pasupu",
+      "pasup",
+      "pasupu podi",
+      "పసుపు పొడి",
+      "haldi",
+      "haldi powder",
+      "turmeric"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 220,
+    "rateType": "changing"
+  },
+  {
+    "key": "coriander-powder",
+    "nameEn": "Coriander Powder",
+    "nameTe": "ధనియాల పొడి",
+    "nameHi": "धनिया पाउडर",
+    "aliases": [
+      "dhaniyala podi",
+      "dhaniyalu podi",
+      "daniyala podi",
+      "dhaniya podi",
+      "dhania powder",
+      "dhaniya powder",
+      "ధనియాల పౌడర్"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 180,
+    "rateType": "changing"
+  },
+  {
+    "key": "coriander-seeds",
+    "nameEn": "Coriander Seeds",
+    "nameTe": "ధనియాలు",
+    "nameHi": "साबुत धनिया",
+    "aliases": [
+      "dhaniyalu",
+      "dhaniyaalu",
+      "daniyalu",
+      "dhania",
+      "dhaniya",
+      "sabut dhaniya",
+      "dhania seeds"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 140,
+    "rateType": "changing"
+  },
+  {
+    "key": "cumin",
+    "nameEn": "Cumin",
+    "nameTe": "జీలకర్ర",
+    "nameHi": "जीरा",
+    "aliases": [
+      "jeelakarra",
+      "jilakarra",
+      "jeelakara",
+      "జీలకర",
+      "jeera",
+      "jira",
+      "zeera",
+      "cumin seeds"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 300,
+    "rateType": "changing"
+  },
+  {
+    "key": "mustard-seeds",
+    "nameEn": "Mustard Seeds",
+    "nameTe": "ఆవాలు",
+    "nameHi": "राई",
+    "aliases": [
+      "aavalu",
+      "avalu",
+      "avaalu",
+      "aavaalu",
+      "rai",
+      "sarson",
+      "mustard"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 90,
+    "rateType": "changing"
+  },
+  {
+    "key": "fenugreek",
+    "nameEn": "Fenugreek Seeds",
+    "nameTe": "మెంతులు",
+    "nameHi": "मेथी दाना",
+    "aliases": [
+      "menthulu",
+      "menthi",
+      "mentulu",
+      "menti",
+      "menthilu",
+      "మెంతి",
+      "methi",
+      "methi dana",
+      "methi seeds",
+      "fenugreek"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 100,
+    "rateType": "changing"
+  },
+  {
+    "key": "fennel",
+    "nameEn": "Fennel Seeds",
+    "nameTe": "సోంపు",
+    "nameHi": "सौंफ",
+    "aliases": [
+      "sompu",
+      "sombu",
+      "sopu",
+      "soompu",
+      "సొంపు",
+      "saunf",
+      "sounf",
+      "sonf",
+      "fennel"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 200,
+    "rateType": "changing"
+  },
+  {
+    "key": "hing",
+    "nameEn": "Hing",
+    "nameTe": "ఇంగువ",
+    "nameHi": "हींग",
+    "aliases": [
+      "inguva",
+      "ingua",
+      "inguwa",
+      "ఇంగువా",
+      "heeng",
+      "hingu",
+      "asafoetida"
+    ],
+    "defaultUnit": "packet",
+    "rateRupees": 80,
+    "rateType": "fixed"
+  },
+  {
+    "key": "black-pepper",
+    "nameEn": "Black Pepper",
+    "nameTe": "మిరియాలు",
+    "nameHi": "काली मिर्च",
+    "aliases": [
+      "miriyalu",
+      "miriyaalu",
+      "miryalu",
+      "pepper",
+      "kali mirch",
+      "kalimirch"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 720,
+    "rateType": "changing"
+  },
+  {
+    "key": "cloves",
+    "nameEn": "Cloves",
+    "nameTe": "లవంగాలు",
+    "nameHi": "लौंग",
+    "aliases": [
+      "lavangalu",
+      "lavangam",
+      "lavanga",
+      "lavang",
+      "laung"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 1100,
+    "rateType": "changing"
+  },
+  {
+    "key": "cinnamon",
+    "nameEn": "Cinnamon",
+    "nameTe": "దాల్చిన చెక్క",
+    "nameHi": "दालचीनी",
+    "aliases": [
+      "dalchina chekka",
+      "dalchini chekka",
+      "dalchina",
+      "dalchini",
+      "chekka",
+      "దాల్చిన",
+      "cinnamon sticks"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 450,
+    "rateType": "changing"
+  },
+  {
+    "key": "cardamom",
+    "nameEn": "Cardamom",
+    "nameTe": "యాలకులు",
+    "nameHi": "इलायची",
+    "aliases": [
+      "yalakulu",
+      "yelakulu",
+      "elakulu",
+      "ఏలకులు",
+      "elaichi",
+      "ilaichi",
+      "ilachi",
+      "elachi"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 2800,
+    "rateType": "changing"
+  },
+  {
+    "key": "bay-leaf",
+    "nameEn": "Bay Leaf",
+    "nameTe": "బిర్యానీ ఆకు",
+    "nameHi": "तेज पत्ता",
+    "aliases": [
+      "biryani aku",
+      "biryani aaku",
+      "biriyani aku",
+      "బిర్యాని ఆకు",
+      "tej patta",
+      "tejpatta",
+      "bay leaves"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 160,
+    "rateType": "changing"
+  },
+  {
+    "key": "star-anise",
+    "nameEn": "Star Anise",
+    "nameTe": "అనాస పువ్వు",
+    "nameHi": "चक्र फूल",
+    "aliases": [
+      "anasa puvvu",
+      "anaasa puvvu",
+      "anasa puvu",
+      "chakri phool",
+      "chakra phool",
+      "star flower"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 950,
+    "rateType": "changing"
+  },
+  {
+    "key": "marathi-moggu",
+    "nameEn": "Marathi Moggu",
+    "nameTe": "మరాఠీ మొగ్గ",
+    "nameHi": "मराठी मोग्गु",
+    "aliases": [
+      "marathi mogga",
+      "marati moggu",
+      "marathi moggulu",
+      "kapok buds"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": null,
+    "rateType": "changing"
+  },
+  {
+    "key": "shah-jeera",
+    "nameEn": "Shah Jeera",
+    "nameTe": "షాజీరా",
+    "nameHi": "शाही जीरा",
+    "aliases": [
+      "shahjeera",
+      "shahi jeera",
+      "shah jira",
+      "kala jeera",
+      "caraway"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 900,
+    "rateType": "changing"
+  },
+  {
+    "key": "mace",
+    "nameEn": "Mace",
+    "nameTe": "జాపత్రి",
+    "nameHi": "जावित्री",
+    "aliases": [
+      "japatri",
+      "jaapatri",
+      "jaapathri",
+      "javitri"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 2400,
+    "rateType": "changing"
+  },
+  {
+    "key": "nutmeg",
+    "nameEn": "Nutmeg",
+    "nameTe": "జాజికాయ",
+    "nameHi": "जायफल",
+    "aliases": [
+      "jajikaya",
+      "jaajikaaya",
+      "jaiphal",
+      "jayphal"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": null,
+    "rateType": "changing"
+  },
+  {
+    "key": "poppy-seeds",
+    "nameEn": "Poppy Seeds",
+    "nameTe": "గసగసాలు",
+    "nameHi": "खसखस",
+    "aliases": [
+      "gasagasalu",
+      "gasa gasalu",
+      "gasagasaalu",
+      "khus khus",
+      "khaskhas",
+      "poppy"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 1600,
+    "rateType": "changing"
+  },
+  {
+    "key": "ajwain",
+    "nameEn": "Ajwain",
+    "nameTe": "వాము",
+    "nameHi": "अजवाइन",
+    "aliases": [
+      "vamu",
+      "vaamu",
+      "ajwan",
+      "ajowan",
+      "carom seeds"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 250,
+    "rateType": "changing"
+  },
+  {
+    "key": "sesame-seeds",
+    "nameEn": "Sesame Seeds",
+    "nameTe": "నువ్వులు",
+    "nameHi": "तिल",
+    "aliases": [
+      "nuvvulu",
+      "nuvulu",
+      "til",
+      "white til",
+      "sesame"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 180,
+    "rateType": "changing"
+  },
+  {
+    "key": "kasuri-methi",
+    "nameEn": "Kasuri Methi",
+    "nameTe": "కసూరి మేథీ",
+    "nameHi": "कसूरी मेथी",
+    "aliases": [
+      "kasoori methi",
+      "kasturi methi",
+      "dry methi leaves",
+      "kasuri"
+    ],
+    "defaultUnit": "packet",
+    "rateRupees": 35,
+    "rateType": "fixed"
+  },
+  {
+    "key": "garam-masala",
+    "nameEn": "Garam Masala",
+    "nameTe": "గరం మసాలా",
+    "nameHi": "गरम मसाला",
+    "aliases": [
+      "garam masala powder",
+      "garam masala podi",
+      "garam masaala",
+      "gram masala"
+    ],
+    "defaultUnit": "packet",
+    "rateRupees": 75,
+    "rateType": "fixed"
+  },
+  {
+    "key": "chicken-masala",
+    "nameEn": "Chicken Masala",
+    "nameTe": "చికెన్ మసాలా",
+    "nameHi": "चिकन मसाला",
+    "aliases": [
+      "chiken masala",
+      "chicken masala powder",
+      "kodi masala"
+    ],
+    "defaultUnit": "packet",
+    "rateRupees": 80,
+    "rateType": "fixed"
+  },
+  {
+    "key": "biryani-masala",
+    "nameEn": "Biryani Masala",
+    "nameTe": "బిర్యానీ మసాలా",
+    "nameHi": "बिरयानी मसाला",
+    "aliases": [
+      "biriyani masala",
+      "biryani masala powder",
+      "బిర్యాని మసాలా"
+    ],
+    "defaultUnit": "packet",
+    "rateRupees": 85,
+    "rateType": "fixed"
+  },
+  {
+    "key": "chaat-masala",
+    "nameEn": "Chaat Masala",
+    "nameTe": "చాట్ మసాలా",
+    "nameHi": "चाट मसाला",
+    "aliases": [
+      "chat masala",
+      "chaat masaala",
+      "chat podi"
+    ],
+    "defaultUnit": "packet",
+    "rateRupees": 60,
+    "rateType": "fixed"
+  },
+  {
+    "key": "sambar-powder",
+    "nameEn": "Sambar Powder",
+    "nameTe": "సాంబార్ పొడి",
+    "nameHi": "सांबर पाउडर",
+    "aliases": [
+      "sambar podi",
+      "sambar masala",
+      "sambaar powder",
+      "sambhar powder",
+      "సాంబారు పొడి"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 340,
+    "rateType": "fixed"
+  },
+  {
+    "key": "rasam-powder",
+    "nameEn": "Rasam Powder",
+    "nameTe": "రసం పొడి",
+    "nameHi": "रसम पाउडर",
+    "aliases": [
+      "rasam podi",
+      "charu podi",
+      "chaaru podi",
+      "చారు పొడి"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 360,
+    "rateType": "fixed"
+  },
+  {
+    "key": "ginger-garlic-paste",
+    "nameEn": "Ginger Garlic Paste",
+    "nameTe": "అల్లం వెల్లుల్లి పేస్ట్",
+    "nameHi": "अदरक लहसुन पेस्ट",
+    "aliases": [
+      "allam vellulli paste",
+      "allam velluli paste",
+      "allam paste",
+      "ginger garlic",
+      "gg paste",
+      "అల్లం పేస్ట్",
+      "అల్లం వెల్లుల్లి ముద్ద",
+      "adrak lahsun paste"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 160,
+    "rateType": "fixed"
+  },
+  {
+    "key": "food-colour",
+    "nameEn": "Food Colour",
+    "nameTe": "ఫుడ్ కలర్",
+    "nameHi": "खाने का रंग",
+    "aliases": [
+      "food color",
+      "kesari colour",
+      "kesari color",
+      "kesari powder",
+      "colour powder",
+      "red colour",
+      "rangu",
+      "రంగు",
+      "కేసరి రంగు"
+    ],
+    "defaultUnit": "packet",
+    "rateRupees": 40,
+    "rateType": "fixed"
+  },
+  {
+    "key": "biryani-essence",
+    "nameEn": "Biryani Essence",
+    "nameTe": "బిర్యానీ ఎసెన్స్",
+    "nameHi": "बिरयानी एसेंस",
+    "aliases": [
+      "biryani essance",
+      "biriyani essence",
+      "biryani esans",
+      "essence",
+      "బిర్యాని ఎసెన్స్",
+      "ఎసెన్స్"
+    ],
+    "defaultUnit": "piece",
+    "rateRupees": 55,
+    "rateType": "fixed"
+  },
+  {
+    "key": "kewra-water",
+    "nameEn": "Kewra Water",
+    "nameTe": "కేవ్డా వాటర్",
+    "nameHi": "केवड़ा जल",
+    "aliases": [
+      "kewra",
+      "kewda",
+      "kevda",
+      "kevda water",
+      "keora water"
+    ],
+    "defaultUnit": "piece",
+    "rateRupees": null,
+    "rateType": "fixed"
+  },
+  {
+    "key": "baking-soda",
+    "nameEn": "Baking Soda",
+    "nameTe": "వంట సోడా",
+    "nameHi": "खाने का सोडा",
+    "aliases": [
+      "vanta soda",
+      "soda uppu",
+      "సోడా ఉప్పు",
+      "soda",
+      "cooking soda",
+      "meetha soda"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 70,
+    "rateType": "fixed"
+  },
+  {
+    "key": "baking-powder",
+    "nameEn": "Baking Powder",
+    "nameTe": "బేకింగ్ పౌడర్",
+    "nameHi": "बेकिंग पाउडर",
+    "aliases": [
+      "baking podi",
+      "bakingpowder"
+    ],
+    "defaultUnit": "packet",
+    "rateRupees": 40,
+    "rateType": "fixed"
+  },
+  {
+    "key": "vinegar",
+    "nameEn": "Vinegar",
+    "nameTe": "వెనిగర్",
+    "nameHi": "सिरका",
+    "aliases": [
+      "venigar",
+      "vinegor",
+      "sirka",
+      "white vinegar"
+    ],
+    "defaultUnit": "l",
+    "rateRupees": 50,
+    "rateType": "fixed"
+  },
+  {
+    "key": "soya-sauce",
+    "nameEn": "Soya Sauce",
+    "nameTe": "సోయా సాస్",
+    "nameHi": "सोया सॉस",
+    "aliases": [
+      "soy sauce",
+      "soya sos",
+      "soyasauce",
+      "dark soya sauce"
+    ],
+    "defaultUnit": "piece",
+    "rateRupees": 65,
+    "rateType": "fixed"
+  },
+  {
+    "key": "chilli-sauce",
+    "nameEn": "Chilli Sauce",
+    "nameTe": "చిల్లీ సాస్",
+    "nameHi": "चिली सॉस",
+    "aliases": [
+      "chili sauce",
+      "green chilli sauce",
+      "red chilli sauce",
+      "chilli sos"
+    ],
+    "defaultUnit": "piece",
+    "rateRupees": 75,
+    "rateType": "fixed"
+  },
+  {
+    "key": "tomato-sauce",
+    "nameEn": "Tomato Sauce",
+    "nameTe": "టమాటా సాస్",
+    "nameHi": "टमाटर सॉस",
+    "aliases": [
+      "tomato ketchup",
+      "ketchup",
+      "tamata sauce",
+      "tomato sos"
+    ],
+    "defaultUnit": "piece",
+    "rateRupees": 110,
+    "rateType": "fixed"
+  },
+  {
+    "key": "noodles",
+    "nameEn": "Noodles",
+    "nameTe": "నూడుల్స్",
+    "nameHi": "नूडल्स",
+    "aliases": [
+      "hakka noodles",
+      "noodels",
+      "nudles",
+      "chowmein",
+      "chow mein"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 90,
+    "rateType": "fixed"
+  },
+  {
+    "key": "tamarind",
+    "nameEn": "Tamarind",
+    "nameTe": "చింతపండు",
+    "nameHi": "इमली",
+    "aliases": [
+      "chinthapandu",
+      "chintapandu",
+      "chinta pandu",
+      "chintha pandu",
+      "chinthapndu",
+      "చింత పండు",
+      "imli",
+      "imali"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 160,
+    "rateType": "changing"
+  },
+  {
+    "key": "meal-maker",
+    "nameEn": "Meal Maker",
+    "nameTe": "మీల్ మేకర్",
+    "nameHi": "सोया चंक्स",
+    "aliases": [
+      "milmaker",
+      "mil maker",
+      "mealmaker",
+      "meel maker",
+      "meal makar",
+      "soya chunks",
+      "soya chunk",
+      "soyabean chunks",
+      "soya badi",
+      "మిల్ మేకర్",
+      "మీల్మేకర్",
+      "मील मेकर",
+      "सोया बड़ी"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 130,
+    "rateType": "fixed"
+  },
+  {
+    "key": "onion",
+    "nameEn": "Onion",
+    "nameTe": "ఉల్లిపాయలు",
+    "nameHi": "प्याज",
+    "aliases": [
+      "ullipayalu",
+      "ullipaya",
+      "ullipaayalu",
+      "ulli",
+      "ఉల్లిపాయ",
+      "ఉల్లి",
+      "pyaz",
+      "pyaaz",
+      "kanda",
+      "onions"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 35,
+    "rateType": "changing"
+  },
+  {
+    "key": "tomato",
+    "nameEn": "Tomato",
+    "nameTe": "టమాటాలు",
+    "nameHi": "टमाटर",
+    "aliases": [
+      "tamatalu",
+      "tomatalu",
+      "tamata",
+      "tamatar",
+      "tomatoes",
+      "టమాట",
+      "టమోటా"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 30,
+    "rateType": "changing"
+  },
+  {
+    "key": "potato",
+    "nameEn": "Potato",
+    "nameTe": "బంగాళాదుంపలు",
+    "nameHi": "आलू",
+    "aliases": [
+      "bangaladumpalu",
+      "bangala dumpalu",
+      "bangaladumpa",
+      "alugadda",
+      "ఆలుగడ్డ",
+      "aloo",
+      "alu",
+      "potatoes"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 30,
+    "rateType": "changing"
+  },
+  {
+    "key": "garlic",
+    "nameEn": "Garlic",
+    "nameTe": "వెల్లుల్లి",
+    "nameHi": "लहसुन",
+    "aliases": [
+      "vellulli",
+      "velluli",
+      "vellulli payalu",
+      "వెల్లుల్లిపాయలు",
+      "lehsun",
+      "lahsun",
+      "lasun"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 180,
+    "rateType": "changing"
+  },
+  {
+    "key": "ginger",
+    "nameEn": "Ginger",
+    "nameTe": "అల్లం",
+    "nameHi": "अदरक",
+    "aliases": [
+      "allam",
+      "alam",
+      "adrak",
+      "adrakh"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 100,
+    "rateType": "changing"
+  },
+  {
+    "key": "curry-leaves",
+    "nameEn": "Curry Leaves",
+    "nameTe": "కరివేపాకు",
+    "nameHi": "करी पत्ता",
+    "aliases": [
+      "karivepaku",
+      "karepaku",
+      "kariveppaku",
+      "karivepaaku",
+      "కరేపాకు",
+      "kadi patta",
+      "curry patta",
+      "kari patta"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 60,
+    "rateType": "changing"
+  },
+  {
+    "key": "coriander-leaves",
+    "nameEn": "Coriander Leaves",
+    "nameTe": "కొత్తిమీర",
+    "nameHi": "हरा धनिया",
+    "aliases": [
+      "kothimeera",
+      "kottimeera",
+      "kothimira",
+      "kotimeera",
+      "kothmir",
+      "dhaniya patta",
+      "hara dhaniya",
+      "cilantro"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 80,
+    "rateType": "changing"
+  },
+  {
+    "key": "mint",
+    "nameEn": "Mint",
+    "nameTe": "పుదీనా",
+    "nameHi": "पुदीना",
+    "aliases": [
+      "pudina",
+      "pudhina",
+      "pudeena",
+      "mint leaves"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 80,
+    "rateType": "changing"
+  },
+  {
+    "key": "lemon",
+    "nameEn": "Lemon",
+    "nameTe": "నిమ్మకాయలు",
+    "nameHi": "नींबू",
+    "aliases": [
+      "nimmakayalu",
+      "nimmakaya",
+      "nimmakaaya",
+      "నిమ్మకాయ",
+      "nimbu",
+      "neembu",
+      "lemons"
+    ],
+    "defaultUnit": "piece",
+    "rateRupees": 4,
+    "rateType": "changing"
+  },
+  {
+    "key": "coconut",
+    "nameEn": "Coconut",
+    "nameTe": "కొబ్బరికాయ",
+    "nameHi": "नारियल",
+    "aliases": [
+      "kobbarikaya",
+      "kobbari kaya",
+      "kobbarikayalu",
+      "కొబ్బరి కాయ",
+      "tenkaya",
+      "టెంకాయ",
+      "nariyal",
+      "coconuts"
+    ],
+    "defaultUnit": "piece",
+    "rateRupees": 32,
+    "rateType": "changing"
+  },
+  {
+    "key": "dry-coconut",
+    "nameEn": "Dry Coconut",
+    "nameTe": "ఎండు కొబ్బరి",
+    "nameHi": "सूखा नारियल",
+    "aliases": [
+      "endu kobbari",
+      "kobbari chippa",
+      "kobbari chippalu",
+      "copra",
+      "gola",
+      "khopra",
+      "sukha nariyal"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 220,
+    "rateType": "changing"
+  },
+  {
+    "key": "carrot",
+    "nameEn": "Carrot",
+    "nameTe": "క్యారెట్",
+    "nameHi": "गाजर",
+    "aliases": [
+      "carrots",
+      "gajar",
+      "kyaret",
+      "క్యారట్"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 50,
+    "rateType": "changing"
+  },
+  {
+    "key": "cabbage",
+    "nameEn": "Cabbage",
+    "nameTe": "క్యాబేజీ",
+    "nameHi": "पत्ता गोभी",
+    "aliases": [
+      "cabage",
+      "kyabeji",
+      "క్యాబేజి",
+      "patta gobhi",
+      "band gobhi"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 30,
+    "rateType": "changing"
+  },
+  {
+    "key": "capsicum",
+    "nameEn": "Capsicum",
+    "nameTe": "క్యాప్సికం",
+    "nameHi": "शिमला मिर्च",
+    "aliases": [
+      "capsicam",
+      "bengaluru mirchi",
+      "bangalore mirchi",
+      "బెంగుళూరు మిర్చి",
+      "simla mirch",
+      "shimla mirch"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 70,
+    "rateType": "changing"
+  },
+  {
+    "key": "brinjal",
+    "nameEn": "Brinjal",
+    "nameTe": "వంకాయలు",
+    "nameHi": "बैंगन",
+    "aliases": [
+      "vankaya",
+      "vankayalu",
+      "vankaayalu",
+      "వంకాయ",
+      "baingan",
+      "baigan",
+      "eggplant"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 40,
+    "rateType": "changing"
+  },
+  {
+    "key": "eggs",
+    "nameEn": "Eggs",
+    "nameTe": "గుడ్లు",
+    "nameHi": "अंडे",
+    "aliases": [
+      "egg",
+      "gudlu",
+      "guddu",
+      "kodi gudlu",
+      "కోడి గుడ్లు",
+      "గుడ్డు",
+      "anda",
+      "ande"
+    ],
+    "defaultUnit": "piece",
+    "rateRupees": 6.5,
+    "rateType": "changing"
+  },
+  {
+    "key": "cashew",
+    "nameEn": "Cashew",
+    "nameTe": "జీడిపప్పు",
+    "nameHi": "काजू",
+    "aliases": [
+      "jeedipappu",
+      "jeedi pappu",
+      "jidi pappu",
+      "jeedipapu",
+      "జీడి పప్పు",
+      "kaju",
+      "cashew nuts",
+      "cashews"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 860,
+    "rateType": "changing"
+  },
+  {
+    "key": "raisins",
+    "nameEn": "Raisins",
+    "nameTe": "కిస్మిస్",
+    "nameHi": "किशमिश",
+    "aliases": [
+      "kismis",
+      "kishmish",
+      "kismiss",
+      "kishmis",
+      "endu draksha",
+      "ఎండు ద్రాక్ష",
+      "dry grapes"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 300,
+    "rateType": "changing"
+  },
+  {
+    "key": "almonds",
+    "nameEn": "Almonds",
+    "nameTe": "బాదం పప్పు",
+    "nameHi": "बादाम",
+    "aliases": [
+      "badam",
+      "badham",
+      "badam pappu",
+      "బాదం",
+      "almond"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 820,
+    "rateType": "changing"
+  },
+  {
+    "key": "tea-powder",
+    "nameEn": "Tea Powder",
+    "nameTe": "టీ పొడి",
+    "nameHi": "चाय पत्ती",
+    "aliases": [
+      "tea podi",
+      "tea dust",
+      "chai patti",
+      "chaipatti",
+      "tea leaves",
+      "టీ పౌడర్"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 340,
+    "rateType": "fixed"
+  },
+  {
+    "key": "coffee-powder",
+    "nameEn": "Coffee Powder",
+    "nameTe": "కాఫీ పొడి",
+    "nameHi": "कॉफी पाउडर",
+    "aliases": [
+      "coffee podi",
+      "kaapi podi",
+      "kafi podi",
+      "filter coffee",
+      "coffee"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 600,
+    "rateType": "fixed"
+  },
+  {
+    "key": "papad",
+    "nameEn": "Papad",
+    "nameTe": "అప్పడాలు",
+    "nameHi": "पापड़",
+    "aliases": [
+      "appadalu",
+      "appadam",
+      "appalu",
+      "appadaalu",
+      "papadam",
+      "pappadam",
+      "पापड"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 240,
+    "rateType": "fixed"
+  },
+  {
+    "key": "mango-pickle",
+    "nameEn": "Mango Pickle",
+    "nameTe": "ఆవకాయ",
+    "nameHi": "आम का अचार",
+    "aliases": [
+      "avakaya",
+      "aavakaya",
+      "avakai",
+      "aavakaaya",
+      "mamidikaya pachadi",
+      "pickle",
+      "achar",
+      "aam ka achar"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 260,
+    "rateType": "fixed"
+  },
+  {
+    "key": "paper-plates",
+    "nameEn": "Paper Plates",
+    "nameTe": "పేపర్ ప్లేట్లు",
+    "nameHi": "पेपर प्लेट",
+    "aliases": [
+      "paper plate",
+      "plates",
+      "pepar plates",
+      "ప్లేట్లు"
+    ],
+    "defaultUnit": "packet",
+    "rateRupees": 60,
+    "rateType": "fixed"
+  },
+  {
+    "key": "parcel-containers",
+    "nameEn": "Parcel Containers",
+    "nameTe": "పార్సెల్ డబ్బాలు",
+    "nameHi": "पार्सल डिब्बे",
+    "aliases": [
+      "containers",
+      "container",
+      "parcel box",
+      "parcel dabba",
+      "dabbalu",
+      "డబ్బాలు",
+      "plastic containers"
+    ],
+    "defaultUnit": "piece",
+    "rateRupees": 4,
+    "rateType": "fixed"
+  },
+  {
+    "key": "aluminium-foil",
+    "nameEn": "Aluminium Foil",
+    "nameTe": "సిల్వర్ ఫాయిల్",
+    "nameHi": "एल्युमिनियम फॉयल",
+    "aliases": [
+      "silver foil",
+      "foil",
+      "silver cover",
+      "foil roll",
+      "aluminum foil"
+    ],
+    "defaultUnit": "piece",
+    "rateRupees": 160,
+    "rateType": "fixed"
+  },
+  {
+    "key": "tissue-paper",
+    "nameEn": "Tissue Paper",
+    "nameTe": "టిష్యూ పేపర్",
+    "nameHi": "टिशू पेपर",
+    "aliases": [
+      "tissue",
+      "tissues",
+      "napkins",
+      "tissu paper"
+    ],
+    "defaultUnit": "packet",
+    "rateRupees": 30,
+    "rateType": "fixed"
+  },
+  {
+    "key": "carry-bags",
+    "nameEn": "Carry Bags",
+    "nameTe": "కవర్లు",
+    "nameHi": "कैरी बैग",
+    "aliases": [
+      "cover",
+      "covers",
+      "carry bag",
+      "plastic cover",
+      "polythene cover",
+      "parcel cover",
+      "కవర్",
+      "पॉलीथीन"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 220,
+    "rateType": "fixed"
+  },
+  {
+    "key": "dish-wash-bar",
+    "nameEn": "Dish Wash Bar",
+    "nameTe": "గిన్నెల సబ్బు",
+    "nameHi": "बर्तन साबुन",
+    "aliases": [
+      "ginnela sabbu",
+      "dish bar",
+      "vessel soap",
+      "bartan sabun",
+      "dishwash",
+      "dish soap"
+    ],
+    "defaultUnit": "piece",
+    "rateRupees": 10,
+    "rateType": "fixed"
+  },
+  {
+    "key": "washing-powder",
+    "nameEn": "Washing Powder",
+    "nameTe": "వాషింగ్ పౌడర్",
+    "nameHi": "वाशिंग पाउडर",
+    "aliases": [
+      "detergent",
+      "detergent powder",
+      "washing podi"
+    ],
+    "defaultUnit": "kg",
+    "rateRupees": 90,
+    "rateType": "fixed"
+  },
+  {
+    "key": "phenyl",
+    "nameEn": "Phenyl",
+    "nameTe": "ఫినాయిల్",
+    "nameHi": "फिनाइल",
+    "aliases": [
+      "phenoyl",
+      "phenol",
+      "finail",
+      "floor cleaner"
+    ],
+    "defaultUnit": "l",
+    "rateRupees": 60,
+    "rateType": "fixed"
+  },
+  {
+    "key": "matchbox",
+    "nameEn": "Matchbox",
+    "nameTe": "అగ్గిపెట్టెలు",
+    "nameHi": "माचिस",
+    "aliases": [
+      "aggipette",
+      "aggipettelu",
+      "agipette",
+      "అగ్గిపెట్టె",
+      "match box",
+      "matches",
+      "machis"
+    ],
+    "defaultUnit": "packet",
+    "rateRupees": 20,
+    "rateType": "fixed"
+  }
+]

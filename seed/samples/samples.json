@@ -1,0 +1,297 @@
+[
+  {
+    "id": "curry-point-voice-note",
+    "kind": "voice_note",
+    "language": "te",
+    "title": {
+      "te": "కర్రీ పాయింట్ వాయిస్ నోట్",
+      "hi": "करी पॉइंट वॉइस नोट",
+      "en": "Curry point voice note"
+    },
+    "transcript": "నమస్తే అన్నా, బాగున్నారా? లక్ష్మి కర్రీ పాయింట్ నుంచి మాట్లాడుతున్నా. ఈ రోజు ఆర్డర్ రాసుకోండి. rice 2 బస్తాలు. oil 10 packets. కంది పప్పు 5 కిలోలు. శనగ పప్పు 2 కిలోలు. బఠాణీ 5 కిలోలు. చింతపండు ఒక కిలో. ఎండు మిర్చి అర కిలో. కారం రెండు కిలోలు. పసుపు అర కిలో. ఆవాలు పావు కిలో. మెంతులు పావు కిలో. మీల్ మేకర్ ఒకటిన్నర కిలో. అల్లం వెల్లుల్లి పేస్ట్ 2 కిలోలు. sugar 5 kilo. అంతే అన్నా, కొంచెం తొందరగా పంపించండి.",
+    "audioFile": null,
+    "buyer": "lakshmi-curry-point",
+    "expected": [
+      {
+        "item": "rice",
+        "qty": 2,
+        "unit": "bag"
+      },
+      {
+        "item": "sunflower-oil",
+        "qty": 10,
+        "unit": "packet"
+      },
+      {
+        "item": "toor-dal",
+        "qty": 5,
+        "unit": "kg"
+      },
+      {
+        "item": "chana-dal",
+        "qty": 2,
+        "unit": "kg"
+      },
+      {
+        "item": "dried-peas",
+        "qty": 5,
+        "unit": "kg"
+      },
+      {
+        "item": "tamarind",
+        "qty": 1,
+        "unit": "kg"
+      },
+      {
+        "item": "dried-red-chilli",
+        "qty": 0.5,
+        "unit": "kg"
+      },
+      {
+        "item": "chilli-powder",
+        "qty": 2,
+        "unit": "kg"
+      },
+      {
+        "item": "turmeric",
+        "qty": 0.5,
+        "unit": "kg"
+      },
+      {
+        "item": "mustard-seeds",
+        "qty": 0.25,
+        "unit": "kg"
+      },
+      {
+        "item": "fenugreek",
+        "qty": 0.25,
+        "unit": "kg"
+      },
+      {
+        "item": "meal-maker",
+        "qty": 1.5,
+        "unit": "kg"
+      },
+      {
+        "item": "ginger-garlic-paste",
+        "qty": 2,
+        "unit": "kg"
+      },
+      {
+        "item": "sugar",
+        "qty": 5,
+        "unit": "kg"
+      }
+    ]
+  },
+  {
+    "id": "tiffin-centre-same-as-yesterday",
+    "kind": "voice_note",
+    "language": "te",
+    "title": {
+      "te": "టిఫిన్ సెంటర్: నిన్నటి లాగే",
+      "hi": "टिफिन सेंटर: कल जैसा ही",
+      "en": "Tiffin centre: same as yesterday"
+    },
+    "transcript": "హలో అన్నా, వెంకటేశ్వర టిఫిన్ సెంటర్ నుంచి. నిన్నటి ఆర్డర్ లాగే పంపించండి. ఇడ్లీ రవ్వ మాత్రం 30 కిలోలు వేయండి. పల్లీలు వద్దు, ఇంకా ఉన్నాయి. అటుకులు 5 కిలోలు extra కలపండి. అంతే, థాంక్యూ అన్నా.",
+    "audioFile": null,
+    "buyer": "venkateswara-tiffin-centre",
+    "expected": [
+      {
+        "item": "idli-rava",
+        "qty": 30,
+        "unit": "kg"
+      },
+      {
+        "item": "urad-dal",
+        "qty": 10,
+        "unit": "kg"
+      },
+      {
+        "item": "bombay-rava",
+        "qty": 5,
+        "unit": "kg"
+      },
+      {
+        "item": "roasted-gram",
+        "qty": 3,
+        "unit": "kg"
+      },
+      {
+        "item": "coconut",
+        "qty": 20,
+        "unit": "piece"
+      },
+      {
+        "item": "sunflower-oil",
+        "qty": 8,
+        "unit": "packet"
+      },
+      {
+        "item": "chana-dal",
+        "qty": 2,
+        "unit": "kg"
+      },
+      {
+        "item": "toor-dal",
+        "qty": 3,
+        "unit": "kg"
+      },
+      {
+        "item": "mustard-seeds",
+        "qty": 0.5,
+        "unit": "kg"
+      },
+      {
+        "item": "sambar-powder",
+        "qty": 1,
+        "unit": "kg"
+      },
+      {
+        "item": "tamarind",
+        "qty": 1,
+        "unit": "kg"
+      },
+      {
+        "item": "green-chilli",
+        "qty": 2,
+        "unit": "kg"
+      },
+      {
+        "item": "curry-leaves",
+        "qty": 0.5,
+        "unit": "kg"
+      },
+      {
+        "item": "sugar",
+        "qty": 5,
+        "unit": "kg"
+      },
+      {
+        "item": "tea-powder",
+        "qty": 1,
+        "unit": "kg"
+      },
+      {
+        "item": "poha",
+        "qty": 5,
+        "unit": "kg"
+      }
+    ]
+  },
+  {
+    "id": "caterer-call",
+    "kind": "call",
+    "language": "te",
+    "title": {
+      "te": "క్యాటరర్ ఫోన్ కాల్",
+      "hi": "कैटरर का फ़ोन कॉल",
+      "en": "Caterer phone call"
+    },
+    "transcript": "హలో, చెప్పండి సార్. ఆ నమస్కారం అండి, శుభం క్యాటరర్స్ నుంచి. రేపు ఒక పెళ్ళి ఉంది, మూడు వందల మందికి భోజనం. ఓ మంచిది సార్, ఏమేమి కావాలో చెప్పండి. బాస్మతి బియ్యం 25 కిలోలు. ఆ, రాసుకున్నా. oil 15 packets. నెయ్యి 2 కిలోలు. జీడిపప్పు ఒక కిలో, కిస్మిస్ అర కిలో. బిర్యానీ ఆకు పావు కిలో. ఉల్లిపాయలు 20 కిలోలు. సార్, అంత మందికి ఇరవై సరిపోతాయా? నిజమే, ఉల్లిపాయలు 30 కిలోలు చేయండి. సరే, 30. బిర్యానీ ఎసెన్స్ రెండు. ఇంకేమైనా కావాలా? అంతే, సాయంత్రం లోపు పంపించండి. సరే సార్, పంపిస్తాను.",
+    "audioFile": null,
+    "buyer": "shubham-caterers",
+    "expected": [
+      {
+        "item": "basmati-rice",
+        "qty": 25,
+        "unit": "kg"
+      },
+      {
+        "item": "sunflower-oil",
+        "qty": 15,
+        "unit": "packet"
+      },
+      {
+        "item": "ghee",
+        "qty": 2,
+        "unit": "kg"
+      },
+      {
+        "item": "cashew",
+        "qty": 1,
+        "unit": "kg"
+      },
+      {
+        "item": "raisins",
+        "qty": 0.5,
+        "unit": "kg"
+      },
+      {
+        "item": "bay-leaf",
+        "qty": 0.25,
+        "unit": "kg"
+      },
+      {
+        "item": "onion",
+        "qty": 30,
+        "unit": "kg"
+      },
+      {
+        "item": "biryani-essence",
+        "qty": 2,
+        "unit": "piece"
+      }
+    ]
+  },
+  {
+    "id": "curry-point-typed-list",
+    "kind": "text",
+    "language": "en",
+    "title": {
+      "te": "కర్రీ పాయింట్ టైప్ చేసిన లిస్ట్",
+      "hi": "करी पॉइंट की लिखी हुई लिस्ट",
+      "en": "Curry point typed list"
+    },
+    "transcript": "Rice 2\nOil\nBatani 6\nChinthapandu 1 1/2\nChana pow 1/2\nTasting 1kg\nYendi mirchi 1/4\nMenthi 1\nMilmaker 2",
+    "audioFile": null,
+    "buyer": "lakshmi-curry-point",
+    "expected": [
+      {
+        "item": "rice",
+        "qty": 2,
+        "unit": "bag"
+      },
+      {
+        "item": "sunflower-oil",
+        "qty": 10,
+        "unit": "packet"
+      },
+      {
+        "item": "dried-peas",
+        "qty": 6,
+        "unit": "kg"
+      },
+      {
+        "item": "tamarind",
+        "qty": 1.5,
+        "unit": "kg"
+      },
+      {
+        "item": "besan",
+        "qty": 0.5,
+        "unit": "kg"
+      },
+      {
+        "item": "tasting-salt",
+        "qty": 1,
+        "unit": "kg"
+      },
+      {
+        "item": "dried-red-chilli",
+        "qty": 0.25,
+        "unit": "kg"
+      },
+      {
+        "item": "fenugreek",
+        "qty": 1,
+        "unit": "kg"
+      },
+      {
+        "item": "meal-maker",
+        "qty": 2,
+        "unit": "kg"
+      }
+    ]
+  }
+]

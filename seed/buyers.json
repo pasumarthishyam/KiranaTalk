@@ -1,0 +1,276 @@
+[
+  {
+    "key": "lakshmi-curry-point",
+    "name": "లక్ష్మి కర్రీ పాయింట్",
+    "usual": [
+      {
+        "item": "rice",
+        "qty": 2,
+        "unit": "bag",
+        "rateRupees": 1430
+      },
+      {
+        "item": "sunflower-oil",
+        "qty": 10,
+        "unit": "packet",
+        "rateRupees": 147
+      },
+      {
+        "item": "toor-dal",
+        "qty": 5,
+        "unit": "kg"
+      },
+      {
+        "item": "chana-dal",
+        "qty": 2,
+        "unit": "kg"
+      },
+      {
+        "item": "dried-peas",
+        "qty": 5,
+        "unit": "kg"
+      },
+      {
+        "item": "tamarind",
+        "qty": 1,
+        "unit": "kg"
+      },
+      {
+        "item": "besan",
+        "qty": 1,
+        "unit": "kg"
+      },
+      {
+        "item": "tasting-salt",
+        "qty": 1,
+        "unit": "kg"
+      },
+      {
+        "item": "dried-red-chilli",
+        "qty": 0.5,
+        "unit": "kg"
+      },
+      {
+        "item": "chilli-powder",
+        "qty": 2,
+        "unit": "kg"
+      },
+      {
+        "item": "turmeric",
+        "qty": 0.5,
+        "unit": "kg"
+      },
+      {
+        "item": "mustard-seeds",
+        "qty": 0.5,
+        "unit": "kg"
+      },
+      {
+        "item": "fenugreek",
+        "qty": 0.5,
+        "unit": "kg"
+      },
+      {
+        "item": "meal-maker",
+        "qty": 2,
+        "unit": "kg"
+      },
+      {
+        "item": "onion",
+        "qty": 10,
+        "unit": "kg"
+      },
+      {
+        "item": "ginger-garlic-paste",
+        "qty": 2,
+        "unit": "kg"
+      },
+      {
+        "item": "garam-masala",
+        "qty": 4,
+        "unit": "packet"
+      }
+    ]
+  },
+  {
+    "key": "venkateswara-tiffin-centre",
+    "name": "వెంకటేశ్వర టిఫిన్ సెంటర్",
+    "usual": [
+      {
+        "item": "idli-rava",
+        "qty": 25,
+        "unit": "kg",
+        "rateRupees": 48
+      },
+      {
+        "item": "urad-dal",
+        "qty": 10,
+        "unit": "kg",
+        "rateRupees": 126
+      },
+      {
+        "item": "bombay-rava",
+        "qty": 5,
+        "unit": "kg"
+      },
+      {
+        "item": "roasted-gram",
+        "qty": 3,
+        "unit": "kg"
+      },
+      {
+        "item": "coconut",
+        "qty": 20,
+        "unit": "piece"
+      },
+      {
+        "item": "groundnuts",
+        "qty": 3,
+        "unit": "kg"
+      },
+      {
+        "item": "sunflower-oil",
+        "qty": 8,
+        "unit": "packet"
+      },
+      {
+        "item": "chana-dal",
+        "qty": 2,
+        "unit": "kg"
+      },
+      {
+        "item": "toor-dal",
+        "qty": 3,
+        "unit": "kg"
+      },
+      {
+        "item": "mustard-seeds",
+        "qty": 0.5,
+        "unit": "kg"
+      },
+      {
+        "item": "sambar-powder",
+        "qty": 1,
+        "unit": "kg"
+      },
+      {
+        "item": "tamarind",
+        "qty": 1,
+        "unit": "kg"
+      },
+      {
+        "item": "green-chilli",
+        "qty": 2,
+        "unit": "kg"
+      },
+      {
+        "item": "curry-leaves",
+        "qty": 0.5,
+        "unit": "kg"
+      },
+      {
+        "item": "sugar",
+        "qty": 5,
+        "unit": "kg"
+      },
+      {
+        "item": "tea-powder",
+        "qty": 1,
+        "unit": "kg"
+      }
+    ]
+  },
+  {
+    "key": "shubham-caterers",
+    "name": "శుభం క్యాటరర్స్",
+    "usual": [
+      {
+        "item": "basmati-rice",
+        "qty": 25,
+        "unit": "kg",
+        "rateRupees": 105
+      },
+      {
+        "item": "sunflower-oil",
+        "qty": 15,
+        "unit": "packet"
+      },
+      {
+        "item": "ghee",
+        "qty": 2,
+        "unit": "kg"
+      },
+      {
+        "item": "cashew",
+        "qty": 1,
+        "unit": "kg",
+        "rateRupees": 840
+      },
+      {
+        "item": "raisins",
+        "qty": 0.5,
+        "unit": "kg"
+      },
+      {
+        "item": "cloves",
+        "qty": 0.1,
+        "unit": "kg"
+      },
+      {
+        "item": "cinnamon",
+        "qty": 0.1,
+        "unit": "kg"
+      },
+      {
+        "item": "cardamom",
+        "qty": 0.1,
+        "unit": "kg"
+      },
+      {
+        "item": "bay-leaf",
+        "qty": 0.25,
+        "unit": "kg"
+      },
+      {
+        "item": "shah-jeera",
+        "qty": 0.1,
+        "unit": "kg"
+      },
+      {
+        "item": "biryani-essence",
+        "qty": 2,
+        "unit": "piece"
+      },
+      {
+        "item": "onion",
+        "qty": 25,
+        "unit": "kg"
+      },
+      {
+        "item": "ginger-garlic-paste",
+        "qty": 3,
+        "unit": "kg"
+      },
+      {
+        "item": "chilli-powder",
+        "qty": 1,
+        "unit": "kg"
+      },
+      {
+        "item": "sugar",
+        "qty": 5,
+        "unit": "kg"
+      },
+      {
+        "item": "papad",
+        "qty": 2,
+        "unit": "kg"
+      },
+      {
+        "item": "paper-plates",
+        "qty": 4,
+        "unit": "packet"
+      }
+    ]
+  }
+]

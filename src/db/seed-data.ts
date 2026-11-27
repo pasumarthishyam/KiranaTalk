@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
 import { LANGS, RATE_TYPES, UNITS, type CatalogueItem } from "@/engine/types";
+import { rupeesToPaise } from "@/lib/money";
 
 /**
  * The seed files under `/seed` are plain JSON so the owner can proofread them.
@@ -109,7 +110,7 @@ export function seedCatalogueItems(seed: SeedItem[] = loadSeedCatalogue(), now =
     nameHi: item.nameHi,
     aliases: item.aliases,
     defaultUnit: item.defaultUnit,
-    ratePaise: item.rateRupees === null ? null : Math.round(item.rateRupees * 100),
+    ratePaise: item.rateRupees === null ? null : rupeesToPaise(item.rateRupees),
     rateUpdatedAt: item.rateRupees === null ? null : now,
     rateType: item.rateType,
   }));

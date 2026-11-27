@@ -1,6 +1,7 @@
 import path from "node:path";
 import { count } from "drizzle-orm";
 import { migrate } from "drizzle-orm/better-sqlite3/migrator";
+import { qtyToMilli, rupeesToPaise } from "@/lib/money";
 import { getDb, type Db } from "./client";
 import { buyerItems, buyers, items, shops } from "./schema";
 import { loadSeedBuyers, loadSeedCatalogue, loadSeedShop } from "./seed-data";
@@ -32,7 +33,7 @@ export function seedIfEmpty(db: Db, now: number = Date.now()): boolean {
 
     const itemIdByKey = new Map<string, number>();
     for (const item of catalogue) {
-      const ratePaise = item.rateRupees === null ? null : Math.round(item.rateRupees * 100);
+      const ratePaise = item.rateRupees === null ? null : rupeesToPaise(item.rateRupees);
       const row = tx
         .insert(items)
         .values({
@@ -64,12 +65,12 @@ export function seedIfEmpty(db: Db, now: number = Date.now()): boolean {
         if (itemId === undefined) {
           throw new Error(`seed/buyers.json: "${seedBuyer.key}" refers to unknown item "${usual.item}"`);
         }
-        const special = usual.rateRupees === undefined ? null : Math.round(usual.rateRupees * 100);
+        const special = usual.rateRupees === undefined ? null : rupeesToPaise(usual.rateRupees);
         tx.insert(buyerItems)
           .values({
             buyerId: buyer.id,
             itemId,
-            usualQtyMilli: Math.round(usual.qty * 1000),
+            usualQtyMilli: qtyToMilli(usual.qty),
             unit: usual.unit,
             lastRatePaise: special,
             lastRateAt: special === null ? null : now,

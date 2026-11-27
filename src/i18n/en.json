@@ -20,6 +20,13 @@
     "today": "Today",
     "yesterday": "Yesterday"
   },
+  "nav": {
+    "label": "Main",
+    "orders": "Orders",
+    "buyers": "Buyers",
+    "rates": "Rates",
+    "more": "More"
+  },
   "units": {
     "kg": "kg",
     "g": "g",
