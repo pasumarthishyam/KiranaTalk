@@ -1,0 +1,287 @@
+import {
+  APIConnectionTimeoutError,
+  AuthenticationError,
+  InternalServerError,
+  RateLimitError,
+} from "@anthropic-ai/sdk";
+import { describe, expect, it, vi } from "vitest";
+
+import { getEnv } from "@/lib/env";
+import { ClaudeUnderstandingError, createClaudeProvider, OUTPUT_FORMATS } from "@/understanding/claude";
+import { createUnderstanding, selectUnderstanding } from "@/understanding/index";
+import { buildSystemText, INSTRUCTIONS, renderCatalogue } from "@/understanding/prompts";
+
+import { CATALOGUE, fakeClient, fakeRules } from "./helpers";
+
+const env = getEnv({ ANTHROPIC_API_KEY: "sk-ant-test" });
+
+function claudeWith(answer: Parameters<typeof fakeClient>[0]) {
+  const { client, parse } = fakeClient(answer);
+  return { provider: createClaudeProvider({ apiKey: "sk-ant-test", model: env.anthropicModel, client }), parse };
+}
+
+const ORDER_INPUT = {
+  text: "namaste anna. kandi pappu padi kilolu, biyyam rendu, Palukul okati",
+  lang: "te" as const,
+  catalogue: CATALOGUE,
+  buyer: {
+    buyerId: 1,
+    name: "Lakshmi Stores",
+    usual: [
+      { itemId: 3, usualQtyMilli: 2000, unit: "kg" as const, lastRatePaise: 5400, lastRateAt: 1, timesOrdered: 6 },
+    ],
+  },
+};
+
+describe("Claude provider: the four tasks", () => {
+  it("extractOrder maps snake_case output to the engine type", async () => {
+    const { provider } = claudeWith({
+      stop_reason: "end_turn",
+      parsed_output: {
+        relative_to_usual: false,
+        lines: [
+          { item_id: 12, heard: "kandi pappu padi kilolu", qty: 10, unit: "kg", confidence: 0.93, action: "set" },
+          { item_id: 3, heard: "biyyam", qty: null, unit: null, confidence: 1.4, action: "set" },
+        ],
+        unmatched: ["Palukul okati"],
+      },
+    });
+    expect(provider.name).toBe("claude");
+    expect(await provider.extractOrder(ORDER_INPUT)).toEqual({
+      relativeToUsual: false,
+      lines: [
+        { itemId: 12, heard: "kandi pappu padi kilolu", qty: 10, unit: "kg", confidence: 0.93, action: "set" },
+        { itemId: 3, heard: "biyyam", qty: null, unit: null, confidence: 1, action: "set" },
+      ],
+      unmatched: ["Palukul okati"],
+    });
+  });
+
+  it("extractOrder nulls an invented item id and zeroes its confidence", async () => {
+    const { provider } = claudeWith({
+      stop_reason: "end_turn",
+      parsed_output: {
+        relative_to_usual: true,
+        lines: [
+          { item_id: 999, heard: "Sealar", qty: 1, unit: "packet", confidence: 0.8, action: "add" },
+          { item_id: 3.5, heard: "rice", qty: 1, unit: "kg", confidence: 0.9, action: "remove" },
+        ],
+        unmatched: [],
+      },
+    });
+    const result = await provider.extractOrder(ORDER_INPUT);
+    expect(result.relativeToUsual).toBe(true);
+    expect(result.lines.map((l) => [l.itemId, l.confidence])).toEqual([
+      [null, 0],
+      [null, 0],
+    ]);
+    expect(result.lines[0]?.heard).toBe("Sealar");
+  });
+
+  it("interpretFix maps each op, converts rupees to paise and drops ops on unknown items", async () => {
+    const { provider } = claudeWith({
+      stop_reason: "end_turn",
+      parsed_output: {
+        fixes: [
+          { op: "set_qty", item_id: 3, qty: 1, unit: null, rate: null, heard: "rice okati", confidence: 0.9 },
+          { op: "add", item_id: 7, qty: null, unit: null, rate: null, heard: "oil add cheyyi", confidence: 0.8 },
+          { op: "add", item_id: 404, qty: 1, unit: null, rate: null, heard: "Mtr", confidence: 0.7 },
+          { op: "remove", item_id: 12, qty: null, unit: null, rate: null, heard: "pappu theeseyi", confidence: 0.9 },
+          { op: "set_rate", item_id: 12, qty: null, unit: "kg", rate: 150.5, heard: "pappu rate 150.50", confidence: 0.9 },
+          { op: "remove", item_id: 404, qty: null, unit: null, rate: null, heard: "xyz vaddu", confidence: 0.9 },
+          { op: "set_qty", item_id: 3, qty: 0, unit: null, rate: null, heard: "rice zero", confidence: 0.9 },
+        ],
+      },
+    });
+    const ops = await provider.interpretFix({
+      text: "...",
+      lang: "te",
+      catalogue: CATALOGUE,
+      draft: [{ itemId: 3, heardText: "biyyam", qtyMilli: 2000, unit: "kg" }],
+    });
+    expect(ops).toEqual([
+      { op: "set_qty", itemId: 3, qty: 1, unit: null, heard: "rice okati" },
+      { op: "add", itemId: 7, qty: null, unit: null, heard: "oil add cheyyi", confidence: 0.8 },
+      { op: "add", itemId: null, qty: 1, unit: null, heard: "Mtr", confidence: 0 },
+      { op: "remove", itemId: 12, heard: "pappu theeseyi" },
+      { op: "set_rate", itemId: 12, ratePaise: 15050, heard: "pappu rate 150.50" },
+    ]);
+  });
+
+  it("extractRates returns paise and skips unknown items and missing rates", async () => {
+    const { provider } = claudeWith({
+      stop_reason: "end_turn",
+      parsed_output: {
+        rates: [
+          { item_id: 12, rate: 150, unit: "kg", heard: "pappu 150" },
+          { item_id: 7, rate: 135, unit: null, heard: "oil 135" },
+          { item_id: 55, rate: 90, unit: null, heard: "Palukul 90" },
+          { item_id: 3, rate: null, unit: null, heard: "rice" },
+        ],
+      },
+    });
+    expect(await provider.extractRates({ text: "pappu 150, oil 135", lang: "te", catalogue: CATALOGUE })).toEqual([
+      { itemId: 12, ratePaise: 15000, unit: "kg", heard: "pappu 150" },
+      { itemId: 7, ratePaise: 13500, unit: null, heard: "oil 135" },
+    ]);
+  });
+
+  it("extractCatalogueItems keeps new items with a null id", async () => {
+    const { provider } = claudeWith({
+      stop_reason: "end_turn",
+      parsed_output: {
+        items: [
+          { item_id: 12, name: "kandi pappu", unit: "kg", rate: 140, confidence: 0.95 },
+          { item_id: null, name: "ragi pindi", unit: "kg", rate: null, confidence: 0.9 },
+          { item_id: 77, name: "Sealar", unit: null, rate: 20, confidence: 0.6 },
+        ],
+      },
+    });
+    expect(
+      await provider.extractCatalogueItems({ text: "kandi pappu kilo 140", lang: "te", catalogue: CATALOGUE }),
+    ).toEqual([
+      { itemId: 12, name: "kandi pappu", unit: "kg", ratePaise: 14000, confidence: 0.95 },
+      { itemId: null, name: "ragi pindi", unit: "kg", ratePaise: null, confidence: 0.9 },
+      { itemId: null, name: "Sealar", unit: null, ratePaise: 2000, confidence: 0 },
+    ]);
+  });
+});
+
+describe("Claude request", () => {
+  it("uses the env model, effort low, a cached system block, no sampling params and no prefill", async () => {
+    const { provider, parse } = claudeWith({
+      stop_reason: "end_turn",
+      parsed_output: { relative_to_usual: false, lines: [], unmatched: [] },
+    });
+    await provider.extractOrder(ORDER_INPUT);
+    const [params, options] = parse.mock.calls[0]!;
+
+    expect(params.model).toBe("claude-haiku-5-5");
+    expect(params.max_tokens).toBe(8000);
+    expect(params.output_config?.effort).toBe("low");
+    expect(params.output_config?.format).toBe(OUTPUT_FORMATS.order);
+    expect(params).not.toHaveProperty("temperature");
+    expect(params).not.toHaveProperty("top_p");
+    expect(params).not.toHaveProperty("top_k");
+    expect(params).not.toHaveProperty("tool_choice");
+    expect(params).not.toHaveProperty("tools");
+    expect(options).toEqual({ timeout: 20_000, maxRetries: 1 });
+
+    expect(params.system).toEqual([
+      { type: "text", text: buildSystemText(CATALOGUE), cache_control: { type: "ephemeral" } },
+    ]);
+    expect(params.messages).toHaveLength(1);
+    expect(params.messages[0]?.role).toBe("user");
+    const user = params.messages[0]?.content as string;
+    expect(user).toContain("Task: extract_order");
+    expect(user).toContain("Palukul okati");
+    expect(user).toContain("3 | Rice | usually 2 kg | ordered 6 times");
+    // The per-request data stays out of the cached system block.
+    expect(buildSystemText(CATALOGUE)).not.toContain("Lakshmi");
+  });
+
+  it("follows ANTHROPIC_MODEL when set", async () => {
+    const { client, parse } = fakeClient({ stop_reason: "end_turn", parsed_output: { rates: [] } });
+    const custom = getEnv({ ANTHROPIC_API_KEY: "k", ANTHROPIC_MODEL: "claude-sonnet-5-5" });
+    await createClaudeProvider({ apiKey: "k", model: custom.anthropicModel, client }).extractRates({
+      text: "pappu 150",
+      lang: "te",
+      catalogue: CATALOGUE,
+    });
+    expect(parse.mock.calls[0]?.[0].model).toBe("claude-sonnet-5-5");
+  });
+
+  it("keeps prices out of the prompt and the catalogue rendering stable", () => {
+    const rendered = renderCatalogue(CATALOGUE);
+    expect(rendered).not.toMatch(/14000|5550|140\b|55\.5/);
+    expect(rendered.split("\n")[1]).toBe("3 | Rice | బియ్యం | चावल | biyyam | kg");
+    expect(rendered).toContain("7 | Sunflower oil | - | - | - | l");
+    expect(renderCatalogue([...CATALOGUE].reverse())).toBe(rendered);
+    for (const word of ["Palukul", "Sealar", "Mtr", "two speakers", "parts of about 25 seconds"]) {
+      expect(INSTRUCTIONS).toContain(word);
+    }
+  });
+
+  it("sends JSON schemas without keywords Structured Outputs rejects", () => {
+    const wire = JSON.stringify(Object.values(OUTPUT_FORMATS).map((f) => f.schema));
+    expect(wire).not.toMatch(/"(oneOf|not|minimum|maximum|exclusiveMinimum|exclusiveMaximum|minLength|maxLength|multipleOf|pattern)"/);
+    expect(wire).toContain('"additionalProperties":false');
+  });
+});
+
+describe("Claude failures", () => {
+  it.each([
+    ["refusal", { stop_reason: "refusal", parsed_output: null }],
+    ["max_tokens", { stop_reason: "max_tokens", parsed_output: { relative_to_usual: false, lines: [], unmatched: [] } }],
+    ["no_output", { stop_reason: "end_turn", parsed_output: null }],
+  ] as const)("throws %s before reading parsed_output", async (reason, answer) => {
+    const { provider } = claudeWith(answer);
+    await expect(provider.extractOrder(ORDER_INPUT)).rejects.toMatchObject({ reason });
+  });
+
+  it.each([
+    ["rate_limited", new RateLimitError(429, { type: "error" }, "rate limited", new Headers())],
+    ["auth", new AuthenticationError(401, { type: "error" }, "bad key", new Headers())],
+    ["server", new InternalServerError(529, { type: "error" }, "overloaded", new Headers())],
+    ["timeout", new APIConnectionTimeoutError()],
+  ] as const)("classifies a thrown SDK error as %s", async (reason, error) => {
+    const { provider } = claudeWith(error);
+    const thrown = await provider.extractRates({ text: "x", lang: "en", catalogue: CATALOGUE }).catch((e: unknown) => e);
+    expect(thrown).toBeInstanceOf(ClaudeUnderstandingError);
+    expect(thrown).toMatchObject({ reason });
+  });
+});
+
+describe("createUnderstanding fallback to rules", () => {
+  it.each([
+    ["refusal", { stop_reason: "refusal", parsed_output: null }],
+    ["max_tokens", { stop_reason: "max_tokens", parsed_output: null }],
+    ["a thrown API error", new RateLimitError(429, { type: "error" }, "rate limited", new Headers())],
+  ] as const)("falls back on %s with providerUsed rules", async (_label, answer) => {
+    const { provider } = claudeWith(answer);
+    const rules = fakeRules();
+    const onFallback = vi.fn();
+    const understanding = createUnderstanding({ primary: provider, fallback: rules, onFallback });
+    const result = await understanding.extractOrder(ORDER_INPUT);
+    expect(result).toEqual({
+      value: { relativeToUsual: false, lines: [], unmatched: ["from rules"] },
+      providerUsed: "rules",
+    });
+    expect(rules.extractOrder).toHaveBeenCalledWith(ORDER_INPUT);
+    expect(onFallback).toHaveBeenCalledWith(expect.objectContaining({ task: "extractOrder", primary: "claude" }));
+  });
+
+  it("falls back for every task", async () => {
+    const { provider } = claudeWith(new Error("boom"));
+    const u = createUnderstanding({ primary: provider, fallback: fakeRules() });
+    const spoken = { text: "x", lang: "en" as const, catalogue: CATALOGUE };
+    expect((await u.interpretFix({ ...spoken, draft: [] })).providerUsed).toBe("rules");
+    expect((await u.extractRates(spoken)).providerUsed).toBe("rules");
+    expect((await u.extractCatalogueItems(spoken)).providerUsed).toBe("rules");
+  });
+
+  it("falls back when the primary hangs past the deadline", async () => {
+    const rules = fakeRules();
+    const hanging = { ...fakeRules(), name: "claude" as const, extractOrder: () => new Promise<never>(() => {}) };
+    const u = createUnderstanding({ primary: hanging, fallback: rules, deadlineMs: 10 });
+    expect((await u.extractOrder(ORDER_INPUT)).providerUsed).toBe("rules");
+  });
+
+  it("uses Claude when it answers", async () => {
+    const { provider } = claudeWith({
+      stop_reason: "end_turn",
+      parsed_output: { relative_to_usual: false, lines: [], unmatched: [] },
+    });
+    const rules = fakeRules();
+    const result = await createUnderstanding({ primary: provider, fallback: rules }).extractOrder(ORDER_INPUT);
+    expect(result.providerUsed).toBe("claude");
+    expect(rules.extractOrder).not.toHaveBeenCalled();
+  });
+
+  it("selectUnderstanding wires Claude only when ANTHROPIC_API_KEY is set", async () => {
+    expect(selectUnderstanding(getEnv({}), fakeRules()).primaryName).toBe("rules");
+    expect(selectUnderstanding(env, fakeRules()).primaryName).toBe("claude");
+    const result = await selectUnderstanding(getEnv({}), fakeRules()).extractOrder(ORDER_INPUT);
+    expect(result.providerUsed).toBe("rules");
+  });
+});
