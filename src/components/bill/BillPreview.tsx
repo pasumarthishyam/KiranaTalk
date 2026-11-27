@@ -12,14 +12,16 @@ interface BillPreviewProps {
   order: OrderDTO;
   shop: ShopDTO;
   lang: Lang;
-  /** Receives the PNG as a File once drawn, ready for `shareBill` on the next tap. */
-  onReady?: (file: File) => void;
+  /**
+   * Receives the PNG as a File once drawn, ready for `shareBill` on the next tap, and null as soon
+   * as a redraw starts, so a stale image is never shared.
+   */
+  onReady?: (file: File | null) => void;
   className?: string;
 }
 
 type Rendered = { key: string; attempt: number } & (
-  | { status: "ready"; url: string; width: number; height: number }
-  | { status: "failed" }
+  { status: "ready"; url: string; width: number; height: number } | { status: "failed" }
 );
 
 /** Row of small bites along the top edge, like a page torn from a bill book's perforation. */
@@ -52,7 +54,7 @@ function estimatedHeight(model: BillModel): number {
 /**
  * The bill image exactly as the buyer will receive it. Draws the PNG on mount and whenever the
  * order's printed content changes, then hands the File to `onReady` so Share can call
- * `navigator.share` without waiting.
+ * `navigator.share` without waiting. `onReady(null)` marks every redraw in progress.
  */
 export function BillPreview({ order, shop, lang, onReady, className }: BillPreviewProps) {
   const t = useMemo(() => translator(lang), [lang]);
@@ -70,6 +72,7 @@ export function BillPreview({ order, shop, lang, onReady, className }: BillPrevi
   useEffect(() => {
     let cancelled = false;
     let url: string | null = null;
+    onReadyRef.current?.(null);
     renderBill(model, canvasFontFamilies)
       .then(({ blob, layout }) => {
         if (cancelled) return;

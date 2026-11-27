@@ -1,0 +1,111 @@
+"use client";
+
+import { Clock } from "lucide-react";
+import type { CSSProperties, Ref } from "react";
+import { Chip, cx } from "@/components/ui";
+import { useT } from "@/i18n/client";
+import type { OrderLineDTO } from "@/lib/api-types";
+import { formatPaise, formatQty, formatRupees } from "@/lib/money";
+import { fillNum } from "./text";
+
+export type RowMark = "changed" | "attention" | null;
+
+interface DraftLineRowProps {
+  line: OrderLineDTO;
+  /** Opens the line sheet; absent on a read-only (sent) order. */
+  onOpen?: () => void;
+  /** Flash after a change ("changed", pen wash) or to point at a problem ("attention", stamp). */
+  mark: RowMark;
+  /** Arrival: this row writes itself in after the given delay. */
+  arrivalDelayMs: number | null;
+  ref?: Ref<HTMLLIElement>;
+}
+
+/** One ruled line of a draft bill, with its marks: unclear, changed, usual quantity, rate problems. */
+export function DraftLineRow({ line, onOpen, mark, arrivalDelayMs, ref }: DraftLineRowProps) {
+  const t = useT();
+  const unmatched = line.itemId === null;
+  const unclear = line.flags.includes("unclear");
+  const rateMissing = line.ratePaise === null || line.flags.includes("rate_missing");
+  const rateOld = line.flags.includes("rate_old");
+  const unit = t(`units.${line.unit}`);
+
+  const style: CSSProperties | undefined =
+    arrivalDelayMs === null ? undefined : { animationDelay: `${arrivalDelayMs}ms` };
+
+  const body = (
+    <>
+      <span className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="break-words text-item font-semibold text-ink">
+          {unmatched ? `“${line.name}”` : line.name}
+        </span>
+        {unclear && !unmatched ? (
+          <span className="break-words text-caption font-medium text-marker-ink">
+            {t("draft.heardQuote", { text: line.heardText })}
+          </span>
+        ) : null}
+        {unmatched ? (
+          <span className="text-body font-semibold text-pen underline decoration-pen-ring decoration-2 underline-offset-4">
+            {t("draft.chooseItem")}
+          </span>
+        ) : (
+          <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-caption text-ink-soft">
+            <span>
+              <span className="num">{formatQty(line.qtyMilli)}</span> {unit}
+            </span>
+            {line.flags.includes("changed") && line.usualQtyMilli !== null ? (
+              <Chip tone="changed">
+                {fillNum(t, "draft.usually", { qty: formatQty(line.usualQtyMilli) })}
+              </Chip>
+            ) : null}
+            {line.flags.includes("qty_assumed") ? <Chip>{t("draft.usualQty")}</Chip> : null}
+            <span aria-hidden>×</span>
+            {rateMissing ? (
+              <Chip tone="rate">{t("draft.rateMissing")}</Chip>
+            ) : rateOld ? (
+              <Chip tone="rate" icon={Clock}>
+                <span className="num">{formatRupees(line.ratePaise ?? 0)}</span> {t("draft.oldRate")}
+              </Chip>
+            ) : (
+              <span className="num">{formatRupees(line.ratePaise ?? 0)}</span>
+            )}
+          </span>
+        )}
+      </span>
+      <span className="num shrink-0 pt-0.5 text-right text-item font-semibold text-ink">
+        {rateMissing || unmatched ? "—" : formatPaise(line.amountPaise)}
+      </span>
+    </>
+  );
+
+  const rowClasses = cx(
+    "flex min-h-16 w-full items-start gap-3 px-4 py-3 text-left transition-[background-color,box-shadow] duration-700 ease-pen",
+    mark === "attention" && "bg-stamp-wash shadow-[inset_0_0_0_2px_var(--color-stamp)]",
+    mark === "changed" && "bg-pen-wash",
+    mark === null && unclear && "bg-marker",
+  );
+
+  return (
+    <li
+      ref={ref}
+      style={style}
+      className={cx("scroll-my-28", arrivalDelayMs !== null && "motion-safe:animate-line-in")}
+    >
+      {onOpen ? (
+        <button
+          type="button"
+          onClick={onOpen}
+          className={cx(
+            rowClasses,
+            "cursor-pointer focus-visible:outline-offset-[-2px]",
+            mark === null && !unclear && "hover:bg-paper active:bg-paper-deep",
+          )}
+        >
+          {body}
+        </button>
+      ) : (
+        <div className={rowClasses}>{body}</div>
+      )}
+    </li>
+  );
+}
