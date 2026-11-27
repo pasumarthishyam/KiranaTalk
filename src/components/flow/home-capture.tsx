@@ -190,7 +190,11 @@ export function HomeCapture({
     // Without a speech key (the mic then uses the browser) the server can only say "key not set":
     // say it here and skip the upload.
     if (captureMode !== "record") {
-      setNotice({ message: t("errors.KEY_NOT_SET") });
+      // Not a dead end: the order can still be typed or pasted.
+      setNotice({
+        message: t("errors.KEY_NOT_SET"),
+        action: { label: t("voice.typeInstead"), onClick: openPaste },
+      });
       return;
     }
     if (file.size > MAX_AUDIO_BYTES) {

@@ -29,7 +29,9 @@ This file is the reference for anyone building or reviewing a screen. Tokens liv
 
 Type: `text-caption` 13 px, `text-body` 16 px, `text-item` 17 px, `text-title` 20 px, `text-total` 28 px. Weights 400, 500, 600, 700. Latin and digits are Inter; Telugu is Noto Sans Telugu; Hindi is Noto Sans Devanagari. Amounts, quantities, bill numbers and times use the `num` utility. Telugu and Hindi captions and body text get a line height of at least 1.6 (the `text-*` utilities alone would set 1.4 and 1.5, too tight for vowel signs and conjuncts).
 
-Space on an 8 px rhythm: 16 px screen gutters, 12 px between cards, 24 px between sections. Radii: 12 px controls, 14 px cards, 22 px sheets, full for the mic and chips. Elevation is a hairline plus `shadow-card`; only sheets and toasts float. Headers and bottom bars are opaque (header on `paper`, bottom bar on `card`): content never shows through them.
+The hero mic shows its running clock only while listening, in place of the caption under it; it reserves no empty row at rest.
+
+Space on an 8 px rhythm: 16 px screen gutters, 12 px between cards, 24 px between sections. Radii: 12 px controls, 14 px cards, 22 px sheets, 6 px for chips and the rate pill (they read as small stamped tags, the same on every screen), full for the mic. Elevation is a hairline plus `shadow-card`; only sheets and toasts float. Headers and bottom bars are opaque (header on `paper`, bottom bar on `card`): content never shows through them.
 
 Colour is never the only signal: every mark also has words or an icon.
 
@@ -47,7 +49,9 @@ Colour is never the only signal: every mark also has words or an icon.
 
 Top-level screens share a bottom tab bar with four tabs: Orders (`/`), Buyers (`/buyers`), Rates (`/rates`), More (`/more`). Each tab is an icon over a label, at least 56 px tall, the active one in `pen`. Screens inside the order flow (buyer pick, draft, bill) and onboarding have no tab bar: they have a back arrow and their own bottom action bar. A header title takes at most two lines, balanced so neither is a lone word, and is clipped after that; never a one-line ellipsis, which cuts Telugu names mid-letter. When a bar holds two actions whose labels would wrap side by side, they stack full width with the primary on top.
 
-On wide screens the app is a 480 px column centred on `paper-deep` with a hairline border, like a sheet on a desk. Home shows a short note beside the column that explains the demo, so a desktop screenshot explains itself.
+On wide screens the app is a 480 px column centred on `paper-deep` with a hairline border, like a sheet on a desk. Sheets and toasts centre on that column, not on the window. A short note sits beside the column on the screens a judge opens from a laptop, so a desktop screenshot explains itself: Home (what this is, the three-tap demo, which providers are running), the draft (how to read it, with the five line marks drawn as they appear on the rows) and the Bill (this is the exact image the buyer receives).
+
+A banner's action sits under its text, lined up with it, never beside it: beside it, the text was squeezed into a column three or four lines tall.
 
 ## Screens
 
@@ -66,14 +70,15 @@ States:
 
 - **Listening.** The mic turns stamp red with a level ring and a timer. The tiles and list give way to a white "heard so far" card where the interim words appear in item size. Below it a ghost "Cancel". Tapping the mic stops.
 - **Working.** A full-height paper panel replaces the content: the heard words at the top (for a sample, its transcript), then three steps (Listening, Finding items, Pricing) ticking off. Minimum display time 900 ms so it never flashes.
-- **Voice note.** The tile opens the system file picker (`accept="audio/*"` plus the extensions in spec 7.2). With no speech key the answer is the "Speech key not set" message in an inline banner under the tiles; nothing else changes.
+- **Voice note.** The tile opens the system file picker (`accept="audio/*"` plus the extensions in spec 7.2). With no speech key the answer is the "Speech key not set" message in an inline banner under the tiles, with a "Type instead" action that opens the paste sheet; nothing else changes.
+- **Network failure.** Making a bill or loading a list that fails offline shows "No internet" in an inline error banner with "Try again".
 - **Paste a list.** A sheet with a large textarea (placeholder: a three-line example), "Paste" from clipboard when the browser allows, and a primary "Make bill".
 - **Sample order.** A sheet listing the four samples: title, a kind chip (Voice note, Call, Typed list), the first line of the transcript in caption size, and a play button when audio exists. One tap runs it.
 - **Mic unsupported or blocked.** A banner under the hero with the reason and a "Type instead" action that opens the paste sheet.
 
 ### Whose order? `/orders/[id]/buyer`
 
-Header: back, title "Whose order?". A one-line summary card: "9 items heard" and the total so far. "Suggested": one large `pen-wash` row with the buyer name, "matches 8 of 9 usual items" and a chevron. "Recent": ruled rows of other buyers. A "New buyer" row with a plus opens a sheet: compact mic to say the name, the name shown in a text field, "Add". Bottom bar: a ghost "Skip, one-off buyer". Picking a buyer saves it and replaces this screen with the draft.
+Header: back, title "Whose order?". A one-line summary card: "9 items heard" and the total so far (a dash, not "₹0", when nothing is priced yet). "Suggested": one large `pen-wash` row with the buyer name, "matches 8 of 9 usual items" and a chevron. "Recent": ruled rows of other buyers. A "New buyer" row with a plus opens a sheet: compact mic to say the name, the name shown in a text field, "Add". Bottom bar: a ghost "Skip, one-off buyer". Picking a buyer saves it and replaces this screen with the draft.
 
 ### Draft bill `/orders/[id]`
 
@@ -89,13 +94,13 @@ The lines are a white ruled list. Row, at least 64 px:
 
 After the last line, a dashed "Add item" row.
 
-Tapping a row opens the line sheet: item name (tap to choose another from a searchable list with a mic; the list sheet keeps its full height while it loads), quantity stepper with a unit picker, rate field with ₹ prefix. Switching between kg and g keeps the weight (8 kg becomes 8000 g); in any other unit than the rate's, the rate field empties and the rate list for that unit prices the line. When the rate was changed, a two-option switch appears: "Only this buyer" or "Everyone". Actions: "Not available" (removes the line and lists it on the bill), "Remove", primary "Done".
+Tapping a row opens the line sheet, titled "Change this line" (the item's name is in the Item card right under the title, so the title does not repeat it): item name (tap to choose another from a searchable list with a mic; the list sheet keeps its full height while it loads), quantity stepper with a unit picker, rate field with ₹ prefix. Switching between kg and g keeps the weight (8 kg becomes 8000 g); in any other unit than the rate's, the rate field empties and the rate list for that unit prices the line. When the rate was changed, a two-option switch appears: "Only this buyer" or "Everyone". Actions: "Not available" (removes the line and lists it on the bill) and "Remove", stacked full width (side by side, Telugu "అందుబాటులో లేదు" broke over two lines), then primary "Done" in the sheet's action bar. In the item picker the compact mic sits on the centre line of the search field.
 
 Bottom bar, white with a top hairline: a row with "Total" and the amount in total size; then the compact mic and a green "Share bill" button filling the rest. If a line still blocks sharing, the button stays tappable: it scrolls to the first problem line and shows a toast ("Add the missing rates first").
 
 Voice fix: tapping the compact mic expands the bottom bar to show the words being heard. On stop the fix is applied, changed rows flash `pen-wash` once, and a toast says how many lines changed.
 
-Arrival: the first time a new draft opens, lines write themselves in one at a time (90 ms apart) and the total counts up while they do (at least 600 ms), keeping its paise from the first frame, so it never sits at ₹0 beside priced lines and never changes width at the end.
+Arrival: the first time a new draft opens, lines write themselves in one at a time (90 ms apart) and the total counts up while they do (at least 600 ms), starting from the first line's amount and keeping its paise from the first frame, so it never sits at ₹0 beside priced lines and never changes width at the end.
 
 A sent order is read-only: the bottom bar shows the next status action ("Mark confirmed", then "Mark packed") as the primary button and "View bill" under it.
 

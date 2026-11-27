@@ -189,8 +189,13 @@ class Run {
     readonly page: Page,
     readonly lang: Lang,
     readonly viewport: Viewport,
-    private readonly opts: Options,
+    readonly opts: Options,
   ) {}
+
+  /** Continues another run's file numbering (a second page in the same language and width). */
+  adoptCounter(other: Run): void {
+    this.counter = other.counter;
+  }
 
   t(key: MessageKey, vars?: MessageVars): string {
     return translate(this.lang, key, vars);
@@ -641,7 +646,141 @@ async function notFound(run: Run): Promise<void> {
   });
 }
 
-async function phoneRun(run: Run, api: Api): Promise<void> {
+/** Browser speech that refuses the microphone, as when the user blocked it for this site. */
+const BLOCKED_MIC_SCRIPT = `(() => {
+  class BlockedRecognition {
+    constructor() { this.onresult = null; this.onerror = null; this.onend = null; }
+    start() {
+      setTimeout(() => {
+        if (this.onerror) this.onerror({ error: "not-allowed" });
+        if (this.onend) this.onend();
+      }, 50);
+    }
+    stop() {}
+    abort() {}
+  }
+  window.SpeechRecognition = BlockedRecognition;
+  window.webkitSpeechRecognition = BlockedRecognition;
+})();`;
+
+/**
+ * The unhappy paths: a blocked microphone on Home, a voice note picked with no speech key, a
+ * network failure while making a bill and while loading the item list, and an order that is gone.
+ */
+async function unhappyPaths(run: Run, api: Api, browser: Browser): Promise<void> {
+  const { page } = run;
+
+  await step("mic blocked", async () => {
+    const context = await newContext(browser, run.viewport);
+    try {
+      await context.addInitScript(BLOCKED_MIC_SCRIPT);
+      const blocked = new Run(await context.newPage(), run.lang, run.viewport, run.opts);
+      blocked.adoptCounter(run);
+      await blocked.goto("/");
+      await blocked.page
+        .getByRole("button", { name: blocked.t("home.sayOrder"), exact: true })
+        .first()
+        .click();
+      await blocked.page.getByRole("button", { name: blocked.t("voice.typeInstead"), exact: true }).waitFor();
+      await blocked.shot("home-mic-blocked");
+      run.adoptCounter(blocked);
+    } finally {
+      await context.close();
+    }
+  });
+
+  await step("voice note without key", async () => {
+    await run.goto("/");
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "order.ogg",
+      mimeType: "audio/ogg",
+      buffer: Buffer.from("OggS"),
+    });
+    await page.getByText(run.t("errors.KEY_NOT_SET")).waitFor();
+    await run.shot("home-voice-note-no-key");
+  });
+
+  await step("network failure on home", async () => {
+    await run.goto("/");
+    await page.route("**/api/orders", (route) => route.abort("internetdisconnected"));
+    await run.button("home.tileSample").click();
+    const sheet = run.dialog();
+    await sheet.waitFor();
+    await page.waitForTimeout(500);
+    const first = samples.find((sample) => sample.id === LONG_SAMPLE);
+    if (!first) throw new Error(`seed/samples/samples.json has no sample "${LONG_SAMPLE}"`);
+    await sheet
+      .getByRole("button", { name: new RegExp(`^${escapeRegExp(first.title[run.lang])}`) })
+      .first()
+      .click();
+    await page.getByRole("button", { name: run.t("common.retry"), exact: true }).waitFor({ timeout: 20_000 });
+    await run.shot("home-network-error");
+    await page.unroute("**/api/orders");
+  });
+
+  await step("network failure in item picker", async () => {
+    const id = await api.draftForBuyer({ text: SHORT_ORDER });
+    await run.goto(`/orders/${id}`);
+    await page.route("**/api/items**", (route) => route.abort("internetdisconnected"));
+    await page.getByRole("button", { name: run.t("draft.addItem"), exact: true }).click();
+    await run
+      .dialog()
+      .getByRole("button", { name: run.t("common.retry"), exact: true })
+      .waitFor({ timeout: 20_000 });
+    await run.shot("item-picker-network-error", 400);
+    await page.unroute("**/api/items**");
+    await run.closeSheet();
+  });
+
+  await step("order not found", async () => {
+    await run.goto("/orders/999999");
+    await run.shot("order-not-found");
+  });
+}
+
+/** A brand-new shop right after onboarding: no buyers, no orders, every rate missing. */
+async function firstRun(run: Run, api: Api): Promise<void> {
+  const { page } = run;
+  await step("first run setup", () =>
+    api.call("POST", "/api/onboarding/complete", {
+      shopName: "Sri Lakshmi Kirana",
+      language: run.lang,
+      items: [],
+    }),
+  );
+  await step("first run home", async () => {
+    await run.goto("/");
+    await run.shot("first-run-home");
+  });
+  await step("first run buyers", async () => {
+    await run.goto("/buyers");
+    await run.shot("first-run-buyers");
+  });
+  await step("first run rates", async () => {
+    await run.goto("/rates");
+    await run.shot("first-run-rates");
+    await page
+      .getByRole("radiogroup", { name: run.t("rates.filterLabel") })
+      .getByRole("radio", { name: new RegExp(`^${run.t("rates.old")}`) })
+      .click();
+    await run.shot("first-run-rates-old");
+  });
+  await step("first run stats", async () => {
+    await run.goto("/stats");
+    await run.shot("first-run-stats");
+  });
+  await step("first run whose order", async () => {
+    const id = await api.createOrder({ text: SHORT_ORDER });
+    await run.goto(`/orders/${id}/buyer`);
+    await run.shot("first-run-buyer-pick");
+  });
+  await step("first run restore demo", async () => {
+    await api.restoreDemo();
+    await api.setLanguage(run.lang);
+  });
+}
+
+async function phoneRun(run: Run, api: Api, browser: Browser): Promise<void> {
   await statsScreen(run, "stats-empty");
   await homeAndOrderFlow(run, api);
   await draftAndBill(run, api);
@@ -651,6 +790,8 @@ async function phoneRun(run: Run, api: Api): Promise<void> {
   await moreScreens(run);
   await notFound(run);
   await onboardingScreens(run);
+  await unhappyPaths(run, api, browser);
+  await firstRun(run, api);
 }
 
 async function desktopRun(run: Run, api: Api): Promise<void> {
@@ -709,7 +850,7 @@ async function main(): Promise<void> {
         const context = await newContext(browser, viewport);
         try {
           const run = new Run(await context.newPage(), lang, viewport, opts);
-          await step(label, () => (viewport.phone ? phoneRun(run, api) : desktopRun(run, api)));
+          await step(label, () => (viewport.phone ? phoneRun(run, api, browser) : desktopRun(run, api)));
           console.log(`${label}: done`);
         } finally {
           await context.close();

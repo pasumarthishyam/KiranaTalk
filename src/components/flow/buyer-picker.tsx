@@ -104,7 +104,10 @@ export function BuyerPicker({ order, suggestions, isNew, voiceMode }: BuyerPicke
           </p>
           <p className="text-right">
             <span className="block text-caption text-ink-mute">{t("buyerPick.totalSoFar")}</span>
-            <span className="num text-title font-semibold text-ink">{formatRupees(order.totalPaise)}</span>
+            {/* A dash, not "₹0", when nothing is priced yet (a new shop with no rates). */}
+            <span className="num text-title font-semibold text-ink">
+              {order.totalPaise > 0 ? formatRupees(order.totalPaise) : "—"}
+            </span>
           </p>
         </Card>
 

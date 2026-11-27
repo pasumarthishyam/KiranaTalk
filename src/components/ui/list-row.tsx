@@ -63,7 +63,9 @@ export function ListRow({
       ) : null}
       <span className="flex min-w-0 flex-1 flex-col gap-0.5" lang={lang}>
         <span className="break-words text-item font-medium text-ink">{title}</span>
-        {subtitle ? <span className="break-words text-caption text-ink-mute">{subtitle}</span> : null}
+        {subtitle ? (
+          <span className="break-words text-caption text-pretty text-ink-mute">{subtitle}</span>
+        ) : null}
       </span>
       {trailing ? <span className="flex shrink-0 items-center gap-2 text-right">{trailing}</span> : null}
       {interactive && !trailing && !hideChevron ? (

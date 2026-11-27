@@ -185,7 +185,12 @@ export function MicButton({
       >
         {label}
       </span>
-      <span className="mt-1">{clock}</span>
+      {/*
+       * The clock appears only while listening. Reserving its row at rest left a 60 to 100 px hole
+       * under the mic; the caption under it (e.g. "Tap and speak") goes away when listening starts,
+       * so the clock takes its place.
+       */}
+      {listening ? <span className="mt-1">{clock}</span> : null}
     </span>
   );
 }

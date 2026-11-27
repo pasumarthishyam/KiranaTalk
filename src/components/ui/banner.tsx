@@ -42,36 +42,42 @@ const TONES: Record<BannerTone, { box: string; icon: string; action: string; Ico
   },
 };
 
-/** A quiet notice: icon, a line of text and an optional action. Errors are announced at once. */
+/**
+ * A quiet notice: icon, a line of text and an optional action. The action sits under the text,
+ * lined up with it: beside it, the text was squeezed into a narrow column of three or four lines.
+ * Errors are announced at once.
+ */
 export function Banner({ tone = "info", children, action, icon, className }: BannerProps) {
   const style = TONES[tone];
   const Icon = icon ?? style.Icon;
   const actionClasses = cx(
-    "-my-2 -mr-2 inline-flex min-h-12 shrink-0 cursor-pointer items-center rounded-control px-3 text-body font-semibold transition-colors duration-150",
+    "inline-flex min-h-12 cursor-pointer items-center rounded-control px-3 text-body font-semibold transition-colors duration-150",
     style.action,
   );
 
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
-      className={cx("flex items-center gap-3 rounded-control border px-4 py-3", style.box, className)}
+      className={cx("flex gap-3 rounded-control border px-4 py-3", action && "pb-1", style.box, className)}
     >
-      <Icon
-        size={20}
-        strokeWidth={2.1}
-        aria-hidden
-        className={cx("shrink-0 self-start mt-0.5", style.icon)}
-      />
-      <div className="min-w-0 flex-1 text-body">{children}</div>
-      {action?.href !== undefined ? (
-        <Link href={action.href} className={actionClasses}>
-          {action.label}
-        </Link>
-      ) : action ? (
-        <button type="button" onClick={action.onClick} className={actionClasses}>
-          {action.label}
-        </button>
-      ) : null}
+      <Icon size={20} strokeWidth={2.1} aria-hidden className={cx("mt-0.5 shrink-0", style.icon)} />
+      <div className="min-w-0 flex-1">
+        {/* text-pretty: no lone word on the last line ("…की अनुमति / दें"). */}
+        <div className="text-body text-pretty">{children}</div>
+        {action ? (
+          <div className="-ml-3">
+            {action.href !== undefined ? (
+              <Link href={action.href} className={actionClasses}>
+                {action.label}
+              </Link>
+            ) : (
+              <button type="button" onClick={action.onClick} className={actionClasses}>
+                {action.label}
+              </button>
+            )}
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }

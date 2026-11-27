@@ -106,7 +106,16 @@
     "searchPlaceholder": "Type or say it",
     "sayItem": "Say the item",
     "noMatch": "No item matches “{query}”.",
-    "noRate": "No rate yet"
+    "noRate": "No rate yet",
+    "lineTitleEdit": "Change this line",
+    "asideTitle": "Reading a draft",
+    "asideIntro": "Every line is priced from the shop’s rate list. Marks show what to check before sending.",
+    "asideUnclear": "Unclear: the words heard are shown under the name.",
+    "asideChanged": "Differs from this buyer’s usual quantity.",
+    "asideUsualQty": "No quantity said, so the usual one is used.",
+    "asideRateMissing": "No rate yet: tap the line to add one.",
+    "asideRateOld": "Rate set days ago: worth a check.",
+    "asideFix": "Tap a line to change it, or tap the mic and say the change."
   },
   "billScreen": {
     "share": "Share",
@@ -120,7 +129,9 @@
     "notReadyTitle": "This bill is not ready",
     "notReadyBody": "Some lines still need an item or a rate. Fix them on the draft.",
     "backToDraft": "Back to the draft",
-    "markedStatus": "Marked {status}"
+    "markedStatus": "Marked {status}",
+    "asideTitle": "The bill the buyer gets",
+    "asideBody": "This is the exact image sent on WhatsApp: 1080 px wide, in the shop’s language. On a phone, Share opens the share sheet; on a laptop it downloads."
   },
   "flowCommon": {
     "items": "{n} items",

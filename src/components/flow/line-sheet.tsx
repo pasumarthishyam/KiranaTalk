@@ -129,12 +129,13 @@ export function LineSheet({ open, onOpenChange, target, order, onSaved }: LineSh
     setView("details");
   };
 
+  // The item's name is in the Item card right below, so the title names the task instead.
   const title =
     view === "picker"
       ? t("draft.pickerTitle")
       : target.mode === "add"
         ? t("draft.lineTitleAdd")
-        : (item?.name ?? `“${line?.name ?? ""}”`);
+        : t("draft.lineTitleEdit");
 
   const actions =
     view === "picker" ? (
@@ -251,9 +252,11 @@ export function LineSheet({ open, onOpenChange, target, order, onSaved }: LineSh
           ) : null}
 
           {line ? (
-            <div className="grid grid-cols-2 gap-3">
+            // Stacked: side by side, Telugu "అందుబాటులో లేదు" broke over two lines.
+            <div className="flex flex-col gap-2">
               <Button
                 variant="secondary"
+                fullWidth
                 loading={pending === "not_available"}
                 disabled={pending !== null && pending !== "not_available"}
                 onClick={() =>
@@ -264,6 +267,7 @@ export function LineSheet({ open, onOpenChange, target, order, onSaved }: LineSh
               </Button>
               <Button
                 variant="secondary"
+                fullWidth
                 loading={pending === "remove"}
                 disabled={pending !== null && pending !== "remove"}
                 onClick={() => void submit([{ op: "remove", lineId: line.id }], "remove")}

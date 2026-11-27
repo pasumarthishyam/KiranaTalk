@@ -9,7 +9,7 @@ export function OrderMissing({ lang }: { lang: Lang }) {
   const t = translator(lang);
   return (
     <AppShell
-      header={<Header title={t("bill.title")} leading={<BackLink href="/" label={t("common.back")} />} />}
+      header={<Header title={t("nav.orders")} leading={<BackLink href="/" label={t("common.back")} />} />}
     >
       <EmptyState
         icon={SearchX}

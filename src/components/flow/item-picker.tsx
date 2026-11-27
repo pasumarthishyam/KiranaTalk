@@ -80,18 +80,21 @@ export function ItemPicker({ heard, selectedId, onPick }: ItemPickerProps) {
           enterKeyHint="search"
         />
         {hydrated && voice.supported ? (
-          <MicButton
-            size="compact"
-            state={micState}
-            level={voice.level}
-            seconds={voice.seconds}
-            onPress={() => (voice.state === "listening" ? voice.stop() : voice.start())}
-            labels={{
-              idle: t("draft.sayItem"),
-              listening: t("voice.tapToStop"),
-              working: t("voice.working"),
-            }}
-          />
+          // A box as tall as the input (52 px), so the mic and its halo centre on the field.
+          <div className="flex h-13 shrink-0 items-center">
+            <MicButton
+              size="compact"
+              state={micState}
+              level={voice.level}
+              seconds={voice.seconds}
+              onPress={() => (voice.state === "listening" ? voice.stop() : voice.start())}
+              labels={{
+                idle: t("draft.sayItem"),
+                listening: t("voice.tapToStop"),
+                working: t("voice.working"),
+              }}
+            />
+          </div>
         ) : null}
       </div>
       {voice.state === "error" ? <Banner tone="warning">{t(voiceErrorKey(voice.error))}</Banner> : null}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Keyboard, Mic } from "lucide-react";
+import { CircleCheck, Keyboard, Mic } from "lucide-react";
 import { useState, type FormEvent, type RefObject } from "react";
 import { Banner, Button, Card, MicButton, SectionLabel, TextField } from "@/components/ui";
 import { useLang, useT } from "@/i18n/client";
@@ -153,8 +153,15 @@ export function ItemsStep({ headingRef, items, onAdd, voiceMode }: ItemsStepProp
               <span className="break-words">{outcomeText}</span>
             </Banner>
           ) : (
-            <p className="text-center text-body font-medium text-pen">
-              <Digits text={outcomeText} />
+            // A confirmation, not a link: ink with a tick, not centred pen-blue text under a ghost button.
+            <p
+              role="status"
+              className="flex items-center justify-center gap-2 text-body font-medium text-ink"
+            >
+              <CircleCheck size={20} strokeWidth={2.1} aria-hidden className="shrink-0 text-send" />
+              <span>
+                <Digits text={outcomeText} />
+              </span>
             </p>
           )
         ) : null}

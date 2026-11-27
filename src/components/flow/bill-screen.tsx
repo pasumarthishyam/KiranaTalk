@@ -20,6 +20,7 @@ import { useLang, useT } from "@/i18n/client";
 import { api } from "@/lib/api-client";
 import type { OrderDTO, ShopDTO } from "@/lib/api-types";
 import { BillNumber } from "./bill-number";
+import { BillAside } from "./flow-asides";
 
 interface BillScreenProps {
   initialOrder: OrderDTO;
@@ -120,6 +121,7 @@ function BillView({ initialOrder, shop }: BillScreenProps) {
         />
       }
       contentClassName="bg-paper-deep"
+      aside={<BillAside />}
       bottomBar={
         <BottomBar>
           {justSent ? (

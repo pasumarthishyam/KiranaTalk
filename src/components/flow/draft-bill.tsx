@@ -24,6 +24,7 @@ import type { VoiceMode } from "@/voice/use-voice-input";
 import { BillNumber } from "./bill-number";
 import { DraftBottomBar } from "./draft-bottom-bar";
 import { DraftLineRow, type RowMark } from "./draft-line-row";
+import { DraftAside } from "./flow-asides";
 import { LineSheet, type LineTarget } from "./line-sheet";
 import { countText } from "./text";
 import { useCountUp } from "./use-count-up";
@@ -103,6 +104,7 @@ function DraftScreen({ initialOrder, captureMode, arrive }: DraftBillProps) {
     arrived,
     Math.max(COUNT_MS, arrivalMs - LINE_GAP_MS),
     LINE_GAP_MS,
+    initialOrder.lines[0]?.amountPaise ?? 0,
   );
 
   useEffect(() => {
@@ -220,6 +222,7 @@ function DraftScreen({ initialOrder, captureMode, arrive }: DraftBillProps) {
           onAdvance={(status) => void advance(status)}
         />
       }
+      aside={<DraftAside />}
     >
       <div className="flex flex-col gap-4">
         {order.transcript || order.understandingProvider === "rules" ? (
