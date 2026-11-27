@@ -15,17 +15,17 @@ This file is the reference for anyone building or reviewing a screen. Tokens liv
 
 ## Tokens
 
-| Role | Token (Tailwind class stem) | Value |
-| --- | --- | --- |
-| Page behind the sheet (desktop) | `paper-deep` | `#F1EBDB` |
-| App background | `paper` | `#FAF6EC` |
-| Cards, lists, bottom bar | `card` | `#FFFFFF` |
-| Hairlines | `rule`, `rule-strong` | `#E5DFD0`, `#C9C2AE` |
-| Text | `ink`, `ink-soft`, `ink-mute` | `#16233F`, `#414B60`, `#5E6370` |
-| Primary actions, mic, links, "changed" | `pen`, `pen-deep`, `pen-wash`, `pen-ring` | `#1F3FA6` family |
-| Bill number, rate problems, recording | `stamp`, `stamp-deep`, `stamp-wash` | `#C22F2F` family |
-| Unclear lines | `marker`, `marker-deep`, `marker-ink` | `#FFF1BF` family |
-| Share only | `send`, `send-deep`, `send-wash`, `send-ink` | `#128C4B` family |
+| Role                                   | Token (Tailwind class stem)                  | Value                           |
+| -------------------------------------- | -------------------------------------------- | ------------------------------- |
+| Page behind the sheet (desktop)        | `paper-deep`                                 | `#F1EBDB`                       |
+| App background                         | `paper`                                      | `#FAF6EC`                       |
+| Cards, lists, bottom bar               | `card`                                       | `#FFFFFF`                       |
+| Hairlines                              | `rule`, `rule-strong`                        | `#E5DFD0`, `#C9C2AE`            |
+| Text                                   | `ink`, `ink-soft`, `ink-mute`                | `#16233F`, `#414B60`, `#5E6370` |
+| Primary actions, mic, links, "changed" | `pen`, `pen-deep`, `pen-wash`, `pen-ring`    | `#1F3FA6` family                |
+| Bill number, rate problems, recording  | `stamp`, `stamp-deep`, `stamp-wash`          | `#C22F2F` family                |
+| Unclear lines                          | `marker`, `marker-deep`, `marker-ink`        | `#FFF1BF` family                |
+| Share only                             | `send`, `send-deep`, `send-wash`, `send-ink` | `#128C4B` family                |
 
 Type: `text-caption` 13 px, `text-body` 16 px, `text-item` 17 px, `text-title` 20 px, `text-total` 28 px. Weights 400, 500, 600, 700. Latin and digits are Inter; Telugu is Noto Sans Telugu; Hindi is Noto Sans Devanagari. Amounts, quantities, bill numbers and times use the `num` utility.
 
@@ -35,13 +35,13 @@ Colour is never the only signal: every mark also has words or an icon.
 
 ## Line marks on a draft bill
 
-| Flag | Look | Words |
-| --- | --- | --- |
-| `unclear` | Whole row filled with `marker` | "Heard: “…”" in `marker-ink` under the name |
-| `changed` | Blue chip (`pen-wash`, `pen`) after the quantity | "usually 2" |
-| `qty_assumed` | Neutral chip | "usual quantity" |
-| `rate_missing` | Rate shown as a red outlined pill, amount shown as a dash | "Rate?" |
-| `rate_old` | Rate in a red outlined pill with a clock icon | "old rate" |
+| Flag           | Look                                                      | Words                                       |
+| -------------- | --------------------------------------------------------- | ------------------------------------------- |
+| `unclear`      | Whole row filled with `marker`                            | "Heard: “…”" in `marker-ink` under the name |
+| `changed`      | Blue chip (`pen-wash`, `pen`) after the quantity          | "usually 2"                                 |
+| `qty_assumed`  | Neutral chip                                              | "usual quantity"                            |
+| `rate_missing` | Rate shown as a red outlined pill, amount shown as a dash | "Rate?"                                     |
+| `rate_old`     | Rate in a red outlined pill with a clock icon             | "old rate"                                  |
 
 ## Navigation
 

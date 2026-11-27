@@ -12,7 +12,8 @@ RUN npm ci --no-audit --no-fund
 # Fail here, with a clear message, if the SQLite binding does not load on this platform.
 RUN node -e "require('better-sqlite3')(':memory:').prepare('select 1').get(); console.log('sqlite ok')"
 COPY . .
-RUN npm run build && npm prune --omit=dev --no-audit --no-fund
+# The build cache is only useful for a second build, which never happens in the image.
+RUN npm run build && npm prune --omit=dev --no-audit --no-fund && rm -rf .next/cache
 
 # ---- run ----
 FROM base AS run
