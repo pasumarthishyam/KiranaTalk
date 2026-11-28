@@ -4,12 +4,15 @@
  * prices it, and flags `qty_assumed`, `changed` and `unclear`. Shared by reconcile and voice fixes.
  */
 import { lineAmountPaise } from "@/lib/money";
-import { PRICE_FLAGS, resolveRate, sortFlags, usualFor, type DraftContext } from "./pricing";
+import { PRICE_FLAGS, sortFlags } from "./flags";
+import { resolveRate, usualFor, type DraftContext } from "./pricing";
+import { applySaidPrice, isUsableSaidPrice } from "./said-price";
 import {
   MIN_MATCH_CONFIDENCE,
   UNUSUAL_MULTIPLE,
   type DraftLine,
   type LineFlag,
+  type SaidPrice,
   type Unit,
   type UsualItem,
 } from "./types";
@@ -23,11 +26,27 @@ export interface LineRequest {
   confidence: number;
   /** True for a row carried over from the usual list by "same as yesterday": its quantity is not assumed. */
   fromUsual: boolean;
+  /** A price said for this line in the order; it wins over the saved rates. */
+  price?: SaidPrice;
+  /**
+   * The quantity said together with `price` ("ara kilo 80" -> 500, kg), absent when the price came
+   * with no quantity. A null unit means the line's own unit. It decides how an unworded price is
+   * read, so a later "add" or repeat of the item never changes what the price was for.
+   */
+  priceQty?: { qtyMilli: number; unit: Unit | null };
 }
 
 /** Unit for lines whose item is unknown; the retailer corrects it with the item. */
 const UNKNOWN_ITEM_UNIT: Unit = "piece";
 const ONE = 1000;
+
+/** `qtyMilli` said in `unit`, expressed in `target`: same unit as is, grams and kilos converted, else null. */
+export function qtyInUnit(qtyMilli: number, unit: Unit, target: Unit): number | null {
+  if (unit === target) return qtyMilli;
+  if (unit === "g" && target === "kg") return Math.round(qtyMilli / 1000);
+  if (unit === "kg" && target === "g") return qtyMilli * 1000;
+  return null;
+}
 
 /** 250 g against a kilo item is 0.25 kg; 1 kg against a gram item is 1000 g. Other units stay as said. */
 function toItemUnit(qtyMilli: number, unit: Unit, itemUnit: Unit): { qtyMilli: number; unit: Unit } {
@@ -107,16 +126,30 @@ export function reviewLine(line: DraftLine, usual: UsualItem | undefined, qtySet
   };
 }
 
-/** One priced, flagged draft line for a request; an unknown item becomes an `unclear` line with no rate. */
+/** The quantity said with the request's price, in the line's final unit; null when none was said. */
+function priceForQty(request: LineRequest, saidUnit: Unit, unit: Unit): number | null {
+  if (!request.priceQty) return null;
+  return qtyInUnit(request.priceQty.qtyMilli, request.priceQty.unit ?? saidUnit, unit);
+}
+
+/**
+ * One priced, flagged draft line for a request; an unknown item becomes an `unclear` line with no
+ * rate. A price said in the order is applied instead of the saved rates (see `applySaidPrice`), and
+ * the saved rate only serves as its reference. An unknown item takes a said price too, so the amount
+ * is there once the retailer picks the item; it stays `unclear` until then.
+ */
 export function buildLine(request: LineRequest, ctx: DraftContext, position: number): DraftLine {
   const item =
     request.itemId === null ? undefined : ctx.catalogue.find((candidate) => candidate.id === request.itemId);
+  const said = request.price && isUsableSaidPrice(request.price) ? request.price : undefined;
+  const qtySaid = request.qtyMilli !== null && !request.fromUsual;
   if (!item) {
-    return {
+    const line: DraftLine = {
       itemId: null,
       heardText: request.heard,
       qtyMilli: request.qtyMilli ?? ONE,
-      unit: request.unit ?? UNKNOWN_ITEM_UNIT,
+      // With no item to take a unit from, the price's own unit beats the placeholder.
+      unit: request.unit ?? said?.unit ?? UNKNOWN_ITEM_UNIT,
       ratePaise: null,
       amountPaise: 0,
       confidence: request.confidence,
@@ -124,14 +157,28 @@ export function buildLine(request: LineRequest, ctx: DraftContext, position: num
       usualQtyMilli: null,
       position,
     };
+    if (!said) return line;
+    const pricing = applySaidPrice(said, priceForQty(request, line.unit, line.unit), line, null);
+    return {
+      ...line,
+      ratePaise: pricing.ratePaise,
+      amountPaise: pricing.amountPaise,
+      flags: sortFlags(["unclear", ...pricing.flags]),
+      saidPrice: pricing.saidPrice,
+    };
   }
   const usual = usualFor(ctx.buyer, item.id);
-  const saidUnit = request.unit ?? usual?.unit ?? item.defaultUnit;
+  // "oil 3, packet ki 1000": the price's unit stands in for an unsaid unit only next to a said quantity.
+  const saidUnit = request.unit ?? (qtySaid ? said?.unit : null) ?? usual?.unit ?? item.defaultUnit;
   const assumed = request.qtyMilli === null && !request.fromUsual;
   const saidQty = request.qtyMilli ?? (usual && usual.unit === saidUnit ? usual.usualQtyMilli : ONE);
   const { qtyMilli, unit } = toItemUnit(saidQty, saidUnit, usual?.unit ?? item.defaultUnit);
-  const price = resolveRate(item, usual, ctx.now, ctx.staleDays, unit);
-  const amountPaise = lineAmountPaise(qtyMilli, price.ratePaise);
+  const listed = resolveRate(item, usual, ctx.now, ctx.staleDays, unit);
+  const pricing = said
+    ? applySaidPrice(said, priceForQty(request, saidUnit, unit), { qtyMilli, unit }, listed.ratePaise)
+    : undefined;
+  const price = pricing ?? listed;
+  const amountPaise = pricing ? pricing.amountPaise : lineAmountPaise(qtyMilli, listed.ratePaise);
   // No unit said and nothing to compare with: "jeera 100" must not pass quietly as 100 kg.
   const bareTooBig =
     request.qtyMilli !== null && request.unit === null && !usual && isImplausibleBareQty(qtyMilli, unit);
@@ -151,5 +198,6 @@ export function buildLine(request: LineRequest, ctx: DraftContext, position: num
     ]),
     usualQtyMilli: usualQtyFor(usual, unit),
     position,
+    ...(pricing ? { saidPrice: pricing.saidPrice } : {}),
   };
 }

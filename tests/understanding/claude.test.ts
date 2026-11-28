@@ -20,6 +20,7 @@ import {
 } from "@/understanding/claude";
 import { createUnderstanding, selectUnderstanding, UnderstandingTimeoutError } from "@/understanding/index";
 import { buildSystemText, INSTRUCTIONS, renderCatalogue } from "@/understanding/prompts";
+import { toExtractResult } from "@/understanding/schemas";
 
 import { CATALOGUE, fakeClient, fakeRules } from "./helpers";
 
@@ -67,8 +68,9 @@ describe("Claude provider: the four tasks", () => {
             unit: "kg",
             confidence: 0.93,
             action: "set",
+            price: null,
           },
-          { item_id: 3, heard: "biyyam", qty: null, unit: null, confidence: 1.4, action: "set" },
+          { item_id: 3, heard: "biyyam", qty: null, unit: null, confidence: 1.4, action: "set", price: null },
         ],
         unmatched: ["Palukul okati"],
       },
@@ -97,8 +99,16 @@ describe("Claude provider: the four tasks", () => {
       parsed_output: {
         relative_to_usual: true,
         lines: [
-          { item_id: 999, heard: "Sealar", qty: 1, unit: "packet", confidence: 0.8, action: "add" },
-          { item_id: 3.5, heard: "rice", qty: 1, unit: "kg", confidence: 0.9, action: "remove" },
+          {
+            item_id: 999,
+            heard: "Sealar",
+            qty: 1,
+            unit: "packet",
+            confidence: 0.8,
+            action: "add",
+            price: null,
+          },
+          { item_id: 3.5, heard: "rice", qty: 1, unit: "kg", confidence: 0.9, action: "remove", price: null },
         ],
         unmatched: [],
       },
@@ -216,6 +226,83 @@ describe("Claude provider: the four tasks", () => {
       { itemId: null, name: "ragi pindi", unit: "kg", ratePaise: null, confidence: 0.9 },
       { itemId: null, name: "Sealar", unit: null, ratePaise: 2000, confidence: 0 },
     ]);
+  });
+});
+
+describe("Claude provider: prices said in the order", () => {
+  const orderLine = (price: unknown) => ({
+    item_id: 12,
+    heard: "pappu",
+    qty: 3,
+    unit: "packet",
+    confidence: 0.9,
+    action: "set",
+    price,
+  });
+  const extractWith = async (...prices: unknown[]) => {
+    const { provider } = claudeWith({
+      stop_reason: "end_turn",
+      parsed_output: { relative_to_usual: false, lines: prices.map(orderLine), unmatched: [] },
+    });
+    return (await provider.extractOrder(ORDER_INPUT)).lines;
+  };
+
+  it("copies a said price into paise with its wording and unit", async () => {
+    const [line] = await extractWith({ rupees: 1000, per: "unit", unit: "packet" });
+    expect(line?.price).toEqual({ paise: 100000, basis: "unit", unit: "packet" });
+    const [half] = await extractWith({ rupees: 80.5, per: "unsaid", unit: null });
+    expect(half?.price).toEqual({ paise: 8050, basis: "unsaid", unit: null });
+  });
+
+  it("leaves no price key when none was said", async () => {
+    const [line] = await extractWith(null);
+    expect(line).not.toHaveProperty("price");
+    expect(line).toEqual({
+      itemId: 12,
+      heard: "pappu",
+      qty: 3,
+      unit: "packet",
+      confidence: 0.9,
+      action: "set",
+    });
+  });
+
+  it("drops a zero, negative or out-of-range price and keeps the line", async () => {
+    const lines = await extractWith(
+      { rupees: 0, per: "unit", unit: null },
+      { rupees: -80, per: "line", unit: null },
+      { rupees: 1e9, per: "line", unit: null },
+    );
+    expect(lines).toHaveLength(3);
+    for (const line of lines) expect(line).not.toHaveProperty("price");
+  });
+
+  it("drops a price that is not a finite number", () => {
+    const result = toExtractResult(
+      {
+        relative_to_usual: false,
+        lines: [Number.NaN, Number.POSITIVE_INFINITY].map((rupees) => ({
+          item_id: 12,
+          heard: "pappu",
+          qty: 1,
+          unit: null,
+          confidence: 1,
+          action: "set" as const,
+          price: { rupees, per: "unit" as const, unit: null },
+        })),
+        unmatched: [],
+      },
+      CATALOGUE,
+    );
+    for (const line of result.lines) expect(line).not.toHaveProperty("price");
+  });
+
+  it("tells the model to copy a said price and never divide or multiply it", () => {
+    expect(INSTRUCTIONS).toContain("Never divide or multiply a number the speaker says");
+    expect(INSTRUCTIONS).toContain("never invent one");
+    for (const word of ["veyyi", "hazaar", "dedh sau", "Lalitha biyyam", "basta moodu packetlu"]) {
+      expect(INSTRUCTIONS).toContain(word);
+    }
   });
 });
 

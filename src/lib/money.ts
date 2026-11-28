@@ -1,6 +1,6 @@
 /**
  * Money is integer paise and quantity is integer thousandths (1.5 kg = 1500).
- * This file is the only place that turns them into text or multiplies them.
+ * This file is the only place that turns them into text, multiplies or divides them.
  */
 const wholeRupees = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
 const rupeesAndPaise = new Intl.NumberFormat("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -41,6 +41,41 @@ export function lineAmountPaise(qtyMilli: number, ratePaise: number | null): num
 export function rateForAmount(amountPaise: number, qtyMilli: number): number | null {
   if (qtyMilli <= 0 || amountPaise < 0) return null;
   return Math.round((amountPaise * 1000) / qtyMilli);
+}
+
+/**
+ * What `amountPaise` for `forQtyMilli` comes to for `qtyMilli`, rounded once: ₹80 for 0.5 kg is
+ * ₹160 for 1 kg. Exactly `amountPaise` when the quantities are equal; never divides by zero (a
+ * `forQtyMilli` of 0 or below returns the amount unchanged).
+ */
+export function amountForQty(amountPaise: number, forQtyMilli: number, qtyMilli: number): number {
+  if (qtyMilli === forQtyMilli || forQtyMilli <= 0) return amountPaise;
+  return Math.round((amountPaise * qtyMilli) / forQtyMilli);
+}
+
+/** ₹0.40 a gram is ₹400 a kilo. Exact. */
+export function kiloRateFromGramRate(perGramPaise: number): number {
+  return perGramPaise * 1000;
+}
+
+/** ₹55 a kilo is 5.5 paise a gram, shown as 6: a display rate only, see `gramAmountAtKiloRate`. */
+export function gramRateFromKiloRate(perKiloPaise: number): number {
+  return Math.round(perKiloPaise / 1000);
+}
+
+/** Grams (`qtyMilli` in thousandths of a gram) at a per-kilo rate, rounded once: 250 g at ₹55 a kilo is ₹13.75. */
+export function gramAmountAtKiloRate(qtyMilliGrams: number, perKiloPaise: number): number {
+  return Math.round((qtyMilliGrams * perKiloPaise) / 1_000_000);
+}
+
+/**
+ * How many times apart two rates are (always >= 1; Infinity when one is zero or below). For
+ * comparing a said rate with a saved one only; it never produces money.
+ */
+export function rateMultiple(aPaise: number, bPaise: number): number {
+  const low = Math.min(aPaise, bPaise);
+  if (low <= 0) return Number.POSITIVE_INFINITY;
+  return Math.max(aPaise, bPaise) / low;
 }
 
 /** 1.5 -> 1500. Rounds to the nearest thousandth so 0.1 + 0.2 style drift never reaches storage. */

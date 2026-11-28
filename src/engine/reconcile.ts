@@ -4,14 +4,29 @@
  * list and applies the spoken lines as changes. The same item said twice keeps the last quantity,
  * except that an `add` with a quantity goes on top of the one already there ("rice one extra").
  * Unmatched or low-confidence words stay on the bill as `unclear` lines so the retailer sees them.
+ * A price said for a line travels with it, also onto a usual row it overrides.
  */
 import { qtyToMilli } from "@/lib/money";
-import { buildLine, type LineRequest } from "./line";
-import type { DraftContext } from "./pricing";
-import { MIN_MATCH_CONFIDENCE, type DraftLine, type ExtractResult } from "./types";
+import { buildLine, qtyInUnit, type LineRequest } from "./line";
+import { usualFor, type DraftContext } from "./pricing";
+import { MIN_MATCH_CONFIDENCE, type DraftLine, type ExtractResult, type Unit } from "./types";
 
 export interface BuildDraftInput extends DraftContext {
   extract: ExtractResult;
+}
+
+type SaidPart = Pick<LineRequest, "price" | "priceQty">;
+
+/**
+ * The price an earlier request for the item carries over to a later line said without one, or none
+ * when the later line moves the item to a unit the price cannot be converted to ("rice 2 kg ₹100",
+ * then "rice 1 bag"). `before` is the earlier request's unit, resolved when it was not said.
+ */
+function carriedPrice(previous: LineRequest, before: Unit, next: Unit | null): SaidPart {
+  if (!previous.price) return {};
+  if (next !== null && qtyInUnit(1, before, next) === null) return {};
+  const priceQty = previous.priceQty && { ...previous.priceQty, unit: previous.priceQty.unit ?? before };
+  return { price: previous.price, ...(priceQty ? { priceQty } : {}) };
 }
 
 /** Reconciles extracted lines with the buyer's usual list and prices them, in bill order. */
@@ -19,6 +34,9 @@ export function buildDraft(input: BuildDraftInput): DraftLine[] {
   const { extract, catalogue, buyer } = input;
   const known = new Set(catalogue.map((item) => item.id));
   const requests: LineRequest[] = [];
+  /** The unit a line for the item takes when none is said: the usual one, else the item's. */
+  const unitOf = (itemId: number): Unit | undefined =>
+    usualFor(buyer, itemId)?.unit ?? catalogue.find((item) => item.id === itemId)?.defaultUnit;
 
   if (extract.relativeToUsual && buyer) {
     for (const usual of buyer.usual) {
@@ -40,6 +58,13 @@ export function buildDraft(input: BuildDraftInput): DraftLine[] {
         ? line.itemId
         : null;
     const qtyMilli = line.qty === null ? null : qtyToMilli(line.qty);
+    // A price keeps the quantity it was said with, so a later merge never changes what it was for.
+    const own: SaidPart = line.price
+      ? {
+          price: line.price,
+          ...(qtyMilli !== null ? { priceQty: { qtyMilli, unit: line.unit } } : {}),
+        }
+      : {};
     if (itemId === null) {
       if (line.action !== "remove") {
         requests.push({
@@ -49,6 +74,7 @@ export function buildDraft(input: BuildDraftInput): DraftLine[] {
           unit: line.unit,
           confidence: line.confidence,
           fromUsual: false,
+          ...own,
         });
       }
       continue;
@@ -58,6 +84,9 @@ export function buildDraft(input: BuildDraftInput): DraftLine[] {
       if (at >= 0) requests.splice(at, 1);
       continue;
     }
+    const previous = requests[at];
+    // The same item said twice: the later price wins; an earlier one stays when the later line has none.
+    const before = previous && (previous.unit ?? unitOf(itemId));
     const request: LineRequest = {
       itemId,
       heard: line.heard,
@@ -65,8 +94,8 @@ export function buildDraft(input: BuildDraftInput): DraftLine[] {
       unit: line.unit,
       confidence: line.confidence,
       fromUsual: false,
+      ...(line.price || !previous || !before ? own : carriedPrice(previous, before, line.unit)),
     };
-    const previous = requests[at];
     if (!previous) {
       requests.push(request);
       continue;

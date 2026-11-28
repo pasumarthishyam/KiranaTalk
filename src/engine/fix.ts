@@ -1,14 +1,17 @@
 /**
  * Applies spoken fixes to a draft ("rice okati", "sompu add cheyyi", "oil theeseyi", "pappu rate 150").
  * A quantity change keeps the line's current rate while the unit stays the same; a spoken rate is
- * taken as given and clears the rate flags. Positions are renumbered 0..n-1 afterwards.
+ * taken as given and clears the rate flags. A price said in the order is kept the same way (see
+ * `withSaidQty`) and is replaced by a spoken rate. Positions are renumbered 0..n-1 afterwards.
  * `set_qty` replaces a line's quantity; `add` on an item already on the bill goes on top of it in the
  * line's unit ("rice inko okati"), as in reconcile, and replaces it only when said in a unit that
  * cannot be converted to the line's.
  */
 import { lineAmountPaise, qtyToMilli } from "@/lib/money";
-import { buildLine, reviewLine } from "./line";
-import { PRICE_FLAGS, usualFor, type DraftContext } from "./pricing";
+import { PRICE_FLAGS } from "./flags";
+import { buildLine, qtyInUnit, reviewLine } from "./line";
+import { usualFor, type DraftContext } from "./pricing";
+import { dropSaidPrice, withSaidQty } from "./said-price";
 import type { DraftLine, FixOp, LineFlag, Unit } from "./types";
 
 /** Applies fixes in order and renumbers positions. Ops on items not on the draft add them. */
@@ -18,14 +21,6 @@ export function applyFixOps(lines: DraftLine[], ops: FixOp[], ctx: DraftContext)
 }
 
 const milliOf = (qty: number | null): number | null => (qty === null ? null : qtyToMilli(qty));
-
-/** `qtyMilli` said in `unit`, expressed in `lineUnit`: same unit as is, grams and kilos converted, else null. */
-function inLineUnit(qtyMilli: number, unit: Unit, lineUnit: Unit): number | null {
-  if (unit === lineUnit) return qtyMilli;
-  if (unit === "g" && lineUnit === "kg") return Math.round(qtyMilli / 1000);
-  if (unit === "kg" && lineUnit === "g") return qtyMilli * 1000;
-  return null;
-}
 
 function applyOne(draft: DraftLine[], op: FixOp, ctx: DraftContext): DraftLine[] {
   switch (op.op) {
@@ -56,7 +51,7 @@ function applyOne(draft: DraftLine[], op: FixOp, ctx: DraftContext): DraftLine[]
       const existing = draft.find((line) => line.itemId === op.itemId);
       if (!existing) return setQty(draft, op.itemId, milliOf(op.qty), op.unit, op.heard, op.confidence, ctx);
       if (op.qty === null) return draft;
-      const added = inLineUnit(qtyToMilli(op.qty), op.unit ?? existing.unit, existing.unit);
+      const added = qtyInUnit(qtyToMilli(op.qty), op.unit ?? existing.unit, existing.unit);
       if (added === null) return setQty(draft, op.itemId, qtyToMilli(op.qty), op.unit, op.heard, 1, ctx);
       return setQty(draft, op.itemId, existing.qtyMilli + added, existing.unit, op.heard, 1, ctx);
     }
@@ -91,34 +86,50 @@ function setQty(
     ctx,
     existing.position,
   );
-  const keepRate = rebuilt.unit === existing.unit && existing.ratePaise !== null;
-  const next = keepRate
-    ? withRate(
-        rebuilt,
-        existing.ratePaise,
-        ctx,
-        existing.flags.filter((flag) => PRICE_FLAGS.includes(flag)),
-      )
-    : rebuilt;
+  const sameUnit = rebuilt.unit === existing.unit;
+  const priceFlags = existing.flags.filter((flag) => PRICE_FLAGS.includes(flag));
+  let next = rebuilt;
+  if (sameUnit && existing.saidPrice) {
+    // A said price stays with its line as said: "₹80 for the half kilo" is ₹160 for 1 kg.
+    const said = withSaidQty(existing, rebuilt.qtyMilli);
+    next = review(
+      {
+        ...said,
+        flags: [
+          ...rebuilt.flags.filter((flag) => !PRICE_FLAGS.includes(flag)),
+          ...said.flags.filter((flag) => PRICE_FLAGS.includes(flag)),
+        ],
+      },
+      ctx,
+    );
+  } else if (sameUnit && existing.ratePaise !== null) {
+    next = withRate(rebuilt, existing.ratePaise, ctx, priceFlags);
+  }
   return draft.map((line, index) => (index === at ? next : line));
 }
 
-/** Sets a line's rate, recomputing its amount and the flags that depend on it. */
+/** Recomputes the quantity flags of an edited line against the buyer's usual row. */
+function review(line: DraftLine, ctx: DraftContext): DraftLine {
+  return reviewLine(line, line.itemId === null ? undefined : usualFor(ctx.buyer, line.itemId), false);
+}
+
+/**
+ * Sets a line's rate, recomputing its amount and the flags that depend on it. A rate set this way
+ * replaces a price said in the order, so the line loses its `saidPrice`.
+ */
 function withRate(
   line: DraftLine,
   ratePaise: number | null,
   ctx: DraftContext,
   priceFlags: readonly LineFlag[],
 ): DraftLine {
-  const usual = line.itemId === null ? undefined : usualFor(ctx.buyer, line.itemId);
-  return reviewLine(
+  return review(
     {
-      ...line,
+      ...dropSaidPrice(line),
       ratePaise,
       amountPaise: lineAmountPaise(line.qtyMilli, ratePaise),
       flags: [...line.flags.filter((flag) => !PRICE_FLAGS.includes(flag)), ...priceFlags],
     },
-    usual,
-    false,
+    ctx,
   );
 }

@@ -5,17 +5,22 @@
  * Schema style follows the Structured Outputs limits: objects at the root, `nullable()` (sent as
  * `anyOf` with null), enums, no `minimum`/`maximum`/length keywords and no `oneOf`. Range checks
  * (confidence 0..1, positive quantities, real catalogue ids) happen in the mappers instead, so a
- * slightly-off value is corrected rather than failing the whole answer.
+ * slightly-off value is corrected rather than failing the whole answer (a said price out of range
+ * is dropped, not failed).
  */
 import { z } from "zod";
 
+import { isUsableSaidPrice } from "@/engine/said-price";
 import {
   LINE_ACTIONS,
+  SAID_BASES,
   UNITS,
   type CatalogueItem,
+  type ExtractedLine,
   type ExtractResult,
   type FixOp,
   type RateUpdate,
+  type SaidPrice,
   type SpokenCatalogueItem,
 } from "@/engine/types";
 import { rupeesToPaise } from "@/lib/money";
@@ -49,6 +54,24 @@ export const OrderOutputSchema = z.object({
       action: z
         .enum(LINE_ACTIONS)
         .describe("set: this quantity; add: on top of the usual; remove: leave it out."),
+      price: z
+        .object({
+          rupees: z
+            .number()
+            .describe(
+              'The price in rupees exactly as spoken for this item in this order ("veyyi" = 1000, "80 rupees" = 80). Copied, never calculated, divided or multiplied.',
+            ),
+          per: z
+            .enum(SAID_BASES)
+            .describe(
+              'unit: a word says it is the price of one unit ("kilo ki 80", "oka packet veyyi rupayalu", "80 per kg", "1000 each"). line: a word says it is the price of the whole quantity ("3 packets total 400"). unsaid: no word says which ("maida ara kilo 80 rupees", "paav kilo 30", "100 grams 20"); the quantity said with it goes in qty and unit, and the price is never turned into a per-kilo or per-unit price.',
+            ),
+          unit: unit.describe(
+            'For a per-unit price, the unit it is for ("kilo ki 80" -> kg, "packet ki 1000" -> packet). Null for a line or unsaid price.',
+          ),
+        })
+        .nullable()
+        .describe("A price said for this item in this order, or null when none was said. Never invent one."),
     }),
   ),
   unmatched: z
@@ -133,14 +156,24 @@ function positiveOrNull(value: number | null): number | null {
 
 const clean = (text: string): string => text.replace(/\s+/g, " ").trim();
 
+/** A said price in paise, kept only when it is above zero and at most `MAX_SAID_PAISE` (else a mishearing). */
+function toSaidPrice(price: OrderOutput["lines"][number]["price"]): SaidPrice | null {
+  if (price === null) return null;
+  const paise = rupeesToPaise(price.rupees);
+  if (paise === null) return null;
+  const said: SaidPrice = { paise, basis: price.per, unit: price.unit };
+  return isUsableSaidPrice(said) ? said : null;
+}
+
 /** Order output to engine lines; an id not in the catalogue becomes null with confidence 0. */
 export function toExtractResult(output: OrderOutput, catalogue: readonly CatalogueItem[]): ExtractResult {
   const ids = knownIds(catalogue);
   return {
     relativeToUsual: output.relative_to_usual,
-    lines: output.lines.map((line) => {
+    lines: output.lines.map((line): ExtractedLine => {
       const id = checkId(line.item_id, ids);
       const invented = line.item_id !== null && id === null;
+      const price = toSaidPrice(line.price);
       return {
         itemId: id,
         heard: clean(line.heard),
@@ -148,6 +181,7 @@ export function toExtractResult(output: OrderOutput, catalogue: readonly Catalog
         unit: line.unit,
         confidence: invented ? 0 : clampConfidence(line.confidence),
         action: line.action,
+        ...(price ? { price } : {}),
       };
     }),
     unmatched: output.unmatched.map(clean).filter(Boolean),

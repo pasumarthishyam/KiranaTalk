@@ -55,6 +55,13 @@ export interface SaidPrice {
 /** A said price as applied to a draft line. */
 export interface AppliedSaidPrice extends SaidPrice {
   read: SaidRead;
+  /**
+   * The quantity, in the line's unit, that was said together with the price ("0.5 kg 80 rupees" ->
+   * 500). With no quantity said it is null on a "unit" read, and the line's quantity at the time on
+   * a "line" read. A "line" read is the price of this quantity, so a later quantity change scales
+   * the amount from it and the said number is never lost.
+   */
+  forQtyMilli: number | null;
 }
 
 export const LINE_ACTIONS = ["set", "add", "remove"] as const;

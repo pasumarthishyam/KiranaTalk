@@ -4,8 +4,9 @@
  * A `changing` item whose rate is older than `staleDays` (or of unknown age) is flagged `rate_old`.
  */
 import { lineAmountPaise } from "@/lib/money";
+import { PRICE_FLAGS, sortFlags } from "./flags";
+import { withSaidQty } from "./said-price";
 import {
-  LINE_FLAGS,
   type BuyerContext,
   type CatalogueItem,
   type DraftLine,
@@ -28,7 +29,8 @@ export interface RateResolution {
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-export const PRICE_FLAGS: readonly LineFlag[] = ["rate_missing", "rate_old"];
+
+export { PRICE_FLAGS, sortFlags };
 
 /** The rate for one item in `unit` (default: the usual unit, else the item's), with its rate flags. */
 export function resolveRate(
@@ -57,18 +59,17 @@ export function usualFor(buyer: BuyerContext | undefined, itemId: number): Usual
   return buyer?.usual.find((usual) => usual.itemId === itemId);
 }
 
-/** Lists flags in their canonical order without repeats, so drafts compare predictably. */
-export function sortFlags(flags: readonly LineFlag[]): LineFlag[] {
-  return LINE_FLAGS.filter((flag) => flags.includes(flag));
-}
-
 /**
  * Re-prices lines after an edit (new rate, changed unit, buyer picked). Rate flags are recomputed;
  * every other flag is kept. Lines without a known item keep their rate and only get a fresh amount.
+ * A line priced from a price said in the order (`saidPrice`) never takes a rate from the list: it
+ * keeps its said price and reading, and only its amount follows its current quantity (the edit path
+ * may have changed the quantity in place), exactly as `withSaidQty` does.
  */
 export function priceLines(lines: DraftLine[], ctx: DraftContext): DraftLine[] {
   const items = new Map(ctx.catalogue.map((item) => [item.id, item]));
   return lines.map((line) => {
+    if (line.saidPrice) return withSaidQty(line, line.qtyMilli);
     const item = line.itemId === null ? undefined : items.get(line.itemId);
     if (!item) return { ...line, amountPaise: lineAmountPaise(line.qtyMilli, line.ratePaise) };
     const { ratePaise, flags } = resolveRate(

@@ -4,8 +4,9 @@
  * Caching: the system block holds only stable text (instructions + the shop catalogue, sorted
  * by id), so it is byte-identical across requests for a shop and is marked for prompt caching.
  * Everything that changes per request (language, buyer's usual list, draft, transcript) goes in
- * the user message. No prices appear anywhere in the prompt: the model never sees or computes
- * amounts; pricing and arithmetic happen in the engine.
+ * the user message. No saved rates appear anywhere in the prompt: the model never sees or computes
+ * amounts. It only copies a price the speaker says, as said; pricing and arithmetic happen in the
+ * engine.
  */
 import type {
   BuyerContext,
@@ -31,8 +32,12 @@ Your output is checked by code and shown to the shopkeeper, who prices and sends
 3. Ignore greetings, small talk and anything that is not part of the order ("namaste anna", "how is your son", "send it by evening").
    Why: every extra line is a line the shopkeeper must delete before sending.
 
-4. Do not output prices, amounts or totals, and never calculate any. The only exception: in the rate-update and onboarding tasks, copy a rate the speaker says (in rupees, per unit) exactly as said.
-   Why: arithmetic is done by code so a bill is never wrong by a model's mistake.
+4. Never calculate a price, amount or total, and never invent one. Never divide or multiply a number the speaker says. When the speaker says a price for an item in an order ("maida ara kilo 80 rupees", "oil 3 packets, packet ki 1000"), copy it into that line's "price" exactly as said, in rupees, and mark "per":
+   - unit: a word says it is the price of one unit ("kilo ki 80", "oka packet veyyi rupayalu", "80 per kg", "1000 each").
+   - line: a word says it is the price of the whole quantity ("3 packets total 400", "motham 400").
+   - unsaid: no word says which ("maida ara kilo 80 rupees", "paav kilo 30", "100 grams 20"). A price said together with a quantity like this is unsaid, and that quantity is the line's qty and unit. Never turn it into a per-kilo or per-unit price.
+   If no price is said, price is null. In the rate-update and onboarding tasks, copy a rate the speaker says (in rupees, per unit) exactly as said.
+   Why: arithmetic is done by code so a bill is never wrong by a model's mistake. The shopkeeper's spoken price is what the buyer pays, so it must reach the code unchanged.
 
 5. If an item is named with no quantity, set qty to null (and unit to null unless a unit was said).
    Why: the engine fills it from the buyer's usual quantity and marks it, so the shopkeeper can see it was assumed. A guessed "1" would hide that.
@@ -48,6 +53,10 @@ Your output is checked by code and shown to the shopkeeper, who prices and sends
 - These words from real orders are not identified yet: "Palukul", "Sealar", "Mtr". Never guess them into catalogue items. Put them in "unmatched" (orders) or give them item_id null.
 - Quantity words: paavu/paav = 0.25, ara/aadha = 0.5, muppaavu/pauna = 0.75, okatinnara/dedh = 1.5, rendunnara/dhai = 2.5; okati, rendu, moodu ... padi and ek, do, teen ... das are 1 to 10. "1 1/2" is 1.5.
 - Units: kg (kilo, kilolu, కిలో, किलो), g (gram), l (litre), packet, bag (basta, బస్తా), dozen, piece. Use null when no unit was said.
+- When a container word and a counted unit come together ("basta moodu packetlu"), the counted unit wins: 3 packet.
+- Amount words: vanda/nooru = 100, noota yabhai = 150, veyyi/vela = 1000, sau = 100, dedh sau = 150, hazaar = 1000.
+- A price said on its own after an item ("Lalitha biyyam 2 bastalu, 1450") belongs to the item before it. It is that line's price, not a new line and not a quantity.
+- A brand or variety word before an item ("Lalitha biyyam", "Sona masoori rice") belongs to that item's "heard" words, not to a separate line.
 
 ## Tasks
 
