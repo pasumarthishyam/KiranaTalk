@@ -5,7 +5,7 @@
  * numbers ("oil 1 litre 135") the last is the rate. Rates are read from digits only.
  */
 import { foldToken, type Token } from "./normalise";
-import { isCurrencyWord, isFiller, isRateWord } from "./order-words";
+import { isCurrencyWord, isFiller, isPerWord, isRateWord } from "./order-words";
 import { quantityTokens, unitOf } from "./parse-quantity";
 import type { Unit } from "./types";
 
@@ -96,7 +96,12 @@ function phrasesOf(tokens: Token[]): RatePhrase[] {
       rupees = Number(amount[1]);
     } else if (tokenUnit) {
       unit = tokenUnit.unit;
-    } else if (!isFiller(token.key) && !isRateWord(token.key) && !isCurrencyWord(token.key)) {
+    } else if (
+      !isFiller(token.key) &&
+      !isRateWord(token.key) &&
+      !isCurrencyWord(token.key) &&
+      !isPerWord(token.key)
+    ) {
       if (rupees !== null) close();
       names.push(token);
     }

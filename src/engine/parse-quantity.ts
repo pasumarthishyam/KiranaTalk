@@ -50,7 +50,9 @@ const FRACTION = /^(\d+)\/(\d+)$/;
 const GLYPH = /^(\d*)([½¼¾])$/;
 const DIGITS = /^\d+$/;
 /** A digit quantity glued to letters: 1kg, 2kgs, 1/2kg, 1½kg, 150/kg. */
-const GLUED_NUMBER = /^(\d+(?:\.\d+)?|\d*[½¼¾]|\d+\/\d+)\/?(\p{L}[\p{L}\p{M}]*)$/u;
+const GLUED_NUMBER = /^(\d+(?:\.\d+)?|\d*[½¼¾]|\d+\/\d+)(\/?)(\p{L}[\p{L}\p{M}]*)$/u;
+/** Dative "per" endings glued to a unit: kiloki, packetku, కిలోకి, ప్యాకెట్కి. */
+const PER_SUFFIXES = ["ki", "ku", "కి", "కు"];
 
 export interface QuantityPhrase {
   /** Token range [start, end). */
@@ -93,7 +95,8 @@ function wordValue(key: string): number | null {
   return null;
 }
 
-const numberValue = (key: string): number | null => digitValue(key) ?? wordValue(key);
+/** Value of a digit or quantity-word token, or null. */
+export const numberValue = (key: string): number | null => digitValue(key) ?? wordValue(key);
 
 /** The unit a word names, with its factor. Single letters ("g", "l") count only next to a number. */
 export function unitOf(key: string, touchingNumber = true): { unit: Unit; factor: number } | null {
@@ -101,18 +104,36 @@ export function unitOf(key: string, touchingNumber = true): { unit: Unit; factor
   return UNITS.get(key) ?? null;
 }
 
-/** Splits one token that hides a number and a unit: "1kg", "150/kg", "arakilo", "kilonnara" (1.5 kilo). */
+/**
+ * Splits one token that hides a number and a unit: "1kg", "150/kg", "arakilo", "kilonnara" (1.5 kilo),
+ * or a unit and a dative "per" ending: "kiloki" (kilo ki). "150/kg" keeps its slash in the number's raw
+ * form and marks the unit `per`, so it still reads as 150 kg where only quantities count.
+ */
 function splitGlued(token: Token): Token[] {
   const glued = GLUED_NUMBER.exec(token.raw);
-  if (glued && unitOf((glued[2] ?? "").toLowerCase())) {
-    const [number = "", unit = ""] = [glued[1], glued[2]];
-    return [
-      { raw: number, key: number },
-      { raw: unit, key: unit.toLowerCase() },
-    ];
+  if (glued && unitOf((glued[3] ?? "").toLowerCase())) {
+    const [number = "", slash = "", unit = ""] = [glued[1], glued[2], glued[3]];
+    return slash === ""
+      ? [
+          { raw: number, key: number },
+          { raw: unit, key: unit.toLowerCase() },
+        ]
+      : [
+          { raw: token.raw, key: number },
+          { raw: "", key: unit.toLowerCase(), per: true },
+        ];
   }
   if (digitValue(token.key) !== null) return [token];
   const sameLength = token.raw.length === token.key.length;
+  for (const suffix of PER_SUFFIXES) {
+    const unit = token.key.slice(0, -suffix.length);
+    if (!token.key.endsWith(suffix) || unit === "" || NUMBER_ONLY_UNITS.has(unit) || !UNITS.has(unit))
+      continue;
+    return [
+      { raw: sameLength ? token.raw.slice(0, unit.length) : unit, key: unit },
+      { raw: sameLength ? token.raw.slice(unit.length) : suffix, key: suffix },
+    ];
+  }
   for (const unit of GLUABLE_UNITS) {
     if (token.key.length <= unit.length || !token.key.endsWith(unit)) continue;
     const prefix = token.key.slice(0, -unit.length);
@@ -199,12 +220,18 @@ export function findQuantityPhrases(tokens: readonly Token[]): QuantityPhrase[] 
     const number = readNumber(keys, at);
     if (number) {
       const unit = unitOf(keys[number.end] ?? "");
-      phrases.push({
+      const phrase: QuantityPhrase = {
         start: at,
         end: unit ? number.end + 1 : number.end,
         qty: unit ? number.value * unit.factor : number.value,
         unit: unit?.unit ?? null,
-      });
+      };
+      // "basta moodu packetlu": a unit said alone straight before a number and unit is one quantity,
+      // the later number and unit ("biyyam basta rendu" never gets here: basta owns its number).
+      const last = phrases.at(-1);
+      if (unit && last && last.qty === null && last.end === at)
+        phrases[phrases.length - 1] = { ...phrase, start: last.start };
+      else phrases.push(phrase);
       at = unit ? number.end + 1 : number.end;
       continue;
     }

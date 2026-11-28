@@ -5,12 +5,29 @@
  * "quantity then item" (spoken Hindi), whichever pairs more phrases with items. A phrase with no words
  * of its own corrects the line before it ("rice 2 kilo no 3 kilo"). Add and remove words attach to the
  * nearest item in the direction their language puts it.
+ *
+ * In order mode (`prices`), prices said in the segment (order-prices.ts) are found first and hidden from
+ * the quantity reader; each attaches to the item said before it, or the first after it, or comes back
+ * as a price of its own for the caller to give to the line before. Brand words straight before an item
+ * ("Lalitha biyyam") join that item's heard words instead of making a line of their own.
  */
 import { matchTokens, type MatchResult } from "./match";
 import { foldToken, type Token } from "./normalise";
-import { actionOf, isConnector, isFiller } from "./order-words";
+import { TIMES_WORDS, findPricePhrases, saidPaise } from "./order-prices";
+import {
+  actionOf,
+  isBrandWord,
+  isConnector,
+  isCorrectionWord,
+  isCurrencyWord,
+  isEachWord,
+  isFiller,
+  isPerWord,
+  isRateWord,
+  isTotalWord,
+} from "./order-words";
 import { digitValue, findQuantityPhrases, type QuantityPhrase } from "./parse-quantity";
-import type { CatalogueItem, LineAction, Unit } from "./types";
+import type { CatalogueItem, LineAction, SaidPrice, Unit } from "./types";
 
 export interface SegmentLine {
   kind: "line";
@@ -24,6 +41,8 @@ export interface SegmentLine {
   qty: number | null;
   unit: Unit | null;
   action: LineAction;
+  /** A price said for this line (order mode only). Absent when none was said. */
+  price?: SaidPrice;
 }
 
 /** A quantity said with no item of its own: it replaces the quantity of the line before it. */
@@ -33,7 +52,36 @@ export interface SegmentCorrection {
   unit: Unit | null;
 }
 
-export type SegmentPiece = SegmentLine | SegmentCorrection;
+/** A price said with no item in its segment ("pappu 2 kilo, kilo ki 150"): it belongs to the line before. */
+export interface SegmentPrice {
+  kind: "price";
+  price: SaidPrice;
+  /** "one" was said before the unit: a line with no quantity becomes 1 of that unit. */
+  ofOne: boolean;
+  /**
+   * Said with a total word and no item of its own ("..., total 500 rupees"): the caller decides whether
+   * it is the bill's total (an order of several lines) or the one line's.
+   */
+  total: boolean;
+}
+
+export type SegmentPiece = SegmentLine | SegmentCorrection | SegmentPrice;
+
+export interface SegmentOptions {
+  /** Order mode: read prices said in the segment and fold brand words into items. */
+  prices?: boolean;
+}
+
+/** A price found in the segment, by token range; `paise` is null when the amount is not usable. */
+interface FoundPrice {
+  start: number;
+  end: number;
+  paise: number | null;
+  price: SaidPrice;
+  ofOne: boolean;
+  forward: boolean;
+  total: boolean;
+}
 
 interface Element {
   start: number;
@@ -42,6 +90,13 @@ interface Element {
   phrase: QuantityPhrase | null;
   action: LineAction;
   actionAt: number | null;
+  /** Where the heard words start when brand words before the item were folded in. */
+  heardStart: number | null;
+  /** The last usable price said for this element, and the range of all its price words. */
+  price: SaidPrice | null;
+  priceSpan: { start: number; end: number } | null;
+  /** The unit of a price said for one ("oka kilo 45 rupayalu"): a line with no quantity is one of it. */
+  oneUnit: Unit | null;
 }
 
 type Reading = "item-first" | "qty-first";
@@ -53,27 +108,50 @@ const SPAN_COST = 0.05;
 /** A number word is kept as part of a name when the name matches at least this much better with it. */
 const NAME_WORD_GAIN = 0.1;
 
-/** Splits one segment's tokens into item lines and lone-quantity corrections, in spoken order. */
-export function segmentOrder(tokens: readonly Token[], catalogue: readonly CatalogueItem[]): SegmentPiece[] {
+/** Leftover price words never name an item: "rupees", "rate", "per", "total", "each". */
+const isMoneyWord = (key: string): boolean =>
+  isCurrencyWord(key) || isRateWord(key) || isPerWord(key) || isTotalWord(key) || isEachWord(key);
+
+const DIGITS = /^\d+(?:\.\d+)?$/;
+/** A bare number after a quantity is read as a price only from this many rupees ("Sugar 1kg 45"). */
+const MIN_BARE_PRICE = 10;
+
+/**
+ * Splits one segment's tokens into item lines and lone-quantity corrections, in spoken order. With
+ * `prices` on, also reads prices said in the segment; without it the result is exactly as before.
+ */
+export function segmentOrder(
+  original: readonly Token[],
+  catalogue: readonly CatalogueItem[],
+  options: SegmentOptions = {},
+): SegmentPiece[] {
+  const orderMode = options.prices === true;
+  const pricePhrases = orderMode ? findPricePhrases(original) : [];
+  const inPrice = new Set(pricePhrases.flatMap((phrase) => range(phrase.start, phrase.end)));
+  // Price words are blanked, not removed, so every position still points at the same word.
+  const tokens = original.map((token, i) => (inPrice.has(i) ? { raw: token.raw, key: "" } : token));
   const folded = tokens.map((token) => foldToken(token.key));
   const isWord = (i: number): boolean => {
     const token = tokens[i];
     return (
       token !== undefined &&
+      !inPrice.has(i) &&
       !isFiller(token.key) &&
       actionOf(token.key) === undefined &&
-      !/^[a-z]$/.test(token.key)
+      !/^[a-z]$/.test(token.key) &&
+      !(orderMode && isMoneyWord(token.key))
     );
   };
   const phrases = findQuantityPhrases(tokens).filter(
     (phrase) => !isNameWord(phrase, tokens, folded, isWord, catalogue),
   );
   const inPhrase = new Set(phrases.flatMap((phrase) => range(phrase.start, phrase.end)));
-  const elements = findElements(
+  const found = findElements(
     range(0, tokens.length).filter((i) => !inPhrase.has(i) && isWord(i)),
     folded,
     catalogue,
   );
+  const elements = orderMode ? foldBrands(found, tokens) : found;
 
   const gapOf = (position: number): number => phrases.filter((phrase) => phrase.end <= position).length;
   const itemFirst = pairPhrases(elements, phrases, gapOf, "item-first");
@@ -86,13 +164,34 @@ export function segmentOrder(tokens: readonly Token[], catalogue: readonly Catal
     if (element) element.phrase = phrases[phraseIndex] ?? null;
   });
 
+  const prices: FoundPrice[] = pricePhrases.map((phrase) => ({
+    start: phrase.start,
+    end: phrase.end,
+    paise: phrase.paise,
+    price: { paise: phrase.paise ?? 0, basis: phrase.basis, unit: phrase.unit },
+    ofOne: phrase.ofOne,
+    forward: phrase.forward,
+    total: phrase.total,
+  }));
+  const multiplied = orderMode ? multiply(tokens, phrases, pairs, elements) : new Set<number>();
+  const bare = orderMode
+    ? barePrices(tokens, phrases, pairs, elements, isWord, inPrice, multiplied)
+    : new Map<number, FoundPrice>();
+  prices.push(...bare.values());
+  prices.sort((a, b) => a.start - b.start);
+
   const corrections = phrases.flatMap((phrase, index) =>
-    pairs.has(index) ? [] : [{ phrase, gap: reading === "qty-first" ? index + 1 : index }],
+    pairs.has(index) || bare.has(index) || multiplied.has(index)
+      ? []
+      : [{ phrase, gap: reading === "qty-first" ? index + 1 : index }],
   );
   const correctionGaps = new Set(corrections.map((correction) => correction.gap));
+  const priceCorrections = orderMode ? correctsPrice(tokens, pricePhrases, isWord) : new Set<number>();
   range(0, tokens.length)
-    .filter((i) => !inPhrase.has(i) && !correctionGaps.has(gapOf(i)))
+    .filter((i) => !inPhrase.has(i) && !correctionGaps.has(gapOf(i)) && !priceCorrections.has(i))
     .forEach((i) => attachAction(i, tokens, elements));
+
+  const alone = attachPrices(prices, elements);
 
   const pieces: { at: number; piece: SegmentPiece }[] = [
     ...elements.map((element) => ({ at: element.start, piece: toLine(element, tokens, folded) })),
@@ -100,8 +199,201 @@ export function segmentOrder(tokens: readonly Token[], catalogue: readonly Catal
       at: phrase.start,
       piece: { kind: "correction", qty: phrase.qty, unit: phrase.unit } satisfies SegmentCorrection,
     })),
+    ...alone.map((price) => ({
+      at: price.start,
+      piece: {
+        kind: "price",
+        price: price.price,
+        ofOne: price.ofOne,
+        total: price.total,
+      } satisfies SegmentPrice,
+    })),
   ];
   return pieces.sort((a, b) => a.at - b.at).map(({ piece }) => piece);
+}
+
+/**
+ * Unmatched words straight before an item, all of them brand words ("Lalitha biyyam", "India Gate
+ * basmati"), are part of that item's heard words rather than an unclear line of their own.
+ */
+function foldBrands(elements: Element[], tokens: readonly Token[]): Element[] {
+  return elements.filter((element, index) => {
+    const next = elements[index + 1];
+    const brand =
+      element.match.itemId === null &&
+      next !== undefined &&
+      next.match.itemId !== null &&
+      next.start === element.end &&
+      range(element.start, element.end).every((i) => isBrandWord(tokens[i]?.key ?? ""));
+    if (brand) next.heardStart = element.start;
+    return !brand;
+  });
+}
+
+/**
+ * "Oil 1L x 2": a number after a times sign multiplies the quantity before it (2 l). Returns the
+ * indices of the phrases used up as multipliers.
+ */
+function multiply(
+  tokens: readonly Token[],
+  phrases: readonly QuantityPhrase[],
+  pairs: ReadonlyMap<number, number>,
+  elements: readonly Element[],
+): Set<number> {
+  const used = new Set<number>();
+  phrases.forEach((phrase, index) => {
+    const previous = phrases[index - 1];
+    const pairedWith = pairs.get(index - 1);
+    const element = pairedWith === undefined ? undefined : elements[pairedWith];
+    const factor = Number(tokens[phrase.start]?.key ?? "");
+    if (
+      pairs.has(index) ||
+      !previous ||
+      !element ||
+      element.phrase !== previous ||
+      previous.qty === null ||
+      phrase.unit !== null ||
+      phrase.end - phrase.start !== 1 ||
+      !DIGITS.test(tokens[phrase.start]?.key ?? "") ||
+      !(factor > 0) ||
+      previous.end !== phrase.start - 1 ||
+      !TIMES_WORDS.has(tokens[previous.end]?.key ?? "")
+    )
+      return;
+    element.phrase = { ...previous, end: phrase.end, qty: previous.qty * factor };
+    used.add(index);
+  });
+  return used;
+}
+
+/**
+ * A bare number straight after a complete "item quantity unit" ("Sugar 1kg 45", "oil 2 packet 135") is a
+ * price with no word saying which kind. Only digits count, of at least 10 and more than the quantity;
+ * the quantity must have its own unit; the number must close the segment or come straight before
+ * another item. A segment with a correction word ("rice 2 kilo no 3 kilo") keeps reading it as a
+ * correction, and so does anything else ("rice 2 kilo 3", "rice 2 kg 28 november").
+ */
+function barePrices(
+  tokens: readonly Token[],
+  phrases: readonly QuantityPhrase[],
+  pairs: ReadonlyMap<number, number>,
+  elements: readonly Element[],
+  isWord: (i: number) => boolean,
+  inPrice: ReadonlySet<number>,
+  multiplied: ReadonlySet<number>,
+): Map<number, FoundPrice> {
+  const bare = new Map<number, FoundPrice>();
+  const correcting = tokens.some(
+    (token) => isCorrectionWord(token.key) || actionOf(token.key)?.action === "remove",
+  );
+  if (correcting) return bare;
+  phrases.forEach((phrase, index) => {
+    const previous = phrases[index - 1];
+    const key = tokens[phrase.start]?.key ?? "";
+    const value = Number(key);
+    const pairedWith = pairs.get(index - 1);
+    const element = pairedWith === undefined ? undefined : elements[pairedWith];
+    if (
+      pairs.has(index) ||
+      multiplied.has(index) ||
+      !previous ||
+      !element ||
+      phrase.end - phrase.start !== 1 ||
+      phrase.unit !== null ||
+      !DIGITS.test(key) ||
+      previous.qty === null ||
+      previous.unit === null ||
+      value < MIN_BARE_PRICE ||
+      value <= previous.qty ||
+      TIMES_WORDS.has(tokens[phrase.start - 1]?.key ?? "")
+    )
+      return;
+    const between = range(previous.end, phrase.start);
+    if (!between.every((i) => (i >= element.start && i < element.end) || !isWord(i))) return;
+    let next = phrase.end;
+    while (next < tokens.length && !isWord(next) && !inPrice.has(next)) next += 1;
+    const closes =
+      next === tokens.length || elements.some((other) => other.start === next && other.match.itemId !== null);
+    if (!closes) return;
+    const paise = saidPaise(value);
+    bare.set(index, {
+      start: phrase.start,
+      end: phrase.end,
+      paise,
+      price: { paise: paise ?? 0, basis: "unsaid", unit: null },
+      ofOne: false,
+      forward: false,
+      total: false,
+    });
+  });
+  return bare;
+}
+
+/**
+ * "sugar 1 kg 45 rupees no 50 rupees": a remove or correction word standing between two prices, with
+ * no item words beside it, corrects the price; it never removes the line.
+ */
+function correctsPrice(
+  tokens: readonly Token[],
+  prices: readonly { start: number; end: number }[],
+  isWord: (i: number) => boolean,
+): Set<number> {
+  const words = new Set<number>();
+  tokens.forEach((token, at) => {
+    if (actionOf(token.key) === undefined) return;
+    const before = prices.filter((price) => price.end <= at).at(-1);
+    const after = prices.find((price) => price.start > at);
+    if (!before || !after) return;
+    const gap = [...range(before.end, at), ...range(at + 1, after.start)];
+    if (gap.every((i) => !isWord(i))) words.add(at);
+  });
+  return words;
+}
+
+/** A matched item said with no quantity takes a price only when matched at least this well. */
+const PRICE_MATCH_CONFIDENCE = 0.9;
+
+/**
+ * An element a price can belong to: words said with a quantity, or a clearly matched item. A weak
+ * match with no quantity ("good quality" read as an item) is more likely chatter than the priced item.
+ */
+const takesPrice = (element: Element): boolean =>
+  element.phrase !== null ||
+  (element.match.itemId !== null && element.match.confidence >= PRICE_MATCH_CONFIDENCE);
+
+/**
+ * Gives each usable price to the element said before it (the one starting latest before the price),
+ * or else the first element after it ("Rs.150 pappu 2 kg"); "100 rupees ka jeera" looks after it
+ * first. Stray unmatched words with no quantity ("sugar 2 kg pettu 90 rupees") never take a price.
+ * A later price replaces an earlier one. A total said after two or more items ("cheeni 2 kilo tel 1
+ * packet kul 500 rupaye") is returned with the prices that found no element, for the caller to decide.
+ */
+function attachPrices(prices: readonly FoundPrice[], all: Element[]): FoundPrice[] {
+  const elements = all.filter(takesPrice);
+  const alone: FoundPrice[] = [];
+  for (const price of prices) {
+    if (price.paise === null) continue;
+    const before = elements
+      .filter((element) => extentOf(element).start < price.start)
+      .reduce<Element | undefined>(
+        (latest, element) => (!latest || extentOf(element).start > extentOf(latest).start ? element : latest),
+        undefined,
+      );
+    const after = elements.find((element) => extentOf(element).start >= price.end);
+    const billTotal = price.total && !after && elements.length >= 2;
+    const target = billTotal ? undefined : price.forward ? (after ?? before) : (before ?? after);
+    if (!target) {
+      alone.push(price);
+      continue;
+    }
+    target.price = price.price;
+    if (price.ofOne && price.price.unit !== null) target.oneUnit = price.price.unit;
+    target.priceSpan = {
+      start: Math.min(target.priceSpan?.start ?? price.start, price.start),
+      end: Math.max(target.priceSpan?.end ?? price.end, price.end),
+    };
+  }
+  return alone;
 }
 
 const range = (from: number, to: number): number[] =>
@@ -198,6 +490,10 @@ function segmentRun(
     phrase: null,
     action: "set",
     actionAt: null,
+    heardStart: null,
+    price: null,
+    priceSpan: null,
+    oneUnit: null,
   });
   let p = 0;
   while (p < size) {
@@ -308,9 +604,19 @@ function attachAction(at: number, tokens: readonly Token[], elements: Element[])
 
 function toLine(element: Element, tokens: readonly Token[], folded: readonly string[]): SegmentLine {
   const extent = extentOf(element);
-  const start = Math.min(extent.start, element.actionAt ?? extent.start);
-  const end = Math.max(extent.end, (element.actionAt ?? -1) + 1);
-  return {
+  const start = Math.min(
+    extent.start,
+    element.actionAt ?? extent.start,
+    element.heardStart ?? extent.start,
+    element.priceSpan?.start ?? extent.start,
+  );
+  const end = Math.max(extent.end, (element.actionAt ?? -1) + 1, element.priceSpan?.end ?? extent.end);
+  const price = element.action === "remove" ? null : element.price;
+  const qty = element.phrase?.qty ?? null;
+  // "uppu oka packet 50 rupayalu": a price for one unit, on a line with no quantity, is one of that unit,
+  // even when a later price corrects the amount ("oka kilo 45 rupayalu kaadu 50 rupayalu").
+  const oneUnit = price && qty === null ? element.oneUnit : null;
+  const line: SegmentLine = {
     kind: "line",
     itemId: element.match.itemId,
     confidence: element.match.confidence,
@@ -320,8 +626,10 @@ function toLine(element: Element, tokens: readonly Token[], folded: readonly str
       .filter((raw) => raw !== "")
       .join(" "),
     words: folded.slice(element.start, element.end),
-    qty: element.phrase?.qty ?? null,
-    unit: element.phrase?.unit ?? null,
+    qty: oneUnit ? 1 : qty,
+    unit: oneUnit ?? element.phrase?.unit ?? null,
     action: element.action,
   };
+  if (price) line.price = price;
+  return line;
 }

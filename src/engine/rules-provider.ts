@@ -7,11 +7,19 @@
 import { rupeesToPaise } from "@/lib/money";
 import { matchTokens, type MatchResult } from "./match";
 import { tokenise, type Token } from "./normalise";
-import { HINDI_DO, REPEAT_PHRASES, VERB_STEMS_BEFORE_DO, isRateWord } from "./order-words";
+import { normaliseMoney } from "./order-prices";
+import {
+  HINDI_DO,
+  REPEAT_PHRASES,
+  VERB_STEMS_BEFORE_DO,
+  isCurrencyWord,
+  isPerWord,
+  isRateWord,
+} from "./order-words";
 import { dropPackSizes } from "./pack-sizes";
-import { quantityTokens } from "./parse-quantity";
+import { quantityTokens, unitOf } from "./parse-quantity";
 import { splitRatePhrases, type RatePhrase } from "./rate-phrases";
-import { segmentOrder, type SegmentCorrection, type SegmentLine } from "./segment";
+import { segmentOrder, type SegmentCorrection, type SegmentLine, type SegmentPrice } from "./segment";
 import type {
   CatalogueItem,
   ExtractOrderInput,
@@ -90,6 +98,7 @@ const toExtracted = (line: SegmentLine): ExtractedLine => ({
   unit: line.unit,
   confidence: line.confidence,
   action: line.action,
+  ...(line.price ? { price: line.price } : {}),
 });
 
 /** "rice 2 kilo, no, 3 kilo": the lone quantity replaces the one before it. */
@@ -102,7 +111,18 @@ function corrected(line: ExtractedLine, correction: SegmentCorrection): Extracte
   };
 }
 
-/** Spec 7.3 rule 2: an item said twice keeps the last stated quantity, at its first position. */
+/**
+ * "pappu 2 kilo, kilo ki 150": a price said with no item belongs to the line before. A later price
+ * replaces an earlier one; a line being removed takes no price. "oka packet 50 rupayalu" on a line
+ * with no quantity makes it one packet.
+ */
+function priced(line: ExtractedLine, piece: SegmentPrice): ExtractedLine {
+  if (line.action === "remove") return line;
+  const oneUnit = piece.ofOne && line.qty === null ? piece.price.unit : null;
+  return oneUnit ? { ...line, qty: 1, unit: oneUnit, price: piece.price } : { ...line, price: piece.price };
+}
+
+/** Spec 7.3 rule 2: an item said twice keeps the last stated quantity (and price), at its first position. */
 function mergeRepeats(lines: ExtractedLine[]): ExtractedLine[] {
   const merged: ExtractedLine[] = [];
   const positions = new Map<number, number>();
@@ -114,27 +134,35 @@ function mergeRepeats(lines: ExtractedLine[]): ExtractedLine[] {
       merged.push(line);
       continue;
     }
-    merged[at] = { ...line, qty: line.qty ?? previous.qty, unit: line.unit ?? previous.unit };
+    const price = line.price ?? previous.price;
+    merged[at] = {
+      ...line,
+      qty: line.qty ?? previous.qty,
+      unit: line.unit ?? previous.unit,
+      ...(price ? { price } : {}),
+    };
   }
   return merged;
 }
 
 /**
  * What to do with words that matched no item. In a typed list every line is meant as an item, so
- * "Palukul 2" and "Sealar" are kept for the retailer. In speech (text with sentence punctuation)
- * unknown words are chatter ("300 people for lunch") unless they come with a unit.
+ * "Palukul 2" and "Sealar" are kept for the retailer, and so is "Palukul 50 rupees". In speech (text
+ * with sentence punctuation) unknown words are chatter ("300 people for lunch") unless they come with
+ * a unit.
  */
 function unknownKind(line: SegmentLine, spoken: boolean): "line" | "unmatched" | "ignore" {
   if (line.action === "remove") return "ignore";
-  if (line.unit !== null || (line.qty !== null && !spoken)) return "line";
+  if (line.unit !== null || ((line.qty !== null || line.price) && !spoken)) return "line";
   return line.qty === null && !spoken && line.words.length <= MAX_UNMATCHED_WORDS ? "unmatched" : "ignore";
 }
 
 /**
- * Reads an order line by line. A lone quantity corrects the item before it only within the same
- * line, so a quantity on a line of its own never rewrites the previous line.
+ * Reads an order line by line. A lone quantity or price corrects the item before it only within the
+ * same line, so a quantity or price on a line of its own never rewrites the previous line.
  */
-function extractOrder({ text, catalogue }: ExtractOrderInput): ExtractResult {
+function extractOrder({ text: said, catalogue }: ExtractOrderInput): ExtractResult {
+  const text = normaliseMoney(said);
   const textLines = text.split(LINE_BREAK).map((line) => line.replace(LIST_NUMBER, ""));
   const spoken = textLines.some((line) => SENTENCE_END.test(line));
   const lines: ExtractedLine[] = [];
@@ -145,10 +173,20 @@ function extractOrder({ text, catalogue }: ExtractOrderInput): ExtractResult {
     for (const segment of textLine.split(SEGMENT_BREAK)) {
       const { tokens, repeat } = prepare(segment);
       relativeToUsual ||= repeat;
-      for (const piece of segmentOrder(tokens, catalogue)) {
-        if (piece.kind === "correction") {
+      for (const piece of segmentOrder(tokens, catalogue, { prices: true })) {
+        // "sugar 2 kg, oil 1 packet, total 500 rupees": a total closing an order of several lines is the
+        // bill's, not the last line's (unless lines already carry their own totals).
+        if (
+          piece.kind === "price" &&
+          piece.total &&
+          lines.length >= 2 &&
+          !lines.some((line) => line.price?.basis === "line")
+        )
+          continue;
+        if (piece.kind === "correction" || piece.kind === "price") {
           const last = lines.at(-1);
-          if (last && lines.length > firstOfLine) lines[lines.length - 1] = corrected(last, piece);
+          if (last && lines.length > firstOfLine)
+            lines[lines.length - 1] = piece.kind === "price" ? priced(last, piece) : corrected(last, piece);
           continue;
         }
         const kind = piece.itemId !== null ? "line" : unknownKind(piece, spoken);
@@ -207,17 +245,42 @@ function rateFixes(segment: string, onDraft: CatalogueItem[], catalogue: Catalog
   });
 }
 
+/** A rate, currency or per word ("kilo ki", "per kg", "150/kg") in a fix: the fix sets a rate. */
+function saysRate(tokens: readonly Token[]): boolean {
+  return tokens.some(
+    (token, at) =>
+      isRateWord(token.key) ||
+      isCurrencyWord(token.key) ||
+      token.per === true ||
+      (isPerWord(token.key) &&
+        (unitOf(tokens[at - 1]?.key ?? "") !== null || unitOf(tokens[at + 1]?.key ?? "") !== null)),
+  );
+}
+
 function interpretFix({ text, catalogue, draft }: InterpretFixInput): FixOp[] {
   const onDraft = draftCatalogue(catalogue, draft);
   const onDraftIds = new Set(onDraft.map((item) => item.id));
   const ops: FixOp[] = [];
-  for (const segment of text.split(SEGMENT_BREAK)) {
+  for (const segment of normaliseMoney(text).split(SEGMENT_BREAK)) {
     const { tokens } = prepare(segment);
-    if (tokens.some((token) => isRateWord(token.key))) {
+    // "pappu rate 150", "pappu 150 rupees", "pappu kiloki 150" and "pappu 150/kg" set a rate, never a
+    // quantity of 150. A quantity said with its unit beside the price ("rice 2 kilo 100 rupees") is
+    // kept as its own fix, before the rate.
+    if (saysRate(tokens)) {
+      for (const piece of segmentOrder(tokens, onDraft, { prices: true })) {
+        if (piece.kind !== "line" || piece.qty === null || piece.unit === null) continue;
+        const match =
+          piece.itemId !== null
+            ? { itemId: piece.itemId, confidence: piece.confidence }
+            : matchTokens(piece.words, catalogue);
+        const op = fixFor(piece, match, onDraftIds);
+        if (op && (op.op === "set_qty" || op.op === "add")) ops.push(op);
+      }
       ops.push(...rateFixes(segment, onDraft, catalogue));
       continue;
     }
     for (const piece of segmentOrder(tokens, onDraft)) {
+      if (piece.kind === "price") continue;
       const last = ops.at(-1);
       if (piece.kind === "correction") {
         if (last && (last.op === "set_qty" || last.op === "add") && piece.qty !== null) {

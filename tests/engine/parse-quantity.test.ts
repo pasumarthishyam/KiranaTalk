@@ -88,6 +88,18 @@ describe("parseQuantity: words, order and glued forms", () => {
     expect(parseQuantity("555 soap 3 pieces")).toEqual({ qty: 3, unit: "piece", rest: "555 soap" });
   });
 
+  it("reads a unit said before a number and unit as one quantity, in the later unit", () => {
+    expect(parseQuantity("biyyam basta moodu packetlu")).toEqual({ qty: 3, unit: "packet", rest: "biyyam" });
+    expect(parseQuantity("బియ్యం బస్తా మూడు ప్యాకెట్లు")).toEqual({ qty: 3, unit: "packet", rest: "బియ్యం" });
+    expect(parseQuantity("biyyam basta rendu")).toEqual({ qty: 2, unit: "bag", rest: "biyyam" });
+  });
+
+  it("keeps reading glued per forms as quantities where only quantities count", () => {
+    expect(parseQuantity("sugar 150/kg")).toEqual({ qty: 150, unit: "kg", rest: "sugar" });
+    expect(parseQuantity("pappu kiloki")).toEqual({ qty: null, unit: "kg", rest: "pappu ki" });
+    expect(parseQuantity("పప్పు కిలోకి")).toEqual({ qty: null, unit: "kg", rest: "పప్పు కి" });
+  });
+
   it("returns no quantity when none is said, keeping a lone unit", () => {
     expect(parseQuantity("Oil")).toEqual({ qty: null, unit: null, rest: "Oil" });
     expect(parseQuantity("oil packet")).toEqual({ qty: null, unit: "packet", rest: "oil" });

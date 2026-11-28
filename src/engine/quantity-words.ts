@@ -41,7 +41,7 @@ export const HINDI_QUANTITY_WORDS: readonly QuantityWordRow[] = [
   { value: 3, words: ["teen", "तीन"] },
   { value: 4, words: ["chaar", "char", "चार"] },
   { value: 5, words: ["paanch", "panch", "पांच", "पाँच"] },
-  { value: 6, words: ["chhah", "chhe", "chah", "chhai", "छह", "छः", "छे"] },
+  { value: 6, words: ["chhah", "chha", "chhe", "chah", "chhai", "छह", "छः", "छे"] },
   { value: 7, words: ["saat", "sat", "सात"] },
   { value: 8, words: ["aath", "ath", "आठ"] },
   { value: 9, words: ["nau", "नौ"] },

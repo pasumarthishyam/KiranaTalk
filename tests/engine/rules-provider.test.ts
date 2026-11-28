@@ -205,6 +205,57 @@ describe("rules provider: interpretFix", () => {
       { op: "set_qty", itemId: ID.toorDal, qty: 3, unit: null, heard: "kandi pappu 3" },
     ]);
   });
+
+  it("reads a price said with a currency word as a rate, never a quantity", async () => {
+    expect(await fix("pappu 150 rupees")).toEqual([
+      { op: "set_rate", itemId: ID.toorDal, ratePaise: 15000, heard: "pappu 150 rupees" },
+    ]);
+    expect(await fix("₹150 pappu")).toEqual([
+      { op: "set_rate", itemId: ID.toorDal, ratePaise: 15000, heard: "Rs 150 pappu" },
+    ]);
+  });
+
+  it("reads a per word as a rate too", async () => {
+    expect(await fix("pappu kiloki 150")).toEqual([
+      { op: "set_rate", itemId: ID.toorDal, ratePaise: 15000, heard: "pappu kilo ki 150" },
+    ]);
+    expect(await fix("pappu 150 per kg")).toEqual([
+      { op: "set_rate", itemId: ID.toorDal, ratePaise: 15000, heard: "pappu 150 per kg" },
+    ]);
+    expect(await fix("pappu 150/kg")).toEqual([
+      { op: "set_rate", itemId: ID.toorDal, ratePaise: 15000, heard: "pappu 150/kg" },
+    ]);
+  });
+
+  it("keeps a quantity said with its unit beside a price as its own fix", async () => {
+    expect(await fix("rice 2 kilo 100 rupees")).toEqual([
+      { op: "set_qty", itemId: ID.rice, qty: 2, unit: "kg", heard: "rice 2 kilo 100 rupees" },
+      { op: "set_rate", itemId: ID.rice, ratePaise: 10000, heard: "rice 2 kilo 100 rupees" },
+    ]);
+  });
+});
+
+describe("rules provider: extractOrder with prices", () => {
+  it("attaches a price said after the order to its line", async () => {
+    const result = await extract("Lalitha biyyam basta moodu packetlu, oka packet veyyi rupayalu", "te");
+    expect(result.lines).toEqual([
+      {
+        itemId: ID.rice,
+        heard: "Lalitha biyyam basta moodu packetlu",
+        qty: 3,
+        unit: "packet",
+        confidence: 1,
+        action: "set",
+        price: { paise: 100000, basis: "unit", unit: "packet" },
+      },
+    ]);
+    expect(result.unmatched).toEqual([]);
+  });
+
+  it("leaves the price key out when no price was said", async () => {
+    const result = await extract("rice 2 kilo, sugar 1 kilo");
+    expect(result.lines.map((line) => Object.keys(line).includes("price"))).toEqual([false, false]);
+  });
 });
 
 describe("rules provider: extractRates", () => {

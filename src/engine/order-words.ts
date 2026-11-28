@@ -192,20 +192,205 @@ export const RATE_WORDS: readonly string[] = [
   "रेट",
 ];
 
-/** Currency and "per" words around a spoken rate ("150 rupees per kilo"). */
+/**
+ * Telugu oblique and dative currency forms, which say "this many rupees' worth of" the item after them:
+ * "100 rupayalaki chakkera", "100 rupayala chakkera". They are currency words too.
+ */
+export const WORTH_CURRENCY_WORDS: readonly string[] = [
+  "rupayala",
+  "rupayalaki",
+  "rupayalaku",
+  "rupaayala",
+  "రూపాయల",
+  "రూపాయలకి",
+  "రూపాయలకు",
+];
+
+/** Currency words around a spoken price ("150 rupees", "Rs 80"). "₹" and "Rs." are rewritten to "Rs" first. */
 export const CURRENCY_WORDS: readonly string[] = [
   "rs",
+  "inr",
   "rupees",
   "rupee",
   "rupay",
   "rupaye",
+  "rupaiye",
+  "rupaya",
+  "rupaiya",
+  "rupya",
+  "rupiya",
+  "rupiye",
+  "roopaye",
+  "roopay",
   "rupayalu",
+  "rupaayalu",
+  "roopayalu",
+  "rupayilu",
+  "rupai",
   "రూపాయలు",
   "రూపాయి",
+  "రూపాయ",
+  "రూపాయిలు",
+  "రూ",
   "रुपये",
   "रुपए",
   "रुपया",
+  "रूपये",
+  "रूपए",
+  "रूपया",
+  "रुपैया",
+  "रू",
+  "रु",
+  ...WORTH_CURRENCY_WORDS,
+];
+
+/** Hindi particles after a currency word that say "worth of" the item after them: "100 rupees ka jeera". */
+export const WORTH_PARTICLES: readonly string[] = ["ka", "ki", "ke", "kaa", "का", "की", "के"];
+
+/**
+ * Words that make a number a price per unit: "80 per kg", "kilo ki 80", "packet ku 135", "kilo ka 60".
+ * English "a" counts too, but only in the number-first form "80 a kilo" (order-prices.ts).
+ */
+export const PER_WORDS: readonly string[] = [
   "per",
+  "prati",
+  "prathi",
+  "har",
+  "ki",
+  "ku",
+  "ka",
+  "ke",
+  "ko",
+  "కి",
+  "కు",
+  "ప్రతి",
+  "का",
+  "की",
+  "के",
+  "को",
+  "प्रति",
+  "हर",
+];
+
+/** PER words that can open a price before its unit: "per kg 80", "prati kilo 80", "har kilo 60". */
+export const LEADING_PER_WORDS: readonly string[] = ["per", "prati", "prathi", "har", "ప్రతి", "प्रति", "हर"];
+
+/** Words saying a price is for one of the items: "okkokkati 1000", "45 each", "har ek 50". Whole phrases. */
+export const EACH_WORDS: readonly string[] = [
+  "each",
+  "okkokkati",
+  "okkokkatiki",
+  "okkokkadi",
+  "okkokkadaniki",
+  "ఒక్కొక్కటి",
+  "ఒక్కొక్కటికి",
+  "ఒక్కోటి",
+  "har ek",
+  "ek ek",
+  "हर एक",
+  "एक एक",
+];
+
+/** Words saying a price is for the whole line: "total 3000", "motham 400 rupayalu". */
+export const TOTAL_WORDS: readonly string[] = [
+  "total",
+  "totally",
+  "motham",
+  "mottham",
+  "motthamu",
+  "మొత్తం",
+  "kul",
+  "कुल",
+  "टोटल",
+  "టోటల్",
+];
+
+/** "one" before a unit in a price per unit: "oka packet veyyi rupayalu", "ek packet hazaar rupaye". */
+export const PRICE_ONE_WORDS: readonly string[] = [
+  "oka",
+  "okka",
+  "okati",
+  "okkati",
+  "ఒక",
+  "ఒక్క",
+  "ఒకటి",
+  "ek",
+  "एक",
+  "one",
+  "a",
+  "an",
+];
+
+/**
+ * Words that mark a spoken correction ("rice 2 kilo no 3 kilo", "sugar 2 kg, kaadu 3"). A bare number
+ * after a quantity is never read as a price in a segment that has one.
+ */
+export const CORRECTION_WORDS: readonly string[] = [
+  "no",
+  "not",
+  "kaadu",
+  "kadu",
+  "kaadhu",
+  "కాదు",
+  "nahi",
+  "nahin",
+  "nai",
+  "नहीं",
+  "नही",
+  "sorry",
+  "actually",
+  "wait",
+  "mean",
+  "ante",
+  "అంటే",
+  "matlab",
+  "मतलब",
+];
+
+/**
+ * Common grocery brand words. An unmatched run of these straight before an item ("Lalitha biyyam",
+ * "India Gate basmati") is part of that item's words, not a line of its own. Multi-word brands are
+ * listed whole; each of their words counts. Keep this modest: a word here is never reported as unclear.
+ */
+export const BRAND_WORDS: readonly string[] = [
+  "lalitha",
+  "lalita",
+  "లలిత",
+  "india gate",
+  "ఇండియా గేట్",
+  "इंडिया गेट",
+  "daawat",
+  "dawat",
+  "దావత్",
+  "दावत",
+  "kohinoor",
+  "fortune",
+  "ఫార్చూన్",
+  "फॉर्च्यून",
+  "freedom",
+  "ఫ్రీడమ్",
+  "gold drop",
+  "golddrop",
+  "గోల్డ్ డ్రాప్",
+  "sundrop",
+  "sunpure",
+  "saffola",
+  "aashirvaad",
+  "ashirvad",
+  "aashirvad",
+  "ఆశీర్వాద్",
+  "आशीर्वाद",
+  "pillsbury",
+  "tata",
+  "టాటా",
+  "टाटा",
+  "patanjali",
+  "पतंजलि",
+  "everest",
+  "aachi",
+  "amul",
+  "अमूल",
+  "brand",
 ];
 
 /** Greetings, politeness, connectors and small talk. Never part of an item name. */
@@ -486,6 +671,12 @@ const FILLERS = nfcSet(FILLER_WORDS);
 const RATES = nfcSet(RATE_WORDS);
 const CONNECTORS = nfcSet(CONNECTOR_WORDS);
 const CURRENCIES = nfcSet(CURRENCY_WORDS);
+const PERS = nfcSet(PER_WORDS);
+const LEADING_PERS = nfcSet(LEADING_PER_WORDS);
+const TOTALS = nfcSet(TOTAL_WORDS);
+const PRICE_ONES = nfcSet(PRICE_ONE_WORDS);
+const CORRECTIONS = nfcSet(CORRECTION_WORDS);
+const BRANDS = nfcSet(BRAND_WORDS.flatMap((brand) => brand.split(" ")));
 const ACTIONS = new Map(
   ACTION_WORDS.flatMap(({ action, direction, words }) =>
     words.map((word) => [word.normalize("NFC"), { action, direction }] as const),
@@ -496,5 +687,23 @@ export const isFiller = (key: string): boolean => FILLERS.has(key);
 export const isRateWord = (key: string): boolean => RATES.has(key);
 export const isConnector = (key: string): boolean => CONNECTORS.has(key);
 export const isCurrencyWord = (key: string): boolean => CURRENCIES.has(key);
+const WORTH_CURRENCIES = nfcSet(WORTH_CURRENCY_WORDS);
+const WORTHS = nfcSet(WORTH_PARTICLES);
+export const isWorthCurrencyWord = (key: string): boolean => WORTH_CURRENCIES.has(key);
+export const isWorthParticle = (key: string): boolean => WORTHS.has(key);
+export const isPerWord = (key: string): boolean => PERS.has(key);
+export const isLeadingPerWord = (key: string): boolean => LEADING_PERS.has(key);
+export const isTotalWord = (key: string): boolean => TOTALS.has(key);
+export const isPriceOneWord = (key: string): boolean => PRICE_ONES.has(key);
+export const isCorrectionWord = (key: string): boolean => CORRECTIONS.has(key);
+/** True for a word of any listed brand ("india", "gate", "lalitha"). */
+export const isBrandWord = (key: string): boolean => BRANDS.has(key);
+/** EACH_WORDS as token keys, longest first, for whole-phrase matching. */
+export const EACH_PHRASES: readonly (readonly string[])[] = EACH_WORDS.map((phrase) =>
+  phrase.normalize("NFC").split(" "),
+).sort((a, b) => b.length - a.length);
+/** True for a single-token EACH word ("each", "okkokkati"); phrases are matched with EACH_PHRASES. */
+export const isEachWord = (key: string): boolean =>
+  EACH_PHRASES.some((phrase) => phrase.length === 1 && phrase[0] === key);
 export const actionOf = (key: string): { action: LineAction; direction: ActionDirection } | undefined =>
   ACTIONS.get(key);

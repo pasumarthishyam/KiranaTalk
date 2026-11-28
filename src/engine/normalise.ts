@@ -10,6 +10,8 @@ export interface Token {
   raw: string;
   /** NFC lowercase form used for every lookup. */
   key: string;
+  /** Set on a unit split from after a slash ("150/kg"): the number before it is a price per that unit. */
+  per?: boolean;
 }
 
 /** Zero-width characters carry no meaning for matching and would otherwise split Indic words. */
