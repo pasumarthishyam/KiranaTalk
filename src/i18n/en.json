@@ -46,6 +46,7 @@
     "working": "Writing it down…",
     "notSupported": "Voice typing is not available in this browser",
     "micBlocked": "Allow the microphone to speak an order",
+    "speechOff": "Voice typing is switched off in this browser. Type it instead.",
     "nothingHeard": "Didn’t catch that. Tap and speak again.",
     "nothingHeardLanguage": "Didn’t catch that. The mic is listening for English: speak in English, or change the language.",
     "typeInstead": "Type instead"

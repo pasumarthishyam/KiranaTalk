@@ -79,7 +79,7 @@ SQLite, one file under `DATA_DIR`, schema in `src/db/schema.ts` (spec section 6)
 
 ## Languages
 
-All copy is in `src/i18n` (Telugu, Hindi, English) with typed keys: a missing translation fails the type check. The shop's language decides the UI language, the speech language and the bill language. Digits are Western in all three.
+All copy is in `src/i18n` (Telugu, Hindi, English) with typed keys: a missing translation fails the type check. The shop's language (the switch in the header) decides the UI language, including the shop's and buyers' names: each has a typed name plus optional proofread names per language (`name_te`, `name_hi`, `name_en`), and `localName` in `src/engine/names.ts` falls back to a rule-based transliteration (`src/engine/transliterate.ts`; Latin names stay as typed). An order has its own language (`orders.language`): the one it was spoken or typed in, detected by Sarvam (`language_code=unknown`) for recordings and by `detectLanguage` in `src/engine/language.ts` for text. The draft list and the bill are written in the order's language even when the app is set to another; when the language cannot be told, the shop's is used. Digits are Western in all three.
 
 ## Decisions worth knowing
 

@@ -16,7 +16,7 @@ import {
   useToast,
 } from "@/components/ui";
 import { downloadFile, shareBill } from "@/bill/share";
-import { useLang, useT } from "@/i18n/client";
+import { useT } from "@/i18n/client";
 import { api } from "@/lib/api-client";
 import type { OrderDTO, ShopDTO } from "@/lib/api-types";
 import { BillNumber } from "./bill-number";
@@ -43,7 +43,6 @@ export function BillScreen(props: BillScreenProps) {
 
 function BillView({ initialOrder, shop }: BillScreenProps) {
   const t = useT();
-  const lang = useLang();
   const toast = useToast();
   const [order, setOrder] = useState(initialOrder);
   const [file, setFile] = useState<File | null>(null);
@@ -101,8 +100,8 @@ function BillView({ initialOrder, shop }: BillScreenProps) {
     afterDownload();
   };
 
-  const next: "confirmed" | "packed" | null =
-    order.status === "sent" ? "confirmed" : order.status === "confirmed" ? "packed" : null;
+  // One step after Sent: "Mark packed" closes the order (see `NEXT_STATUS` in the draft's bar).
+  const next: "packed" | null = order.status === "sent" || order.status === "confirmed" ? "packed" : null;
 
   return (
     <AppShell
@@ -126,7 +125,7 @@ function BillView({ initialOrder, shop }: BillScreenProps) {
         <BottomBar>
           {justSent ? (
             <div className="flex flex-col gap-3">
-              <div role="status" className="flex items-center gap-3 px-1">
+              <div role="status" className="flex items-center gap-3 px-1 pr-2">
                 <span
                   aria-hidden
                   className="flex size-10 shrink-0 items-center justify-center rounded-full bg-send-wash text-send"
@@ -141,6 +140,13 @@ function BillView({ initialOrder, shop }: BillScreenProps) {
                       : t("billScreen.sentNoBuyer")}
                   </span>
                 </span>
+                {/* The rubber stamp comes down once, as it would on the counter copy. */}
+                <span
+                  aria-hidden
+                  className="num ml-auto shrink-0 -rotate-[8deg] rounded-[6px] border-2 border-stamp px-2.5 py-1 text-caption font-bold text-stamp motion-safe:animate-stamp"
+                >
+                  {order.billNo}
+                </span>
               </div>
               {/* Stacked, primary first: side by side, the labels broke over two lines. */}
               <div className="flex flex-col gap-2">
@@ -152,7 +158,7 @@ function BillView({ initialOrder, shop }: BillScreenProps) {
                     loading={pending === next}
                     onClick={() => void moveTo(next)}
                   >
-                    {t(next === "confirmed" ? "flowCommon.markConfirmed" : "flowCommon.markPacked")}
+                    {t("flowCommon.markPacked")}
                   </Button>
                 ) : null}
                 <Button href="/" variant="secondary" fullWidth>
@@ -198,7 +204,7 @@ function BillView({ initialOrder, shop }: BillScreenProps) {
       }
     >
       <div className="mx-auto w-full max-w-[420px] py-2">
-        <BillPreview order={order} shop={shop} lang={lang} onReady={setFile} />
+        <BillPreview order={order} shop={shop} lang={order.language} onReady={setFile} />
       </div>
     </AppShell>
   );

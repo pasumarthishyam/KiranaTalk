@@ -2,6 +2,11 @@
   {
     "key": "lakshmi-curry-point",
     "name": "లక్ష్మి కర్రీ పాయింట్",
+    "names": {
+      "te": "లక్ష్మి కర్రీ పాయింట్",
+      "hi": "लक्ष्मी करी पॉइंट",
+      "en": "Lakshmi Curry Point"
+    },
     "usual": [
       {
         "item": "rice",
@@ -95,6 +100,11 @@
   {
     "key": "venkateswara-tiffin-centre",
     "name": "వెంకటేశ్వర టిఫిన్ సెంటర్",
+    "names": {
+      "te": "వెంకటేశ్వర టిఫిన్ సెంటర్",
+      "hi": "वेंकटेश्वर टिफिन सेंटर",
+      "en": "Venkateswara Tiffin Centre"
+    },
     "usual": [
       {
         "item": "idli-rava",
@@ -183,6 +193,11 @@
   {
     "key": "shubham-caterers",
     "name": "శుభం క్యాటరర్స్",
+    "names": {
+      "te": "శుభం క్యాటరర్స్",
+      "hi": "शुभम कैटरर्स",
+      "en": "Shubham Caterers"
+    },
     "usual": [
       {
         "item": "basmati-rice",

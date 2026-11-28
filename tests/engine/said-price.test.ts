@@ -483,12 +483,13 @@ describe("fixes on a said-price line", () => {
 });
 
 describe("said prices through reconcile", () => {
-  it("keeps a price on an unknown item, which stays unclear", () => {
+  it("keeps a price on an unknown item, named without the price words", () => {
     const draft = draftOf([
       line({ heard: "Palukul 2 kilo 100", qty: 2, unit: "kg", price: price(100, "unsaid") }),
     ]);
     expect(one(draft)).toMatchObject({
       itemId: null,
+      heardText: "Palukul",
       qtyMilli: 2000,
       unit: "kg",
       ratePaise: 5000,
@@ -496,7 +497,19 @@ describe("said prices through reconcile", () => {
       flags: ["unclear"],
       saidPrice: { paise: 10000, basis: "unsaid", unit: null, read: "line", forQtyMilli: 2000 },
     });
-    expect(computeTotals(draft).canShare).toBe(false);
+    // An item kept as said can be billed once it has a rate, and the said price is one.
+    expect(computeTotals(draft).canShare).toBe(true);
+  });
+
+  it("names an unknown item without its price words, however the price was worded", () => {
+    const named = (heard: string, rupees: number) =>
+      one(draftOf([line({ heard, qty: 2, unit: "packet", price: price(rupees, "unsaid") })])).heardText;
+    expect(named("Palukul 2 packet 50 rupees", 50)).toBe("Palukul");
+    expect(named("Palukul 2 packet ₹50", 50)).toBe("Palukul");
+    expect(named("Palukul 2 packet Rs.1,450", 1450)).toBe("Palukul");
+    expect(named("polukulu 2 packet 60 rupayalu", 60)).toBe("polukulu");
+    // No price words at all: the name is the words heard, less the quantity, as for any such line.
+    expect(named("oil box 2 packet", 50)).toBe("oil box");
   });
 
   it("takes a price on one usual item in 'same as yesterday'", () => {

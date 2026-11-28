@@ -12,8 +12,15 @@
     {
       "idx": 1,
       "version": "6",
-      "when": 1795887605479,
-      "tag": "0001_said_price_and_buyer_source",
+      "when": 1795885803289,
+      "tag": "0001_names_and_order_language",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1795893822286,
+      "tag": "0002_said_price_and_buyer_source",
       "breakpoints": true
     }
   ]

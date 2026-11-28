@@ -20,7 +20,7 @@ import {
   isWorthCurrencyWord,
   isWorthParticle,
 } from "./order-words";
-import { numberValue, unitOf } from "./parse-quantity";
+import { numberValue, quantityTokens, unitOf } from "./parse-quantity";
 import { ARTICLE_ONE } from "./quantity-words";
 import { MAX_SAID_PAISE, type SaidBasis, type Unit } from "./types";
 
@@ -297,4 +297,30 @@ export function findPricePhrases(tokens: readonly Token[]): PricePhrase[] {
     at = shape.end;
   }
   return phrases;
+}
+
+/**
+ * The words heard for a line without the price said in them: "Palukul 2 packet 50 rupees" is
+ * "Palukul 2 packet". A line that matched no item is named by its own words, and its price is
+ * not part of the name. Text with no price in it comes back as it was.
+ */
+export function withoutPriceWords(heard: string, paise: number): string {
+  const tokens = quantityTokens(normaliseMoney(heard));
+  const priced = new Set<number>();
+  for (const phrase of findPricePhrases(tokens)) {
+    for (let at = phrase.start; at < phrase.end; at += 1) priced.add(at);
+  }
+  // A price said as a bare closing number ("Palukul 2 packet 50") has no price phrase of its own.
+  const last = tokens.length - 1;
+  const closing = tokens[last];
+  if (priced.size === 0 && last > 0 && closing && saidPaise(Number(closing.key)) === paise) {
+    priced.add(last);
+  }
+  if (priced.size === 0) return heard;
+  const rest = tokens
+    .filter((_, at) => !priced.has(at))
+    .map((token) => token.raw)
+    .filter((raw) => raw !== "")
+    .join(" ");
+  return rest.trim() === "" ? heard : rest;
 }

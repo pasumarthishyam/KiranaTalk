@@ -3,13 +3,15 @@
  * `POST https://api.sarvam.ai/speech-to-text`, header `api-subscription-key`, multipart fields
  * `file`, `model`, `mode`, `language_code`, `keyterms` (JSON array string, at most 50 terms of at
  * most 64 characters, v4 only). Success: `{ request_id, transcript, language_code }`.
+ * `language_code=unknown` makes Sarvam detect the language; the answer's `language_code` is then
+ * the one mostly spoken (null when none was detected).
  * Failure: `{ error: { message, code, request_id } }`. The REST endpoint takes clips under 30 s,
  * so longer audio is split by `audio.ts` and the parts are joined here in order.
  */
 import { readFile as fsReadFile } from "node:fs/promises";
 import path from "node:path";
 
-import type { Lang, SpeechProvider, TranscribeOptions } from "@/engine/types";
+import type { Lang, SpeechProvider, TranscribeOptions, Transcription } from "@/engine/types";
 import type { Env } from "@/lib/env";
 import { AppError } from "@/lib/errors";
 
@@ -27,6 +29,29 @@ export const SARVAM_LANGUAGE: Record<Lang, "te-IN" | "hi-IN" | "en-IN"> = {
   hi: "hi-IN",
   en: "en-IN",
 };
+
+/** Sent as `language_code` when the language is to be detected. */
+export const SARVAM_AUTO_LANGUAGE = "unknown";
+
+const LANG_OF_CODE = new Map<string, Lang>(
+  (Object.entries(SARVAM_LANGUAGE) as [Lang, string][]).map(([lang, code]) => [code.toLowerCase(), lang]),
+);
+
+/** Sarvam's `language_code` as one of the app's languages; null for any other language or none. */
+export function langOfSarvamCode(code: unknown): Lang | null {
+  return typeof code === "string" ? (LANG_OF_CODE.get(code.trim().toLowerCase()) ?? null) : null;
+}
+
+/** The language most parts of a recording were heard in; the earliest part wins a tie. */
+export function commonLang(langs: readonly (Lang | null)[]): Lang | null {
+  const counts = new Map<Lang, number>();
+  for (const lang of langs) if (lang !== null) counts.set(lang, (counts.get(lang) ?? 0) + 1);
+  let best: Lang | null = null;
+  for (const [lang, count] of counts) {
+    if (best === null || count > (counts.get(best) ?? 0)) best = lang;
+  }
+  return best;
+}
 
 export type SarvamMode = Env["sarvamMode"];
 
@@ -175,7 +200,7 @@ export function createSarvamProvider(options: SarvamProviderOptions): SpeechProv
     chunkPath: string,
     form: () => Promise<FormData>,
     stop: AbortSignal,
-  ): Promise<string> {
+  ): Promise<Transcription> {
     const timeout = AbortSignal.timeout(timeoutMs);
     let response: Response;
     try {
@@ -220,14 +245,14 @@ export function createSarvamProvider(options: SarvamProviderOptions): SpeechProv
         `no transcript in the answer for ${path.basename(chunkPath)}`,
       );
     }
-    return transcript;
+    return { text: transcript, lang: langOfSarvamCode((body as { language_code?: unknown }).language_code) };
   }
 
   async function transcribeChunk(
     chunkPath: string,
     opts: TranscribeOptions,
     stop: AbortSignal,
-  ): Promise<string> {
+  ): Promise<Transcription> {
     const keyterms = cleanKeyterms(opts.keyterms);
     const form = async () => {
       const bytes = await readFile(chunkPath);
@@ -236,7 +261,7 @@ export function createSarvamProvider(options: SarvamProviderOptions): SpeechProv
       data.append("file", new Blob([new Uint8Array(bytes)], { type }), path.basename(chunkPath));
       data.append("model", SARVAM_MODEL);
       data.append("mode", options.mode);
-      data.append("language_code", SARVAM_LANGUAGE[opts.lang]);
+      data.append("language_code", opts.lang === "auto" ? SARVAM_AUTO_LANGUAGE : SARVAM_LANGUAGE[opts.lang]);
       if (keyterms.length > 0) data.append("keyterms", JSON.stringify(keyterms));
       return data;
     };
@@ -255,6 +280,7 @@ export function createSarvamProvider(options: SarvamProviderOptions): SpeechProv
       const prepared = await audio.prepare(audioPath);
       const stop = new AbortController();
       const texts: string[] = new Array<string>(prepared.chunks.length).fill("");
+      const langs: (Lang | null)[] = new Array<Lang | null>(prepared.chunks.length).fill(null);
       let firstError: unknown = null;
       // One iterator shared by the workers: each takes the next chunk not yet started.
       const pending = prepared.chunks.entries();
@@ -263,7 +289,9 @@ export function createSarvamProvider(options: SarvamProviderOptions): SpeechProv
         for (const [index, chunk] of pending) {
           if (firstError !== null) return;
           try {
-            texts[index] = await transcribeChunk(chunk, opts, stop.signal);
+            const heard = await transcribeChunk(chunk, opts, stop.signal);
+            texts[index] = heard.text;
+            langs[index] = heard.lang ?? null;
           } catch (error) {
             if (firstError === null) {
               firstError = error;
@@ -283,7 +311,7 @@ export function createSarvamProvider(options: SarvamProviderOptions): SpeechProv
       if (firstError !== null) throw toAppError(firstError, prepared.processed);
       const text = joinTranscripts(texts);
       if (!text) throw new AppError("NOTHING_HEARD", "No speech was heard in this recording.");
-      return { text };
+      return { text, lang: commonLang(langs) };
     },
   };
 }

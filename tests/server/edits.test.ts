@@ -177,3 +177,117 @@ describe("editLines", () => {
     ).toThrow(expect.objectContaining({ code: "INVALID_INPUT" }));
   });
 });
+
+describe("items kept as said (not in the shop's list)", () => {
+  async function orderWithUnknown() {
+    const created = await createOrder({ kind: "text", text: "Rice 2\nPolukulu 1 kg" }, db);
+    const unknown = created.order.lines.find((line) => line.itemId === null);
+    if (!unknown) throw new Error("expected a line with no item");
+    return { order: created.order, unknown };
+  }
+
+  it("leaves a word that matches nothing on the bill as said, unpriced, blocking Share", async () => {
+    const { order, unknown } = await orderWithUnknown();
+    expect(unknown.name.toLowerCase()).toContain("polukulu");
+    expect(unknown.ratePaise).toBeNull();
+    expect(unknown.flags).toContain("unclear");
+    expect(order.canShare).toBe(false);
+  });
+
+  it("takes a typed rate for this bill only, then shares with the name as said", async () => {
+    const { order, unknown } = await orderWithUnknown();
+    const itemsBefore = db.select().from(items).all();
+
+    const priced = editLines(order.id, [{ op: "update", lineId: unknown.id, ratePaise: 4000 }], db);
+    const line = priced.lines.find((candidate) => candidate.id === unknown.id);
+    expect(line).toMatchObject({ itemId: null, name: unknown.name, ratePaise: 4000, amountPaise: 4000 });
+    expect(line?.flags).toEqual([]);
+    expect(priced.canShare).toBe(true);
+    expectConsistent(priced);
+    // Nothing is added to or changed in the shop's list.
+    expect(db.select().from(items).all()).toEqual(itemsBefore);
+    expect(correctionRows(order.id).filter((row) => row.field === "rate")).toHaveLength(1);
+
+    // A later edit on another line keeps the typed rate.
+    const rice = lineFor(priced, itemIdByName(db, "Rice"));
+    const later = editLines(order.id, [{ op: "update", lineId: rice.id, qtyMilli: 3000 }], db);
+    expect(later.lines.find((candidate) => candidate.id === unknown.id)?.ratePaise).toBe(4000);
+
+    const sent = setOrderStatus(order.id, "sent", db);
+    expect(sent.status).toBe("sent");
+    expect(sent.lines.find((candidate) => candidate.id === unknown.id)?.name).toBe(unknown.name);
+  });
+
+  it("adds a new line kept as said, with its rate", async () => {
+    const created = await createOrder({ kind: "text", text: "Rice 2" }, db);
+    const added = editLines(
+      created.order.id,
+      [{ op: "addUnlisted", name: "oil box", qtyMilli: 2000, unit: "piece", ratePaise: 12000 }],
+      db,
+    );
+    const line = added.lines.find((candidate) => candidate.itemId === null);
+    expect(line).toMatchObject({ name: "oil box", qtyMilli: 2000, unit: "piece", ratePaise: 12000 });
+    expect(line?.amountPaise).toBe(24000);
+    expect(line?.flags).toEqual([]);
+    expect(added.canShare).toBe(true);
+    expectConsistent(added);
+    expect(correctionRows(created.order.id).some((row) => row.field === "added")).toBe(true);
+  });
+
+  it("renames a line kept as said", async () => {
+    const { order, unknown } = await orderWithUnknown();
+    const renamed = editLines(order.id, [{ op: "update", lineId: unknown.id, name: "pulusu podi" }], db);
+    expect(renamed.lines.find((candidate) => candidate.id === unknown.id)?.name).toBe("pulusu podi");
+  });
+
+  it("takes a wrongly matched line off its item and keeps it as said", async () => {
+    const created = await createOrder({ kind: "text", text: "Rice 2\nSugar 5 kg" }, db);
+    const sugar = lineFor(created.order, itemIdByName(db, "Sugar"));
+    const kept = editLines(
+      created.order.id,
+      [{ op: "update", lineId: sugar.id, name: "bellam", ratePaise: 6000 }],
+      db,
+    );
+    const line = kept.lines.find((candidate) => candidate.id === sugar.id);
+    expect(line).toMatchObject({ itemId: null, name: "bellam", ratePaise: 6000, amountPaise: 30000 });
+    expect(line?.flags).toEqual([]);
+    expectConsistent(kept);
+    // Sugar's own rate is untouched.
+    const sugarItem = db
+      .select()
+      .from(items)
+      .where(eq(items.id, itemIdByName(db, "Sugar")))
+      .get();
+    expect(sugarItem?.ratePaise).not.toBe(6000);
+  });
+
+  it("drops the typed rate when the unit changes, unless a new one is typed", async () => {
+    const { order, unknown } = await orderWithUnknown();
+    editLines(order.id, [{ op: "update", lineId: unknown.id, ratePaise: 4000 }], db);
+    const moved = editLines(order.id, [{ op: "update", lineId: unknown.id, unit: "packet" }], db);
+    const line = moved.lines.find((candidate) => candidate.id === unknown.id);
+    expect(line?.ratePaise).toBeNull();
+    expect(moved.canShare).toBe(false);
+    const repriced = editLines(
+      order.id,
+      [{ op: "update", lineId: unknown.id, unit: "kg", ratePaise: 4500 }],
+      db,
+    );
+    expect(repriced.lines.find((candidate) => candidate.id === unknown.id)?.ratePaise).toBe(4500);
+  });
+});
+
+describe("line edit requests", () => {
+  it("accepts an item kept as said and refuses a blank name", async () => {
+    const { editLinesSchema } = await import("@/server/requests");
+    const ok = editLinesSchema.safeParse({
+      edits: [{ op: "addUnlisted", name: "  oil box ", qtyMilli: 1000, unit: "piece", ratePaise: 9000 }],
+    });
+    expect(ok.success && ok.data.edits[0]).toMatchObject({ op: "addUnlisted", name: "oil box" });
+    expect(
+      editLinesSchema.safeParse({ edits: [{ op: "addUnlisted", name: "  ", qtyMilli: 1000, unit: "piece" }] })
+        .success,
+    ).toBe(false);
+    expect(editLinesSchema.safeParse({ edits: [{ op: "update", lineId: 1, name: "" }] }).success).toBe(false);
+  });
+});

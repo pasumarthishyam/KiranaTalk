@@ -21,6 +21,7 @@ export {
 export { Card, Rule, SectionLabel, type CardProps, type RuleProps, type SectionLabelProps } from "./card";
 export { Chip, StatusChip, type ChipProps, type ChipTone, type StatusChipProps } from "./chip";
 export { cx } from "./cx";
+export { DotField, type DotFieldMode, type DotFieldProps } from "./dot-field";
 export {
   EmptyState,
   Skeleton,
@@ -30,6 +31,7 @@ export {
   type SkeletonRowsProps,
 } from "./feedback";
 export { NumberField, TextField, type NumberFieldProps, type TextFieldProps } from "./fields";
+export { Kolam, type KolamProps } from "./kolam";
 export { ListRow, type ListRowProps } from "./list-row";
 export {
   MicButton,
@@ -43,6 +45,7 @@ export { QtyStepper, type QtyStep, type QtyStepperProps } from "./qty-stepper";
 export { Segmented, type SegmentedOption, type SegmentedProps } from "./segmented";
 export { Sheet, type SheetProps } from "./sheet";
 export { Spinner, type SpinnerProps } from "./spinner";
+export { ListeningStrip, VoiceWave, type ListeningStripProps, type VoiceWaveProps } from "./voice-wave";
 export {
   ToastProvider,
   useToast,

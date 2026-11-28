@@ -1,21 +1,29 @@
 "use client";
 
 import { Share2 } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { failureText, toUpload, voiceErrorKey } from "@/components/shared/voice";
-import { Banner, BottomBar, Button, MicButton, type MicState } from "@/components/ui";
+import { Banner, BottomBar, Button, ListeningStrip, MicButton, type MicState } from "@/components/ui";
 import type { OrderStatus } from "@/db/schema";
-import { useLang, useT } from "@/i18n/client";
+import { useT } from "@/i18n/client";
 import { api, type VoiceFixResult } from "@/lib/api-client";
 import type { OrderDTO } from "@/lib/api-types";
 import { formatRupees } from "@/lib/money";
 import { useVoiceInput, type VoiceMode, type VoiceResult } from "@/voice/use-voice-input";
 import { useHydrated } from "./use-hydrated";
 
-const NEXT_STATUS: Partial<Record<OrderStatus, "confirmed" | "packed">> = {
-  sent: "confirmed",
+/**
+ * One step after Sent, not two: "Mark packed" closes the order. A separate "Mark confirmed" tap
+ * told the retailer nothing he would act on. An order confirmed before this change still gets its
+ * last step.
+ */
+const NEXT_STATUS: Partial<Record<OrderStatus, "packed">> = {
+  sent: "packed",
   confirmed: "packed",
 };
+
+/** A notice about the last spoken fix goes away by itself after this long. */
+const NOTICE_MS = 10_000;
 
 interface DraftBottomBarProps {
   order: OrderDTO;
@@ -46,7 +54,6 @@ export function DraftBottomBar({
   onAdvance,
 }: DraftBottomBarProps) {
   const t = useT();
-  const lang = useLang();
   const hydrated = useHydrated();
   const [fixing, setFixing] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -68,19 +75,45 @@ export function DraftBottomBar({
     onFixed(answer.data);
   };
 
-  const voice = useVoiceInput({ lang, mode: captureMode, onResult: (result) => void applyFix(result) });
+  // A fix is spoken against the list above, so the mic listens in the list's language.
+  const voice = useVoiceInput({
+    lang: order.language,
+    mode: captureMode,
+    onResult: (result) => void applyFix(result),
+  });
   const capturing = voice.state === "listening" || voice.state === "working" || fixing;
   const micState: MicState =
     voice.state === "listening" ? "listening" : voice.state === "working" || fixing ? "working" : "idle";
   const showMic = editable && (!hydrated || voice.supported);
   const voiceProblem = voice.state === "error" ? t(voiceErrorKey(voice.error, captureMode)) : null;
   const next = NEXT_STATUS[order.status];
+  const shownNotice = capturing ? null : (notice ?? voiceProblem);
+  const resetVoice = voice.reset;
+  const dismissNotice = useCallback(() => {
+    setNotice(null);
+    resetVoice();
+  }, [resetVoice]);
+
+  // The notice is about the fix just spoken: it leaves after 10 s, or at once with its cross.
+  useEffect(() => {
+    if (shownNotice === null) return;
+    const timer = window.setTimeout(dismissNotice, NOTICE_MS);
+    return () => window.clearTimeout(timer);
+  }, [shownNotice, dismissNotice]);
 
   return (
     <BottomBar>
       <div className="flex flex-col gap-3">
         {capturing ? (
           <div className="rounded-control border border-rule bg-card px-4 py-3">
+            {voice.state === "listening" ? (
+              <ListeningStrip
+                label={t("home.stepListening")}
+                level={voice.level}
+                height={40}
+                className="mb-2"
+              />
+            ) : null}
             <p className="text-caption font-semibold text-ink-mute">{t("home.heardSoFar")}</p>
             <p
               aria-live="polite"
@@ -96,15 +129,24 @@ export function DraftBottomBar({
             ) : null}
           </div>
         ) : null}
-        {!capturing && (notice ?? voiceProblem) ? (
-          <Banner tone="warning" action={{ label: t("common.retry"), onClick: voice.start }}>
-            {notice ?? voiceProblem}
+        {shownNotice ? (
+          <Banner
+            tone="warning"
+            action={{ label: t("common.retry"), onClick: voice.start }}
+            onClose={dismissNotice}
+            closeLabel={t("common.close")}
+          >
+            {shownNotice}
           </Banner>
         ) : null}
 
         <div className="flex items-baseline justify-between gap-3 px-1">
           <span className="text-body font-medium text-ink-soft">{t("draft.total")}</span>
-          <span data-testid="draft-total" className="num text-total font-semibold text-ink">
+          {/* The double rule under a total, as an accountant closes a column in the ledger. */}
+          <span
+            data-testid="draft-total"
+            className="num border-b-[3px] border-double border-gold pb-0.5 text-total font-semibold text-ink"
+          >
             {formatRupees(shownTotalPaise)}
           </span>
         </div>
@@ -152,7 +194,7 @@ export function DraftBottomBar({
                 loading={advancing}
                 onClick={() => onAdvance(next)}
               >
-                {t(next === "confirmed" ? "flowCommon.markConfirmed" : "flowCommon.markPacked")}
+                {t("flowCommon.markPacked")}
               </Button>
             ) : null}
             <Button href={`/orders/${order.id}/bill`} variant="secondary" fullWidth>

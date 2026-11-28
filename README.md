@@ -95,7 +95,7 @@ npm run eval        # accuracy table below
 
 | Check                                                          | Result on 29 Nov 2026                                                                                  |
 | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Unit and integration tests (`npm test`)                        | 874 passed, 34 files                                                                                   |
+| Unit and integration tests (`npm test`)                        | 925 passed, 37 files                                                                                   |
 | Lint, type check, formatting                                   | Clean                                                                                                  |
 | End-to-end smoke test, no keys (`npm run test:e2e`)            | 6 of 6 passed against a production build                                                               |
 | Fresh clone, no `.env`, `docker compose up`                    | Image built from the Dockerfile starts healthy; `/` and `/api/health` answer; a pasted order is priced |

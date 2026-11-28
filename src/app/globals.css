@@ -2,8 +2,9 @@
 
 /*
  * "Bill book" design system.
- * The palette comes from an Indian bill book: paper, blue ballpoint ink, a red stamped serial
- * number and a yellow highlighter. Green is reserved for the one action that sends a bill.
+ * The palette comes from an Indian bill book bound like a red cloth ledger: paper, blue ballpoint
+ * ink, a red stamped serial number, a yellow highlighter and gold rule lines. Green is reserved for
+ * the one action that sends a bill.
  */
 @theme inline {
   --font-sans:
@@ -39,6 +40,14 @@
   --color-marker-deep: #f4d75e;
   --color-marker-ink: #6b4e00;
 
+  /*
+   * Ledger gold: the rule lines and corner marks of a red cloth bahi-khata. Decoration only (rules,
+   * dots, small marks). Never text: gold on paper is under 3:1.
+   */
+  --color-gold: #c8901a;
+  --color-gold-soft: #e6cf96;
+  --color-gold-wash: #fbf3dd;
+
   /* Send green: share only */
   --color-send: #128c4b;
   --color-send-deep: #0c6b38;
@@ -64,10 +73,109 @@
   --shadow-card: 0 1px 0 rgb(22 35 63 / 0.04), 0 1px 3px rgb(22 35 63 / 0.06);
   --shadow-float: 0 6px 20px rgb(22 35 63 / 0.14), 0 1px 4px rgb(22 35 63 / 0.08);
 
+  /* The mic floats a little above the paper: a tinted drop shadow in its own colour. */
+  --shadow-mic:
+    0 14px 28px -10px rgb(31 63 166 / 0.55), 0 3px 6px rgb(22 35 63 / 0.18),
+    inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -3px 0 rgb(0 0 0 / 0.16);
+  --shadow-mic-live:
+    0 14px 28px -10px rgb(194 47 47 / 0.55), 0 3px 6px rgb(22 35 63 / 0.18),
+    inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -3px 0 rgb(0 0 0 / 0.16);
+
   --ease-pen: cubic-bezier(0.22, 0.8, 0.26, 1);
+  /* A little overshoot, for the few "done" moments only (the stamp). */
+  --ease-thump: cubic-bezier(0.34, 1.56, 0.64, 1);
 
   --animate-line-in: line-in 320ms var(--ease-pen) both;
   --animate-pulse-ring: pulse-ring 1.6s ease-out infinite;
+  /* One ring leaves the idle mic every 5 s, in step with the ripple of the dot field behind it. */
+  --animate-mic-invite: mic-invite 5s ease-out infinite;
+  --animate-tap-hint: tap-hint 5s var(--ease-pen) infinite;
+  --animate-word-in: word-in 360ms var(--ease-pen) both;
+  --animate-stamp: stamp-thump 420ms var(--ease-thump) both;
+  --animate-kolam: kolam-draw 2.8s ease-in-out infinite;
+
+  @keyframes mic-invite {
+    0% {
+      transform: scale(1);
+      opacity: 0.55;
+    }
+    36%,
+    100% {
+      transform: scale(1.7);
+      opacity: 0;
+    }
+  }
+
+  /* A finger comes in, presses once and rests, once per mic ring. */
+  @keyframes tap-hint {
+    0%,
+    4% {
+      transform: translate(10px, 10px);
+      opacity: 0;
+    }
+    14% {
+      transform: translate(0, 0);
+      opacity: 1;
+    }
+    20% {
+      transform: translate(-3px, -3px) scale(0.9);
+    }
+    27% {
+      transform: translate(0, 0);
+    }
+    62% {
+      transform: translate(0, 0);
+      opacity: 1;
+    }
+    74%,
+    100% {
+      transform: translate(10px, 10px);
+      opacity: 0;
+    }
+  }
+
+  @keyframes word-in {
+    from {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* A rubber stamp coming down: large and faint, then pressed into the paper at its own tilt. */
+  @keyframes stamp-thump {
+    0% {
+      transform: rotate(-8deg) scale(2.3);
+      opacity: 0;
+    }
+    100% {
+      transform: rotate(-8deg) scale(1);
+      opacity: 1;
+    }
+  }
+
+  /* The kolam line draws itself round the dots, holds, then lifts. `pathLength` is 1. */
+  @keyframes kolam-draw {
+    0% {
+      stroke-dashoffset: 1;
+      opacity: 1;
+    }
+    68% {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+    88% {
+      stroke-dashoffset: 0;
+      opacity: 1;
+    }
+    100% {
+      stroke-dashoffset: 0;
+      opacity: 0;
+    }
+  }
 
   @keyframes line-in {
     from {
@@ -151,6 +259,17 @@
 @utility num {
   font-family: var(--font-inter), var(--font-inter-ext), system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
+}
+
+/* The mic's face: ink that is a little lighter at the top, as if lit from above. */
+@utility mic-face {
+  background-image: linear-gradient(180deg, #2f55cc 0%, var(--color-pen) 55%, var(--color-pen-deep) 100%);
+  box-shadow: var(--shadow-mic);
+}
+
+@utility mic-face-live {
+  background-image: linear-gradient(180deg, #d94a3f 0%, var(--color-stamp) 55%, var(--color-stamp-deep) 100%);
+  box-shadow: var(--shadow-mic-live);
 }
 
 /* Bottom padding that clears the gesture bar on phones. */

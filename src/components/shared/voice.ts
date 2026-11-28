@@ -31,6 +31,7 @@ export function micStateOf(voice: VoiceInput, busy: boolean): MicState {
 const VOICE_ERROR_KEYS: Record<VoiceError, MessageKey> = {
   not_supported: "voice.notSupported",
   mic_blocked: "voice.micBlocked",
+  speech_off: "voice.speechOff",
   nothing_heard: "voice.nothingHeard",
   failed: "errors.SPEECH_FAILED",
 };

@@ -99,6 +99,34 @@ describe("buildDraft", () => {
     expect(brief(await draftFor("rice 25 kilo", CURRY_POINT))).toEqual([[ID.rice, 25000, "kg", []]]);
   });
 
+  it("names an unknown item by its own words and takes the quantity said with it", () => {
+    const draft = buildDraft({
+      extract: result([line({ heard: "polukulu 1 kg", qty: null, unit: null })], {
+        unmatched: ["Palukul okati", "oil box"],
+      }),
+      ...ctx(),
+    });
+    expect(draft.map(({ heardText, qtyMilli, unit }) => ({ heardText, qtyMilli, unit }))).toEqual([
+      { heardText: "polukulu", qtyMilli: 1000, unit: "kg" },
+      { heardText: "Palukul", qtyMilli: 1000, unit: "piece" },
+      { heardText: "oil box", qtyMilli: 1000, unit: "piece" },
+    ]);
+  });
+
+  it("takes the quantity and unit of an unknown item together from its words", () => {
+    const draft = buildDraft({
+      extract: result([
+        line({ heard: "polukulu 500 ml", qty: 500, unit: null }),
+        line({ heard: "polukulu kilo", qty: 2, unit: null }),
+        line({ heard: "x".repeat(120), qty: 1, unit: null }),
+      ]),
+      ...ctx(),
+    });
+    expect(draft[0]).toMatchObject({ heardText: "polukulu", qtyMilli: 500, unit: "l" });
+    expect(draft[1]).toMatchObject({ heardText: "polukulu", qtyMilli: 2000, unit: "kg" });
+    expect(draft[2]?.heardText).toHaveLength(80);
+  });
+
   it("keeps unmatched and low-confidence words as unclear lines", () => {
     const draft = buildDraft({
       extract: result(
@@ -125,7 +153,7 @@ describe("buildDraft", () => {
       },
       {
         itemId: null,
-        heardText: "Palukul 2",
+        heardText: "Palukul",
         qtyMilli: 2000,
         unit: "piece",
         ratePaise: null,

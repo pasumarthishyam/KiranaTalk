@@ -88,6 +88,17 @@ describe("createOrder", () => {
     expect(read.suggestions[0]?.id).toBe(caterer);
   });
 
+  it("hears a buyer in another script than the name was saved in", async () => {
+    // The seed buyers are saved in Telugu script, with Hindi and English forms beside it.
+    const curryPoint = buyerIdByIndex(db, 0);
+    const english = await createOrder({ kind: "text", text: "Lakshmi Curry Point nundi, sugar 2 kg" }, db);
+    expect(english.order.buyer?.id).toBe(curryPoint);
+    expect(english.order.buyerSource).toBe("heard");
+    const hindi = await createOrder({ kind: "text", text: "लक्ष्मी करी पॉइंट से, चीनी 2 किलो" }, db);
+    expect(hindi.order.buyer?.id).toBe(curryPoint);
+    expect(hindi.order.buyerSource).toBe("heard");
+  });
+
   it('fills in the usual list for a spoken "same as yesterday" sample that names its buyer', async () => {
     const tiffin = buyerIdByIndex(db, 1);
     const result = await createOrder({ kind: "sample", sampleId: "tiffin-centre-same-as-yesterday" }, db);

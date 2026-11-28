@@ -3,11 +3,14 @@
  * A relative order ("same as yesterday, rice one, no meal maker") starts from the buyer's usual
  * list and applies the spoken lines as changes. The same item said twice keeps the last quantity,
  * except that an `add` with a quantity goes on top of the one already there ("rice one extra").
- * Unmatched or low-confidence words stay on the bill as `unclear` lines so the retailer sees them.
- * A price said for a line travels with it, also onto a usual row it overrides.
+ * Unmatched or low-confidence words stay on the bill as `unclear` lines so the retailer sees them,
+ * named by their own words without the quantity ("polukulu 1 kg" is 1 kg of "polukulu"), so they
+ * can be kept as said on the bill. A price said for a line travels with it, also onto a usual row
+ * it overrides.
  */
 import { qtyToMilli } from "@/lib/money";
-import { buildLine, qtyInUnit, type LineRequest } from "./line";
+import { buildLine, qtyInUnit, unknownRequest, type LineRequest } from "./line";
+import { withoutPriceWords } from "./order-prices";
 import { usualFor, type DraftContext } from "./pricing";
 import { MIN_MATCH_CONFIDENCE, type DraftLine, type ExtractResult, type Unit } from "./types";
 
@@ -67,15 +70,9 @@ export function buildDraft(input: BuildDraftInput): DraftLine[] {
       : {};
     if (itemId === null) {
       if (line.action !== "remove") {
-        requests.push({
-          itemId: null,
-          heard: line.heard,
-          qtyMilli,
-          unit: line.unit,
-          confidence: line.confidence,
-          fromUsual: false,
-          ...own,
-        });
+        // Named by its own words: a price said with it is on the line, not in the name.
+        const words = line.price ? withoutPriceWords(line.heard, line.price.paise) : line.heard;
+        requests.push({ ...unknownRequest(words, qtyMilli, line.unit, line.confidence), ...own });
       }
       continue;
     }
@@ -120,7 +117,8 @@ export function buildDraft(input: BuildDraftInput): DraftLine[] {
   }
 
   for (const heard of extract.unmatched) {
-    requests.push({ itemId: null, heard, qtyMilli: 1000, unit: null, confidence: 0, fromUsual: false });
+    const request = unknownRequest(heard, null, null, 0);
+    requests.push({ ...request, qtyMilli: request.qtyMilli ?? 1000 });
   }
 
   return requests.map((request, position) => buildLine(request, input, position));

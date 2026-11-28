@@ -129,7 +129,7 @@ function DraftScreen({ initialOrder, initialSuggestions, captureMode, arrive }: 
   const [suggestions, setSuggestions] = useState(initialSuggestions);
   const [buyerSheet, setBuyerSheet] = useState<"pick" | "new" | null>(null);
   const [pendingBuyer, setPendingBuyer] = useState<BuyerPending>(null);
-  // Read once: after arrival the URL loses `new=1` and the page re-renders with arrive=false.
+  // Read once: after arrival the URL loses `new=1`, so a reload does not play the arrival again.
   const [arrived] = useState(arrive);
   const [arriving, setArriving] = useState(arrive);
   const [marks, setMarks] = useState<{ ids: Set<number>; mark: RowMark }>({ ids: new Set(), mark: null });
@@ -158,10 +158,14 @@ function DraftScreen({ initialOrder, initialSuggestions, captureMode, arrive }: 
     if (!arrived) return;
     const timer = window.setTimeout(() => {
       setArriving(false);
-      router.replace(`/orders/${initialOrder.id}`, { scroll: false });
+      // Only the address changes. A router navigation here would cancel one already under way:
+      // Share bill tapped in the first half second of a one-line draft never reached the bill.
+      if (window.location.pathname === `/orders/${initialOrder.id}`) {
+        window.history.replaceState(null, "", `/orders/${initialOrder.id}`);
+      }
     }, arrivalMs + 120);
     return () => window.clearTimeout(timer);
-  }, [arrived, arrivalMs, initialOrder.id, router]);
+  }, [arrived, arrivalMs, initialOrder.id]);
 
   useEffect(() => () => window.clearTimeout(flashTimer.current), []);
 
@@ -206,7 +210,7 @@ function DraftScreen({ initialOrder, initialSuggestions, captureMode, arrive }: 
       startSharing(() => router.push(`/orders/${order.id}/bill`));
       return;
     }
-    const blocking = order.lines.find((line) => line.itemId === null || line.ratePaise === null);
+    const blocking = order.lines.find((line) => line.ratePaise === null);
     if (!blocking) {
       toast.show(t("draft.noLines"), { tone: "error" });
       return;
@@ -214,7 +218,7 @@ function DraftScreen({ initialOrder, initialSuggestions, captureMode, arrive }: 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     rows.current.get(blocking.id)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
     flash([blocking.id], "attention");
-    toast.show(blocking.itemId === null ? t("draft.needItems") : t("errors.RATE_MISSING"), { tone: "error" });
+    toast.show(t("errors.RATE_MISSING"), { tone: "error" });
   };
 
   /** A buyer was put on the order or taken off it: the server re-prices the lines for them. */
@@ -371,6 +375,7 @@ function DraftScreen({ initialOrder, initialSuggestions, captureMode, arrive }: 
                     else rows.current.delete(line.id);
                   }}
                   line={line}
+                  listLang={order.language}
                   onOpen={editable ? () => openSheet({ mode: "edit", line }) : undefined}
                   mark={marks.ids.has(line.id) ? marks.mark : null}
                   arrivalDelayMs={arriving ? index * LINE_GAP_MS : null}
@@ -395,6 +400,7 @@ function DraftScreen({ initialOrder, initialSuggestions, captureMode, arrive }: 
           onOpenChange={(open) => (open ? undefined : closeSheet())}
           target={sheet.target}
           order={order}
+          voiceMode={captureMode}
           onSaved={onSaved}
         />
       ) : null}

@@ -1,6 +1,7 @@
 import { asc, eq } from "drizzle-orm";
 import { getDb, type Db } from "@/db/client";
 import { shops, type ShopRow } from "@/db/schema";
+import { localName } from "@/engine";
 import type { Lang } from "@/engine/types";
 import type { ShopDTO, StatusDTO } from "@/lib/api-types";
 import { getEnv, type Env } from "@/lib/env";
@@ -13,8 +14,15 @@ export function getShop(db: Db = getDb()): ShopRow {
   return shop;
 }
 
+/** The shop for the screens: its name is in the shop's own language (the one the app is set to). */
 export function toShopDTO(shop: ShopRow): ShopDTO {
-  return { id: shop.id, name: shop.name, phone: shop.phone, language: shop.language, isDemo: shop.isDemo };
+  return {
+    id: shop.id,
+    name: localName(shop, shop.language),
+    phone: shop.phone,
+    language: shop.language,
+    isDemo: shop.isDemo,
+  };
 }
 
 export function updateShop(
@@ -22,7 +30,10 @@ export function updateShop(
   db: Db = getDb(),
 ): ShopRow {
   const shop = getShop(db);
-  const updated = db.update(shops).set(patch).where(eq(shops.id, shop.id)).returning().get();
+  // A newly typed name replaces the proofread forms of the old one.
+  const renamed = patch.name !== undefined && patch.name !== shop.name;
+  const set = renamed ? { ...patch, nameTe: null, nameHi: null, nameEn: null } : patch;
+  const updated = db.update(shops).set(set).where(eq(shops.id, shop.id)).returning().get();
   return updated ?? shop;
 }
 

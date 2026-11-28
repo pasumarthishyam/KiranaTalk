@@ -7,7 +7,9 @@ import {
   Banner,
   Button,
   Card,
+  DotField,
   EmptyState,
+  ListeningStrip,
   MicButton,
   SectionLabel,
   type BannerAction,
@@ -20,6 +22,7 @@ import type { SampleDTO } from "@/lib/api-types";
 import type { ErrorCode } from "@/lib/errors";
 import { formatClock } from "@/voice/helpers";
 import { useVoiceInput, type VoiceError, type VoiceMode, type VoiceResult } from "@/voice/use-voice-input";
+import { HomeDemo } from "./home-demo";
 import { PasteSheet } from "./paste-sheet";
 import { SamplesSheet } from "./samples-sheet";
 import { useHydrated } from "./use-hydrated";
@@ -212,24 +215,36 @@ export function HomeCapture({
     <div className="flex flex-1 flex-col gap-6">
       {demoMode && !capturing ? <Banner tone="info">{t("demo.banner")}</Banner> : null}
 
-      <div className="flex flex-col items-center text-center">
+      <div className="relative flex flex-col items-center text-center">
+        {/*
+         * The dots fan out from the mic's centre: 32 px of margin plus half of its 96 px, plus the
+         * 16 px the field reaches above the hero. It runs to the screen's edges, behind everything.
+         */}
+        <DotField
+          mode={voice.state === "listening" ? "listening" : micState === "idle" ? "idle" : "rest"}
+          level={voice.level}
+          centerY={96}
+          className="absolute -inset-x-4 -top-4 h-56 w-[calc(100%+2rem)]"
+        />
         <MicButton
           size="hero"
           showLabel={false}
+          hint={!hasOrders}
+          className="relative"
           state={micState}
           level={voice.level}
           seconds={voice.seconds}
           onPress={() => (voice.state === "listening" ? voice.stop() : voice.start())}
           labels={{ idle: t("home.sayOrder"), listening: t("voice.tapToStop"), working: t("voice.working") }}
         />
-        <p aria-hidden className="-mt-3 text-title font-semibold text-ink">
+        <p aria-hidden className="relative -mt-3 text-title font-semibold text-ink">
           {voice.state === "listening"
             ? t("voice.tapToStop")
             : voice.state === "working"
               ? t("voice.working")
               : t("home.sayOrder")}
         </p>
-        <p aria-hidden className="mt-1 min-h-6 text-caption text-ink-mute">
+        <p aria-hidden className="relative mt-1 min-h-6 text-caption text-ink-mute">
           {voice.state === "listening" ? (
             <span className="num inline-flex items-center gap-1.5 text-body font-semibold text-stamp">
               <span className="size-2 rounded-full bg-stamp" />
@@ -258,7 +273,11 @@ export function HomeCapture({
             <SectionLabel>
               <span id={`${ids}-heard`}>{t("home.heardSoFar")}</span>
             </SectionLabel>
-            <Card padded className="min-h-32">
+            <Card padded className="flex min-h-32 flex-col gap-3">
+              {/* The live wave: proof that the mic is open and hearing, even before any word shows. */}
+              {voice.state === "listening" ? (
+                <ListeningStrip label={t("home.stepListening")} level={voice.level} />
+              ) : null}
               <p
                 aria-live="polite"
                 className={voice.interimText ? "break-words text-item text-ink" : "text-body text-ink-mute"}
@@ -276,6 +295,8 @@ export function HomeCapture({
         </section>
       ) : (
         <>
+          {/* Until the day's first order, show what speaking an order does. */}
+          {hasOrders ? null : <HomeDemo />}
           <div className="flex flex-col gap-3">
             <div className="grid grid-cols-3 gap-3">
               <Tile
@@ -296,7 +317,12 @@ export function HomeCapture({
               aria-hidden
             />
             {notice ? (
-              <Banner tone="error" action={notice.action}>
+              <Banner
+                tone="error"
+                action={notice.action}
+                onClose={() => setNotice(null)}
+                closeLabel={t("common.close")}
+              >
                 {notice.message}
               </Banner>
             ) : null}
@@ -348,9 +374,11 @@ function Tile({ icon: Icon, label, onClick }: { icon: LucideIcon; label: string;
     <button
       type="button"
       onClick={onClick}
-      className="flex min-h-[76px] cursor-pointer flex-col items-center justify-start gap-1.5 rounded-card border border-rule bg-card px-2 pt-3.5 pb-3 text-center shadow-card transition-[background-color,scale] duration-150 ease-pen hover:bg-paper active:scale-[0.98] active:bg-paper-deep"
+      className="flex min-h-[88px] cursor-pointer flex-col items-center justify-start gap-2 rounded-card border border-rule bg-card px-2 pt-3 pb-3 text-center shadow-card transition-[background-color,scale] duration-150 ease-pen hover:bg-paper active:scale-[0.98] active:bg-paper-deep"
     >
-      <Icon size={24} strokeWidth={2} aria-hidden className="text-pen" />
+      <span className="flex size-10 items-center justify-center rounded-full bg-pen-wash text-pen">
+        <Icon size={22} strokeWidth={2} aria-hidden />
+      </span>
       <span className="text-body font-semibold text-ink">{label}</span>
     </button>
   );

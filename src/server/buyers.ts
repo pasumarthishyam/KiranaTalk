@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, inArray, max } from "drizzle-orm";
 import { getDb, type Db } from "@/db/client";
 import { buyerItems, buyers, orders, type BuyerItemRow } from "@/db/schema";
-import { buildDraft, displayName } from "@/engine";
+import { buildDraft, displayName, localName } from "@/engine";
 import type { BuyerContext, ExtractResult, UsualItem } from "@/engine/types";
 import type { BuyerDTO, BuyerRefDTO, OrderDTO } from "@/lib/api-types";
 import { getEnv } from "@/lib/env";
@@ -55,6 +55,9 @@ export function listBuyers(db: Db = getDb()): BuyerRefDTO[] {
     .select({
       id: buyers.id,
       name: buyers.name,
+      nameTe: buyers.nameTe,
+      nameHi: buyers.nameHi,
+      nameEn: buyers.nameEn,
       createdAt: buyers.createdAt,
       lastOrder: max(orders.createdAt),
     })
@@ -64,6 +67,7 @@ export function listBuyers(db: Db = getDb()): BuyerRefDTO[] {
     .groupBy(buyers.id)
     .all();
   return rows
+    .map((row) => ({ ...row, name: localName(row, shop.language) }))
     .sort(
       (a, b) =>
         (b.lastOrder ?? 0) - (a.lastOrder ?? 0) || b.createdAt - a.createdAt || a.name.localeCompare(b.name),
@@ -75,11 +79,8 @@ export function createBuyer(name: string, db: Db = getDb()): BuyerRefDTO {
   const shop = getShop(db);
   const trimmed = name.trim();
   if (trimmed === "") throw new AppError("INVALID_INPUT", "A buyer needs a name.");
-  return db
-    .insert(buyers)
-    .values({ shopId: shop.id, name: trimmed })
-    .returning({ id: buyers.id, name: buyers.name })
-    .get();
+  const row = db.insert(buyers).values({ shopId: shop.id, name: trimmed }).returning().get();
+  return { id: row.id, name: localName(row, shop.language) };
 }
 
 export function getBuyer(buyerId: number, db: Db = getDb()): BuyerDTO {
@@ -103,12 +104,21 @@ export function getBuyer(buyerId: number, db: Db = getDb()): BuyerDTO {
     .where(eq(orders.buyerId, buyerId))
     .orderBy(...newestFirst())
     .all();
-  return { id: buyer.id, name: buyer.name, usual, orders: toOrderSummaries(orderRows, db) };
+  return {
+    id: buyer.id,
+    name: localName(buyer, shop.language),
+    usual,
+    orders: toOrderSummaries(orderRows, db),
+  };
 }
 
 export function buyerContext(buyerId: number, db: Db = getDb()): BuyerContext {
   const buyer = getBuyerRow(buyerId, db);
-  return { buyerId: buyer.id, name: buyer.name, usual: usualRows([buyer.id], db).map(toUsualItem) };
+  return {
+    buyerId: buyer.id,
+    name: localName(buyer, getShop(db).language),
+    usual: usualRows([buyer.id], db).map(toUsualItem),
+  };
 }
 
 export function allBuyerContexts(db: Db = getDb()): BuyerContext[] {
@@ -120,7 +130,7 @@ export function allBuyerContexts(db: Db = getDb()): BuyerContext[] {
   );
   return rows.map((row) => ({
     buyerId: row.id,
-    name: row.name,
+    name: localName(row, shop.language),
     usual: usual.filter((u) => u.buyerId === row.id).map(toUsualItem),
   }));
 }
@@ -175,6 +185,8 @@ export function repeatLastOrder(buyerId: number, db: Db = getDb()): OrderDTO {
       transcript: null,
       extract,
       lines,
+      // The buyer's last bill was in the language they order in; the repeat is written in it too.
+      language: last?.language ?? null,
       speechProvider: "none",
       understandingProvider: "rules",
       processingMs: Date.now() - started,

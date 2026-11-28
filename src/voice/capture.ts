@@ -17,7 +17,12 @@ import {
 
 export type VoiceMode = "browser" | "record";
 export type VoiceState = "idle" | "listening" | "working" | "error";
-export type VoiceError = "not_supported" | "mic_blocked" | "nothing_heard" | "failed";
+/**
+ * `mic_blocked`: the site may not use the microphone. `speech_off`: the microphone is allowed but
+ * the browser's own voice typing refuses to run (Android without Google voice typing, Brave, some
+ * Edge setups); recording for the speech provider still works there.
+ */
+export type VoiceError = "not_supported" | "mic_blocked" | "speech_off" | "nothing_heard" | "failed";
 export type VoiceResult =
   { kind: "transcript"; text: string } | { kind: "audio"; blob: Blob; mimeType: string; durationMs: number };
 
@@ -66,6 +71,20 @@ export function isCaptureSupported(mode: VoiceMode): boolean {
  */
 export function isInsecureContext(): boolean {
   return typeof window !== "undefined" && !window.isSecureContext;
+}
+
+/**
+ * The site's microphone permission ("granted", "denied", "prompt"), or null where the browser
+ * cannot say. Speech recognition reports "not-allowed" for its own reasons too, so this tells a
+ * blocked microphone apart from voice typing that is switched off.
+ */
+export async function micPermission(): Promise<PermissionState | null> {
+  try {
+    const status = await navigator.permissions.query({ name: "microphone" as PermissionName });
+    return status.state;
+  } catch {
+    return null;
+  }
 }
 
 function stopTracks(stream: MediaStream | null): void {
@@ -269,7 +288,7 @@ export function startBrowserSession(langTag: string, events: CaptureEvents): Cap
     if (finished) return;
     const text = joinSegments(committed, sessionFinal || sessionInterim);
     teardown();
-    if (text && fatal !== "mic_blocked" && fatal !== "not_supported") {
+    if (text && fatal !== "mic_blocked" && fatal !== "speech_off" && fatal !== "not_supported") {
       events.onDone({ kind: "transcript", text });
     } else {
       events.onFail(fatal ?? "nothing_heard");
@@ -302,8 +321,11 @@ export function startBrowserSession(langTag: string, events: CaptureEvents): Cap
         case "aborted":
           return;
         case "not-allowed":
-        case "service-not-allowed":
+          // Also sent when the mic is allowed but the speech service is not; the hook checks.
           fatal = "mic_blocked";
+          return;
+        case "service-not-allowed":
+          fatal = "speech_off";
           return;
         case "audio-capture":
           // The meter's stream may be holding the microphone on some phones: give it up and retry.

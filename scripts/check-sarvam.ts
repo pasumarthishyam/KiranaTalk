@@ -1,7 +1,10 @@
 /**
  * One real speech-to-text call through the app's own Sarvam provider, to confirm the key works.
  *
- *   npm run check:sarvam -- <audio file> [te|hi|en] [keyterm,keyterm,...]
+ *   npm run check:sarvam -- <audio file> [te|hi|en|auto] [keyterm,keyterm,...]
+ *
+ * `auto` asks Sarvam to detect the language, as the app does for a new order; the language it
+ * heard is printed.
  *
  * Reads SARVAM_API_KEY from the environment or `.env`. The key is never printed. Each run spends
  * a little Sarvam credit (about 17 paise for a 20-second clip).
@@ -14,8 +17,8 @@ import { selectSpeechProvider } from "@/speech";
 
 async function main(): Promise<void> {
   const [file, langArg = "te", keytermsArg = ""] = process.argv.slice(2);
-  if (!file || !isLang(langArg)) {
-    console.error("Usage: npm run check:sarvam -- <audio file> [te|hi|en] [keyterm,keyterm,...]");
+  if (!file || !(isLang(langArg) || langArg === "auto")) {
+    console.error("Usage: npm run check:sarvam -- <audio file> [te|hi|en|auto] [keyterm,keyterm,...]");
     process.exitCode = 1;
     return;
   }
@@ -34,11 +37,13 @@ async function main(): Promise<void> {
     .filter(Boolean);
 
   const started = performance.now();
-  const { text } = await provider.transcribe(path.resolve(file), { lang: langArg, keyterms });
+  const { text, lang } = await provider.transcribe(path.resolve(file), { lang: langArg, keyterms });
   const seconds = ((performance.now() - started) / 1000).toFixed(1);
 
   console.log(`provider:   ${provider.name} (mode ${env.sarvamMode})`);
-  console.log(`language:   ${langArg}`);
+  console.log(
+    `language:   ${langArg}${langArg === "auto" ? ` (heard: ${lang ?? "not one of te, hi, en"})` : ""}`,
+  );
   console.log(`took:       ${seconds} s`);
   console.log(`transcript: ${text}`);
 }

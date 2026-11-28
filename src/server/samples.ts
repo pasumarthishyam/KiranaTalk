@@ -1,10 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
+import { and, eq } from "drizzle-orm";
 import { getDb, type Db } from "@/db/client";
+import { buyers } from "@/db/schema";
 import { loadSeedBuyers, loadSeedSamples, seedDir, type SeedSample } from "@/db/seed-data";
 import type { SampleDTO } from "@/lib/api-types";
 import { AppError } from "@/lib/errors";
-import { listBuyers } from "./buyers";
 import { getShop } from "./shop";
 
 /** The four sample orders from `seed/samples/samples.json` (spec 12). */
@@ -44,7 +45,12 @@ export function sampleBuyerId(sample: SeedSample, db: Db = getDb()): number | nu
   if (!sample.buyer) return null;
   const seedBuyer = loadSeedBuyers().find((buyer) => buyer.key === sample.buyer);
   if (!seedBuyer) return null;
-  return listBuyers(db).find((buyer) => buyer.name === seedBuyer.name)?.id ?? null;
+  const row = db
+    .select({ id: buyers.id })
+    .from(buyers)
+    .where(and(eq(buyers.shopId, getShop(db).id), eq(buyers.name, seedBuyer.name)))
+    .get();
+  return row?.id ?? null;
 }
 
 /** The sample an order was made from, recognised by its stored transcript. */

@@ -1,6 +1,6 @@
 "use client";
 
-import { Card, ProgressSteps, SectionLabel, type StepState } from "@/components/ui";
+import { Card, Kolam, ProgressSteps, SectionLabel, type StepState } from "@/components/ui";
 import { useT } from "@/i18n/client";
 
 interface WorkingPanelProps {
@@ -29,7 +29,11 @@ export function WorkingPanel({ heard, step }: WorkingPanelProps) {
         </div>
       ) : null}
       <div className="px-1">
-        <p className="mb-4 text-title font-semibold text-ink">{t("home.workingLabel")}</p>
+        {/* The kolam line drawing itself is the "being written" mark; the steps say how far it is. */}
+        <div className="mb-4 flex items-center gap-4">
+          <Kolam size={64} />
+          <p className="text-title font-semibold text-ink">{t("home.workingLabel")}</p>
+        </div>
         <ProgressSteps steps={labels.map((label, index) => ({ label, state: stateOf(index) }))} />
       </div>
       <p className="sr-only" role="status" aria-live="polite">

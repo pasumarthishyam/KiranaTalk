@@ -13,12 +13,15 @@ export interface HeaderProps {
   className?: string;
 }
 
-/** The sticky top bar of a screen: opaque paper, so content never shows through it. */
+/**
+ * The sticky top bar of a screen: opaque paper, so content never shows through it, closed below by
+ * a double gold rule like the head of a ledger page.
+ */
 export function Header({ title, subtitle, leading, actions, className }: HeaderProps) {
   return (
     <header
       className={cx(
-        "sticky top-0 z-30 flex min-h-16 items-center gap-1 border-b border-rule bg-paper py-2 pr-2 lg:rounded-t-[13px]",
+        "sticky top-0 z-30 flex min-h-16 items-center gap-1 border-b-[3px] border-double border-gold-soft bg-paper py-2 pr-2 lg:rounded-t-[13px]",
         leading ? "pl-1" : "pl-4",
         className,
       )}

@@ -8,7 +8,7 @@ exports[`orders with no price stay as recorded > Palukul 2 / Sealar / Mtr 1 / ri
     "flags": [
       "unclear",
     ],
-    "heardText": "Palukul 2",
+    "heardText": "Palukul",
     "itemId": null,
     "position": 0,
     "qtyMilli": 2000,
@@ -22,7 +22,7 @@ exports[`orders with no price stay as recorded > Palukul 2 / Sealar / Mtr 1 / ri
     "flags": [
       "unclear",
     ],
-    "heardText": "Mtr 1",
+    "heardText": "Mtr",
     "itemId": null,
     "position": 1,
     "qtyMilli": 1000,
@@ -67,7 +67,7 @@ exports[`orders with no price stay as recorded > Palukul 2 / Sealar / Mtr 1 / ri
     "flags": [
       "unclear",
     ],
-    "heardText": "Palukul 2",
+    "heardText": "Palukul",
     "itemId": null,
     "position": 0,
     "qtyMilli": 2000,
@@ -81,7 +81,7 @@ exports[`orders with no price stay as recorded > Palukul 2 / Sealar / Mtr 1 / ri
     "flags": [
       "unclear",
     ],
-    "heardText": "Mtr 1",
+    "heardText": "Mtr",
     "itemId": null,
     "position": 1,
     "qtyMilli": 1000,
@@ -128,7 +128,7 @@ exports[`orders with no price stay as recorded > Palukul 2 / Sealar / Mtr 1 / ri
     "flags": [
       "unclear",
     ],
-    "heardText": "Palukul 2",
+    "heardText": "Palukul",
     "itemId": null,
     "position": 0,
     "qtyMilli": 2000,
@@ -142,7 +142,7 @@ exports[`orders with no price stay as recorded > Palukul 2 / Sealar / Mtr 1 / ri
     "flags": [
       "unclear",
     ],
-    "heardText": "Mtr 1",
+    "heardText": "Mtr",
     "itemId": null,
     "position": 1,
     "qtyMilli": 1000,
@@ -3618,7 +3618,7 @@ exports[`orders with no price stay as recorded > నమస్తే అన్న
     "flags": [
       "unclear",
     ],
-    "heardText": "కారం రెండు కిలోలు",
+    "heardText": "కారం",
     "itemId": null,
     "position": 7,
     "qtyMilli": 2000,
@@ -3682,7 +3682,7 @@ exports[`orders with no price stay as recorded > నమస్తే అన్న
     "flags": [
       "unclear",
     ],
-    "heardText": "అల్లం వెల్లుల్లి పేస్ట్ 2 కిలోలు",
+    "heardText": "అల్లం వెల్లుల్లి పేస్ట్",
     "itemId": null,
     "position": 12,
     "qtyMilli": 2000,
@@ -3800,7 +3800,7 @@ exports[`orders with no price stay as recorded > నమస్తే అన్న
     "flags": [
       "unclear",
     ],
-    "heardText": "కారం రెండు కిలోలు",
+    "heardText": "కారం",
     "itemId": null,
     "position": 7,
     "qtyMilli": 2000,
@@ -3865,7 +3865,7 @@ exports[`orders with no price stay as recorded > నమస్తే అన్న
     "flags": [
       "unclear",
     ],
-    "heardText": "అల్లం వెల్లుల్లి పేస్ట్ 2 కిలోలు",
+    "heardText": "అల్లం వెల్లుల్లి పేస్ట్",
     "itemId": null,
     "position": 12,
     "qtyMilli": 2000,
@@ -3982,7 +3982,7 @@ exports[`orders with no price stay as recorded > నమస్తే అన్న
     "flags": [
       "unclear",
     ],
-    "heardText": "కారం రెండు కిలోలు",
+    "heardText": "కారం",
     "itemId": null,
     "position": 7,
     "qtyMilli": 2000,
@@ -4046,7 +4046,7 @@ exports[`orders with no price stay as recorded > నమస్తే అన్న
     "flags": [
       "unclear",
     ],
-    "heardText": "అల్లం వెల్లుల్లి పేస్ట్ 2 కిలోలు",
+    "heardText": "అల్లం వెల్లుల్లి పేస్ట్",
     "itemId": null,
     "position": 12,
     "qtyMilli": 2000,
@@ -4472,7 +4472,7 @@ exports[`orders with no price stay as recorded > హలో అన్నా, వ�
     "flags": [
       "unclear",
     ],
-    "heardText": "అటుకులు 5 కిలోలు extra కలపండి",
+    "heardText": "అటుకులు extra కలపండి",
     "itemId": null,
     "position": 5,
     "qtyMilli": 5000,
@@ -4587,7 +4587,7 @@ exports[`orders with no price stay as recorded > హలో అన్నా, వ�
     "flags": [
       "unclear",
     ],
-    "heardText": "అటుకులు 5 కిలోలు extra కలపండి",
+    "heardText": "అటుకులు extra కలపండి",
     "itemId": null,
     "position": 8,
     "qtyMilli": 5000,
@@ -4618,7 +4618,7 @@ exports[`orders with no price stay as recorded > హలో అన్నా, వ�
     "flags": [
       "unclear",
     ],
-    "heardText": "అటుకులు 5 కిలోలు extra కలపండి",
+    "heardText": "అటుకులు extra కలపండి",
     "itemId": null,
     "position": 1,
     "qtyMilli": 5000,
@@ -4700,7 +4700,7 @@ exports[`orders with no price stay as recorded > హలో, చెప్పం�
     "flags": [
       "unclear",
     ],
-    "heardText": "జీడిపప్పు ఒక కిలో",
+    "heardText": "జీడిపప్పు",
     "itemId": null,
     "position": 3,
     "qtyMilli": 1000,
@@ -4714,7 +4714,7 @@ exports[`orders with no price stay as recorded > హలో, చెప్పం�
     "flags": [
       "unclear",
     ],
-    "heardText": "కిస్మిస్ అర కిలో",
+    "heardText": "కిస్మిస్",
     "itemId": null,
     "position": 4,
     "qtyMilli": 500,
@@ -4742,7 +4742,7 @@ exports[`orders with no price stay as recorded > హలో, చెప్పం�
     "flags": [
       "unclear",
     ],
-    "heardText": "ఉల్లిపాయలు 20 కిలోలు",
+    "heardText": "ఉల్లిపాయలు",
     "itemId": null,
     "position": 6,
     "qtyMilli": 20000,
@@ -4756,7 +4756,7 @@ exports[`orders with no price stay as recorded > హలో, చెప్పం�
     "flags": [
       "unclear",
     ],
-    "heardText": "ఉల్లిపాయలు 30 కిలోలు",
+    "heardText": "ఉల్లిపాయలు",
     "itemId": null,
     "position": 7,
     "qtyMilli": 30000,
@@ -4813,7 +4813,7 @@ exports[`orders with no price stay as recorded > హలో, చెప్పం�
     "flags": [
       "unclear",
     ],
-    "heardText": "జీడిపప్పు ఒక కిలో",
+    "heardText": "జీడిపప్పు",
     "itemId": null,
     "position": 3,
     "qtyMilli": 1000,
@@ -4827,7 +4827,7 @@ exports[`orders with no price stay as recorded > హలో, చెప్పం�
     "flags": [
       "unclear",
     ],
-    "heardText": "కిస్మిస్ అర కిలో",
+    "heardText": "కిస్మిస్",
     "itemId": null,
     "position": 4,
     "qtyMilli": 500,
@@ -4855,7 +4855,7 @@ exports[`orders with no price stay as recorded > హలో, చెప్పం�
     "flags": [
       "unclear",
     ],
-    "heardText": "ఉల్లిపాయలు 20 కిలోలు",
+    "heardText": "ఉల్లిపాయలు",
     "itemId": null,
     "position": 6,
     "qtyMilli": 20000,
@@ -4869,7 +4869,7 @@ exports[`orders with no price stay as recorded > హలో, చెప్పం�
     "flags": [
       "unclear",
     ],
-    "heardText": "ఉల్లిపాయలు 30 కిలోలు",
+    "heardText": "ఉల్లిపాయలు",
     "itemId": null,
     "position": 7,
     "qtyMilli": 30000,
@@ -4924,7 +4924,7 @@ exports[`orders with no price stay as recorded > హలో, చెప్పం�
     "flags": [
       "unclear",
     ],
-    "heardText": "జీడిపప్పు ఒక కిలో",
+    "heardText": "జీడిపప్పు",
     "itemId": null,
     "position": 3,
     "qtyMilli": 1000,
@@ -4938,7 +4938,7 @@ exports[`orders with no price stay as recorded > హలో, చెప్పం�
     "flags": [
       "unclear",
     ],
-    "heardText": "కిస్మిస్ అర కిలో",
+    "heardText": "కిస్మిస్",
     "itemId": null,
     "position": 4,
     "qtyMilli": 500,
@@ -4966,7 +4966,7 @@ exports[`orders with no price stay as recorded > హలో, చెప్పం�
     "flags": [
       "unclear",
     ],
-    "heardText": "ఉల్లిపాయలు 20 కిలోలు",
+    "heardText": "ఉల్లిపాయలు",
     "itemId": null,
     "position": 6,
     "qtyMilli": 20000,
@@ -4980,7 +4980,7 @@ exports[`orders with no price stay as recorded > హలో, చెప్పం�
     "flags": [
       "unclear",
     ],
-    "heardText": "ఉల్లిపాయలు 30 కిలోలు",
+    "heardText": "ఉల్లిపాయలు",
     "itemId": null,
     "position": 7,
     "qtyMilli": 30000,

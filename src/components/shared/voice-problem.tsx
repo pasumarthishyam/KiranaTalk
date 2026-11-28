@@ -19,7 +19,7 @@ interface VoiceProblemProps {
 /** Why the mic gave nothing, with the next step: speak again, or type. */
 export function VoiceProblem({ error, mode, onTypeInstead, onRetry, className }: VoiceProblemProps) {
   const t = useT();
-  const cannotSpeak = error === "not_supported" || error === "mic_blocked";
+  const cannotSpeak = error === "not_supported" || error === "mic_blocked" || error === "speech_off";
   const action =
     cannotSpeak && onTypeInstead
       ? { label: t("voice.typeInstead"), onClick: onTypeInstead }

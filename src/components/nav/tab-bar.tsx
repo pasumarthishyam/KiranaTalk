@@ -36,11 +36,15 @@ export function TabBar({ active }: { active: TabId }) {
                 href={tab.href}
                 aria-current={isActive ? "page" : undefined}
                 className={[
-                  "flex min-h-16 flex-col items-center justify-center gap-1 px-1 py-2",
+                  "relative flex min-h-16 flex-col items-center justify-center gap-1 px-1 py-2",
                   "text-caption transition-colors active:bg-pen-wash",
                   isActive ? "text-pen font-semibold" : "text-ink-mute font-medium",
                 ].join(" ")}
               >
+                {/* The open tab is marked like a ledger's page tab: a short ink bar on the top edge. */}
+                {isActive ? (
+                  <span aria-hidden="true" className="bg-pen absolute top-0 h-[3px] w-10 rounded-b-full" />
+                ) : null}
                 <Icon aria-hidden="true" size={24} strokeWidth={isActive ? 2.25 : 1.75} />
                 <span className="leading-snug">{t(tab.label)}</span>
               </Link>

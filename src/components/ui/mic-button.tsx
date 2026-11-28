@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Mic, Square } from "lucide-react";
+import { Mic, Pointer, Square } from "lucide-react";
 import { formatClock } from "@/voice/helpers";
 import { cx } from "./cx";
 import { Spinner } from "./spinner";
@@ -31,6 +31,11 @@ export interface MicButtonProps {
   size?: MicSize;
   /** Show the label and timer as text. Default: true for hero, false for compact. */
   showLabel?: boolean;
+  /**
+   * While idle, a finger comes in and presses the mic once every few seconds. For a first-time
+   * user who has not made an order yet; leave off once he has.
+   */
+  hint?: boolean;
   className?: string;
 }
 
@@ -40,8 +45,9 @@ const SIZES = {
 } as const;
 
 /**
- * The hero control. Idle: pen blue with a mic. Listening: stamp red with a stop square, a ring that
- * swells with the voice, a gentle pulse and a running clock. Working: a spinner. Tap, not hold.
+ * The hero control. Idle: pen blue with a mic, and one ring that leaves it every few seconds as an
+ * invitation to tap. Listening: stamp red with a stop square, a ring that swells with the voice, a
+ * gentle pulse and a running clock. Working: a spinner. Tap, not hold.
  */
 export function MicButton({
   state,
@@ -51,6 +57,7 @@ export function MicButton({
   labels,
   size = "hero",
   showLabel,
+  hint = false,
   className,
 }: MicButtonProps) {
   const reduceMotion = useReducedMotion() ?? false;
@@ -101,6 +108,12 @@ export function MicButton({
       {listening ? (
         <span aria-hidden className="pointer-events-none absolute inset-0 animate-pulse-ring rounded-full" />
       ) : null}
+      {state === "idle" ? (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 rounded-full border-2 border-pen opacity-0 motion-safe:animate-mic-invite"
+        />
+      ) : null}
       <button
         type="button"
         onClick={() => {
@@ -117,9 +130,9 @@ export function MicButton({
           disabled && "cursor-not-allowed border-rule-strong bg-paper-deep text-ink-mute",
           working && "cursor-progress border-transparent bg-pen-deep text-white",
           listening &&
-            "cursor-pointer border-transparent bg-stamp text-white shadow-[inset_0_-2px_0_rgb(0_0_0/0.14)] hover:bg-stamp-deep active:scale-[0.96]",
+            "mic-face-live cursor-pointer border-transparent bg-stamp text-white hover:brightness-95 active:scale-[0.96]",
           state === "idle" &&
-            "cursor-pointer border-transparent bg-pen text-white shadow-[0_1px_2px_rgb(22_35_63/0.22),inset_0_-2px_0_rgb(0_0_0/0.14)] hover:bg-pen-deep active:scale-[0.96] active:bg-pen-deep",
+            "mic-face cursor-pointer border-transparent bg-pen text-white hover:brightness-110 active:scale-[0.96] active:brightness-95",
         )}
       >
         <AnimatePresence mode="popLayout" initial={false}>
@@ -139,6 +152,17 @@ export function MicButton({
           </motion.span>
         </AnimatePresence>
       </button>
+      {hint && state === "idle" ? (
+        <span
+          aria-hidden
+          className={cx(
+            "pointer-events-none absolute text-ink opacity-0 drop-shadow-[0_1px_0_rgb(255_255_255/0.9)] motion-safe:animate-tap-hint",
+            size === "hero" ? "-right-7 -bottom-4" : "-right-3 -bottom-4",
+          )}
+        >
+          <Pointer size={size === "hero" ? 30 : 22} strokeWidth={2} className="fill-card" />
+        </span>
+      ) : null}
     </span>
   );
 

@@ -1,7 +1,7 @@
 import { and, asc, eq, sql } from "drizzle-orm";
 import { getDb, type Db } from "@/db/client";
 import { buyerItems, buyers, items, orderLines, orders, type ItemRow } from "@/db/schema";
-import { displayName, resolveRate } from "@/engine";
+import { displayName, itemNames, resolveRate } from "@/engine";
 import type { CatalogueItem, Lang, RateType, Unit } from "@/engine/types";
 import type { ItemDTO } from "@/lib/api-types";
 import { getEnv } from "@/lib/env";
@@ -118,6 +118,38 @@ export function createItem(input: NewItem, db: Db = getDb()): ItemDTO {
     .returning()
     .get();
   return toItemDTO(toCatalogueItem(row), shop.language, now, getEnv().rateStaleDays);
+}
+
+export interface NamedItem {
+  /** The name as the retailer typed or said it, in any of the three scripts. */
+  name: string;
+  defaultUnit: Unit;
+  ratePaise?: number | null;
+  rateType?: RateType;
+}
+
+const sameName = (a: string, b: string | null): boolean =>
+  b !== null && a.localeCompare(b.trim(), undefined, { sensitivity: "accent" }) === 0;
+
+/**
+ * Adds an item the retailer names himself (the Rates tab's "New item"). The one name becomes the
+ * item's three names (`itemNames`). A name the shop already has, in any language or as an alias,
+ * is refused rather than added twice: two items with one name would split its orders and rates.
+ */
+export function addNamedItem(input: NamedItem, db: Db = getDb()): ItemDTO {
+  const names = itemNames(input.name);
+  if (names.nameEn === "") throw new AppError("INVALID_INPUT", "An item needs a name.");
+  const wanted = [names.nameEn, names.nameTe, names.nameHi].filter((name): name is string => name !== null);
+  const taken = loadCatalogue(db).some((item) =>
+    [item.nameEn, item.nameTe, item.nameHi, ...item.aliases].some((known) =>
+      wanted.some((name) => sameName(name, known)),
+    ),
+  );
+  if (taken) throw new AppError("INVALID_INPUT", "This item is already in the list.");
+  return createItem(
+    { ...names, defaultUnit: input.defaultUnit, ratePaise: input.ratePaise, rateType: input.rateType },
+    db,
+  );
 }
 
 export type ItemPatch = Partial<NewItem>;

@@ -105,6 +105,9 @@ export function completeOnboarding(input: CompleteOnboardingInput, db: Db = getD
     db.update(shops)
       .set({
         name,
+        nameTe: null,
+        nameHi: null,
+        nameEn: null,
         language: input.language,
         phone: input.phone?.trim() ?? shop.phone,
         isDemo: false,

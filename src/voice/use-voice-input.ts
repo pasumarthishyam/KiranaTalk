@@ -6,6 +6,7 @@ import { LANG_TAGS } from "@/i18n";
 import {
   isCaptureSupported,
   isInsecureContext,
+  micPermission,
   startBrowserSession,
   startRecordSession,
   type CaptureSession,
@@ -73,6 +74,8 @@ export function useVoiceInput({ lang, mode, onResult }: UseVoiceInputOptions): V
   const sessionRef = useRef<CaptureSession | null>(null);
   /** Identifies the live session so late events from a cancelled one are ignored. */
   const tokenRef = useRef<object | null>(null);
+  /** The session whose "not-allowed" is being checked against the mic permission, if any. */
+  const checkingRef = useRef<object | null>(null);
   const onResultRef = useRef(onResult);
 
   useEffect(() => {
@@ -81,6 +84,7 @@ export function useVoiceInput({ lang, mode, onResult }: UseVoiceInputOptions): V
 
   const start = useCallback(() => {
     if (sessionRef.current) return;
+    checkingRef.current = null;
     setError(null);
     setInterimText("");
     setSeconds(0);
@@ -118,6 +122,19 @@ export function useVoiceInput({ lang, mode, onResult }: UseVoiceInputOptions): V
       },
       onFail: (failure: VoiceError) => {
         if (!live()) return;
+        if (failure === "mic_blocked" && mode === "browser") {
+          // Voice typing says "not-allowed" also when the site has the microphone but the
+          // browser's speech service is off: only a refused permission is a blocked mic.
+          checkingRef.current = token;
+          setState("working");
+          void micPermission().then((permission) => {
+            if (checkingRef.current !== token) return;
+            checkingRef.current = null;
+            setError(permission === "granted" ? "speech_off" : "mic_blocked");
+            setState("error");
+          });
+          return;
+        }
         setError(failure);
         setState("error");
       },
@@ -141,6 +158,7 @@ export function useVoiceInput({ lang, mode, onResult }: UseVoiceInputOptions): V
 
   const cancel = useCallback(() => {
     const session = sessionRef.current;
+    checkingRef.current = null;
     tokenRef.current = null;
     sessionRef.current = null;
     session?.cancel();
@@ -150,6 +168,7 @@ export function useVoiceInput({ lang, mode, onResult }: UseVoiceInputOptions): V
 
   const reset = useCallback(() => {
     const session = sessionRef.current;
+    checkingRef.current = null;
     tokenRef.current = null;
     sessionRef.current = null;
     session?.cancel();

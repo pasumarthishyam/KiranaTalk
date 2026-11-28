@@ -70,6 +70,15 @@ describe("applyFixOps", () => {
     ]);
   });
 
+  it("names an unknown item added by voice without its quantity words", () => {
+    const draft = applyFixOps(
+      [],
+      [{ op: "add", itemId: null, qty: 2, unit: "kg", heard: "polukulu 2 kilo", confidence: 0 }],
+      ctx(),
+    );
+    expect(draft[0]).toMatchObject({ itemId: null, heardText: "polukulu", qtyMilli: 2000, unit: "kg" });
+  });
+
   it("flags a spoken rate that makes the amount more than 5 times the usual", () => {
     const extract = {
       relativeToUsual: false,

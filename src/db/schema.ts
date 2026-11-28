@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
-import type { AppliedSaidPrice, ExtractResult, LineFlag, RateType, Unit } from "@/engine/types";
+import type { AppliedSaidPrice, ExtractResult, Lang, LineFlag, RateType, Unit } from "@/engine/types";
 
 /**
  * Data model from spec section 6.
@@ -11,7 +11,12 @@ const now = sql`(unixepoch() * 1000)`;
 
 export const shops = sqliteTable("shops", {
   id: integer("id").primaryKey({ autoIncrement: true }),
+  /** The name as the retailer typed it. */
   name: text("name").notNull(),
+  /** Proofread forms of the name per language; when blank the typed name is transliterated. */
+  nameTe: text("name_te"),
+  nameHi: text("name_hi"),
+  nameEn: text("name_en"),
   phone: text("phone").notNull().default(""),
   language: text("language", { enum: ["te", "hi", "en"] })
     .notNull()
@@ -53,7 +58,11 @@ export const buyers = sqliteTable(
     shopId: integer("shop_id")
       .notNull()
       .references(() => shops.id, { onDelete: "cascade" }),
+    /** The name as typed; `nameTe`, `nameHi`, `nameEn` are proofread forms, as on `shops`. */
     name: text("name").notNull(),
+    nameTe: text("name_te"),
+    nameHi: text("name_hi"),
+    nameEn: text("name_en"),
     createdAt: integer("created_at").notNull().default(now),
   },
   (table) => [index("buyers_shop_idx").on(table.shopId)],
@@ -102,6 +111,12 @@ export const orders = sqliteTable(
     source: text("source").$type<OrderSource>().notNull(),
     audioPath: text("audio_path"),
     transcript: text("transcript"),
+    /**
+     * The language the order was spoken or typed in; the draft list and the bill are written in
+     * it. Null when it could not be told (and on orders from before this column): the shop's
+     * language is used then.
+     */
+    language: text("language").$type<Lang>(),
     /** What the understanding provider returned, kept so the draft can be rebuilt when the buyer is picked. */
     extract: text("extract", { mode: "json" }).$type<ExtractResult>(),
     status: text("status").$type<OrderStatus>().notNull().default("draft"),

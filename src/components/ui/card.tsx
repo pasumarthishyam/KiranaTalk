@@ -57,7 +57,11 @@ export interface SectionLabelProps {
 export function SectionLabel({ children, trailing, as: Tag = "h2", className }: SectionLabelProps) {
   return (
     <div className={cx("flex items-baseline justify-between gap-3 px-1 pt-1.5 pb-2", className)}>
-      <Tag className="text-caption font-semibold text-ink-mute">{children}</Tag>
+      <Tag className="flex items-center gap-2 text-caption font-semibold text-ink-mute">
+        {/* A small gold diamond, the unit of an ikat border, marks the start of each section. */}
+        <span aria-hidden className="size-1.5 shrink-0 rotate-45 bg-gold" />
+        {children}
+      </Tag>
       {trailing ? <div className="-my-2 shrink-0">{trailing}</div> : null}
     </div>
   );

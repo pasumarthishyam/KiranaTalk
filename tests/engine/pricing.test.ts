@@ -142,12 +142,19 @@ describe("computeTotals", () => {
     expect(computeTotals(draft)).toEqual({ totalPaise: 18550, canShare: true });
   });
 
-  it("blocks sharing while a rate is blank or an item is unknown, or when there are no lines", () => {
+  it("blocks sharing while a rate is blank, or when there are no lines", () => {
     expect(computeTotals([priced(ID.rice, 1000, 5500), priced(ID.dhaniya, 1000, null)])).toEqual({
       totalPaise: 5500,
       canShare: false,
     });
-    expect(computeTotals([priced(null, 1000, 5500)]).canShare).toBe(false);
+    expect(computeTotals([priced(null, 1000, null)]).canShare).toBe(false);
     expect(computeTotals([])).toEqual({ totalPaise: 0, canShare: false });
+  });
+
+  it("shares a line with no item once it has a typed rate (kept as said)", () => {
+    expect(computeTotals([priced(ID.rice, 1000, 5500), priced(null, 2000, 4000)])).toEqual({
+      totalPaise: 13500,
+      canShare: true,
+    });
   });
 });

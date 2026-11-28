@@ -2,6 +2,7 @@ import { and, count, eq, gte, type SQL } from "drizzle-orm";
 import { getDb, type Db } from "@/db/client";
 import {
   buyerItems,
+  buyers,
   corrections,
   items,
   orders,
@@ -16,7 +17,9 @@ import {
   applyFixOps,
   buildDraft,
   computeTotals,
+  detectLanguage,
   learnFromOrder,
+  localName,
   priceLines,
   reviewLine,
   suggestBuyers,
@@ -24,16 +27,17 @@ import {
 import { detectBuyer, mentionedBuyers, type BuyerNames } from "@/engine/detect-buyer";
 import { usualFor } from "@/engine/pricing";
 import { dropSaidPrice, flipSaidRead } from "@/engine/said-price";
-import type {
-  BuyerContext,
-  CatalogueItem,
-  DraftLine,
-  ExtractResult,
-  FixOp,
-  Lang,
-  SpeechProviderName,
-  UsualItem,
-  UsualUpdate,
+import {
+  LANGS,
+  type BuyerContext,
+  type CatalogueItem,
+  type DraftLine,
+  type ExtractResult,
+  type FixOp,
+  type Lang,
+  type SpeechProviderName,
+  type UsualItem,
+  type UsualUpdate,
 } from "@/engine/types";
 import type { OrderWithSuggestions, VoiceFixResult } from "@/lib/api-client";
 import type { BuyerSuggestionDTO, LineEdit, OrderDTO, OrderSummaryDTO } from "@/lib/api-types";
@@ -42,7 +46,7 @@ import { AppError, isAppError } from "@/lib/errors";
 import { lineAmountPaise } from "@/lib/money";
 import { allBuyerContexts, buyerContext, createBuyer, listBuyers } from "./buyers";
 import { addAlias, catalogueMap, loadCatalogue, mostOrderedItemNames, setShopRate } from "./catalogue";
-import { getOrderRow, newestFirst, saveNewDraft, toOrderDTO, toOrderSummaries } from "./drafts";
+import { getOrderRow, listLanguage, newestFirst, saveNewDraft, toOrderDTO, toOrderSummaries } from "./drafts";
 import { lineName, matchLines, readLineRows, replaceLines, rowToDraft, syncLines } from "./lines";
 import { getProviders } from "./providers";
 import { getSample, sampleBuyerId, sampleForTranscript } from "./samples";
@@ -111,19 +115,20 @@ export function orderKeyterms(buyerId: number | null, db: Db = getDb()): string[
 }
 
 /**
- * Transcribes an uploaded file in `lang` (default: the shop's language). Typed errors
- * (KEY_NOT_SET and so on) pass through untouched.
+ * Transcribes an uploaded file in `lang` (default: the shop's language), or in whatever language
+ * is spoken when `lang` is "auto"; `lang` in the answer is the one heard, when the provider says.
+ * Typed errors (KEY_NOT_SET and so on) pass through untouched.
  */
 export async function transcribeFile(
   filePath: string,
   keyterms: string[],
   db: Db = getDb(),
-  lang: Lang = getShop(db).language,
-): Promise<{ text: string; speechProvider: SpeechProviderName }> {
+  lang: Lang | "auto" = getShop(db).language,
+): Promise<{ text: string; speechProvider: SpeechProviderName; lang: Lang | null }> {
   const { speech } = getProviders();
   try {
-    const { text } = await speech.transcribe(filePath, { lang, keyterms: keyterms.slice(0, MAX_KEYTERMS) });
-    return { text: text.trim(), speechProvider: speech.name };
+    const heard = await speech.transcribe(filePath, { lang, keyterms: keyterms.slice(0, MAX_KEYTERMS) });
+    return { text: heard.text.trim(), speechProvider: speech.name, lang: heard.lang ?? null };
   } catch (error) {
     if (isAppError(error)) throw error;
     console.error("[speech] transcription failed", error);
@@ -202,9 +207,27 @@ export function buyerSuggestions(
   return result;
 }
 
-/** Every buyer of the shop with the names to listen for. */
+/**
+ * Every buyer of the shop with the names to listen for: the name as typed and its Telugu, Hindi
+ * and English forms, since the order may be heard in another script than the name was saved in.
+ */
 function buyerNames(db: Db): BuyerNames[] {
-  return listBuyers(db).map((buyer) => ({ buyerId: buyer.id, names: [buyer.name] }));
+  const shop = getShop(db);
+  return db
+    .select({
+      id: buyers.id,
+      name: buyers.name,
+      nameTe: buyers.nameTe,
+      nameHi: buyers.nameHi,
+      nameEn: buyers.nameEn,
+    })
+    .from(buyers)
+    .where(eq(buyers.shopId, shop.id))
+    .all()
+    .map((row) => ({
+      buyerId: row.id,
+      names: [...new Set([row.name, ...LANGS.map((lang) => localName(row, lang))])],
+    }));
 }
 
 /**
@@ -238,11 +261,14 @@ export async function createOrder(input: CreateOrderInput, db: Db = getDb()): Pr
   let source: OrderSource;
   let audioPath: string | null = null;
   let sample: SeedSample | null = null;
+  /** The language the input itself is known to be in: a sample's, or the one the recording was heard in. */
+  let spoken: Lang | null = null;
 
   switch (input.kind) {
     case "sample":
       sample = getSample(input.sampleId);
       transcript = sample.transcript;
+      spoken = sample.language;
       speechProvider = sample.kind === "text" ? "none" : "fixture";
       source = "sample";
       break;
@@ -259,8 +285,10 @@ export async function createOrder(input: CreateOrderInput, db: Db = getDb()): Pr
     case "audio": {
       audioPath = input.filePath;
       source = input.source;
-      const heard = await transcribeFile(input.filePath, orderKeyterms(buyerId, db), db);
+      // The buyer may speak another language than the app is set to, so the language is detected.
+      const heard = await transcribeFile(input.filePath, orderKeyterms(buyerId, db), db, "auto");
       transcript = heard.text;
+      spoken = heard.lang;
       speechProvider = heard.speechProvider;
       break;
     }
@@ -281,11 +309,13 @@ export async function createOrder(input: CreateOrderInput, db: Db = getDb()): Pr
     }
   }
 
+  // The list and the bill are written in the language of the order, not the one the app is set to.
+  const language = spoken ?? detectLanguage(transcript);
   const options = engineOptions(db, buyerId);
   const { understanding } = getProviders();
   const { value: extract, providerUsed } = await understanding.extractOrder({
     text: transcript,
-    lang: shop.language,
+    lang: language ?? shop.language,
     catalogue: options.catalogue,
     buyer,
   });
@@ -302,6 +332,7 @@ export async function createOrder(input: CreateOrderInput, db: Db = getDb()): Pr
       audioPath,
       transcript,
       extract,
+      language,
       lines,
       speechProvider,
       understandingProvider: providerUsed,
@@ -692,6 +723,36 @@ export function editLines(orderId: number, edits: LineEdit[], db: Db = getDb()):
         continue;
       }
 
+      if (edit.op === "addUnlisted") {
+        // Not in the shop's list: the name stays as said and the rate is for this bill only.
+        const position = working.reduce((highest, entry) => Math.max(highest, entry.line.position), -1) + 1;
+        const ratePaise = edit.ratePaise ?? null;
+        const entry: WorkingLine = {
+          id: null,
+          line: {
+            itemId: null,
+            heardText: edit.name,
+            qtyMilli: edit.qtyMilli,
+            unit: edit.unit,
+            ratePaise,
+            amountPaise: lineAmountPaise(edit.qtyMilli, ratePaise),
+            confidence: 1,
+            flags: [],
+            usualQtyMilli: null,
+            position,
+          },
+        };
+        working.push(entry);
+        qtySet.add(entry);
+        pending.push({
+          entry,
+          field: "added",
+          oldValue: null,
+          newValue: `${edit.name} ${edit.qtyMilli} ${edit.unit}`,
+        });
+        continue;
+      }
+
       if (edit.op === "remove") {
         const entry = findLine(edit.lineId);
         working.splice(working.indexOf(entry), 1);
@@ -703,7 +764,12 @@ export function editLines(orderId: number, edits: LineEdit[], db: Db = getDb()):
           newValue: edit.notAvailable ? "not_available" : null,
         });
         if (edit.notAvailable) {
-          const name = lineName(entry.line.itemId, entry.line.heardText, byId, shop.language);
+          const name = lineName(
+            entry.line.itemId,
+            entry.line.heardText,
+            byId,
+            listLanguage(row, shop.language),
+          );
           if (name && !notAvailable.includes(name)) notAvailable.push(name);
         }
         continue;
@@ -745,6 +811,27 @@ export function editLines(orderId: number, edits: LineEdit[], db: Db = getDb()):
         repriced = true;
         line.confidence = 1;
         line.flags = line.flags.filter((flag) => flag !== "unclear");
+      } else if (
+        edit.itemId === undefined &&
+        edit.name !== undefined &&
+        (line.itemId !== null || edit.name !== line.heardText)
+      ) {
+        // Kept as said under this name: a new name for a line not in the list, or a wrongly
+        // matched line taken off its item. Its flags are worked out again from scratch below.
+        pending.push({
+          entry,
+          field: "item",
+          oldValue: itemLabel(line.itemId, line.heardText, byId),
+          newValue: edit.name,
+        });
+        if (line.itemId !== null) {
+          line.itemId = null;
+          line.flags = [];
+          rateTyped.delete(entry);
+          repriced = true;
+        }
+        line.heardText = edit.name;
+        line.confidence = 1;
       }
       if (edit.qtyMilli !== undefined && edit.qtyMilli !== line.qtyMilli) {
         pending.push({ entry, field: "qty", oldValue: text(line.qtyMilli), newValue: text(edit.qtyMilli) });
@@ -768,10 +855,11 @@ export function editLines(orderId: number, edits: LineEdit[], db: Db = getDb()):
         pending.push({ entry, field: "rate", oldValue: text(rateBefore), newValue: null });
         rateTyped.delete(entry);
       } else if (edit.ratePaise !== undefined && (rateChanged || edit.rateScope !== undefined)) {
-        if (line.itemId === null)
-          throw new AppError("INVALID_INPUT", "Pick the item before setting its rate.");
-        const scope = edit.rateScope ?? (row.buyerId === null ? "shop" : "buyer");
-        saveRate(db, row.buyerId, line.itemId, edit.ratePaise, scope, line, now);
+        // A line with no item keeps its rate on this bill only: there is no list entry to save it to.
+        if (line.itemId !== null) {
+          const scope = edit.rateScope ?? (row.buyerId === null ? "shop" : "buyer");
+          saveRate(db, row.buyerId, line.itemId, edit.ratePaise, scope, line, now);
+        }
         // Only a new value is a correction of the bill; choosing who the same rate is for is not.
         if (rateChanged) {
           pending.push({
@@ -784,6 +872,10 @@ export function editLines(orderId: number, edits: LineEdit[], db: Db = getDb()):
         line.ratePaise = edit.ratePaise;
         if (edit.ratePaise === null) rateTyped.delete(entry);
         else rateTyped.add(entry);
+      } else if (repriced && line.itemId === null) {
+        // A rate belongs to its unit. A listed item is re-priced from the rate list below; a line
+        // with no item has no list to ask, so in a new unit its old rate goes.
+        line.ratePaise = null;
       }
       // "₹80 for 0.5 kg" or "₹80 per kg": the retailer says how the said price is meant. It stays a
       // price for this bill only, so no rate list is written.
@@ -844,25 +936,27 @@ export async function applyVoiceFix(
 ): Promise<VoiceFixResult> {
   const row = getOrderRow(orderId, db);
   assertDraft(row.status);
-  const shop = getShop(db);
+  // A fix is spoken against the list on screen, which is in the order's language.
+  const language = listLanguage(row, getShop(db).language);
   const startRows = readLineRows(db, orderId);
 
   const heard = await readVoiceInput(
     input,
     () => {
       const byId = catalogueMap(loadCatalogue(db));
-      const onDraft = startRows.map((line) => lineName(line.itemId, line.heardText, byId, shop.language));
+      const onDraft = startRows.map((line) => lineName(line.itemId, line.heardText, byId, language));
       const usual = keytermsFor(row.buyerId, db);
       return [...new Set([...onDraft, ...usual])].filter((term) => term !== "");
     },
     db,
+    language,
   );
 
   const catalogue = loadCatalogue(db);
   const { understanding } = getProviders();
   const { value: ops } = await understanding.interpretFix({
     text: heard,
-    lang: shop.language,
+    lang: language,
     catalogue,
     draft: startRows.map((line) => ({
       itemId: line.itemId,
