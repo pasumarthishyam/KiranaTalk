@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
-import type { ExtractResult, LineFlag, RateType, Unit } from "@/engine/types";
+import type { AppliedSaidPrice, ExtractResult, LineFlag, RateType, Unit } from "@/engine/types";
 
 /**
  * Data model from spec section 6.
@@ -83,6 +83,10 @@ export type OrderSource = (typeof ORDER_SOURCES)[number];
 export const ORDER_STATUSES = ["draft", "sent", "confirmed", "packed"] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
+/** How an order got its buyer: the name was heard in the recording, or the retailer picked it. */
+export const BUYER_SOURCES = ["heard", "picked"] as const;
+export type BuyerSource = (typeof BUYER_SOURCES)[number];
+
 export const orders = sqliteTable(
   "orders",
   {
@@ -90,8 +94,10 @@ export const orders = sqliteTable(
     shopId: integer("shop_id")
       .notNull()
       .references(() => shops.id, { onDelete: "cascade" }),
-    /** Null until the retailer answers "Whose order?". */
+    /** Null while the order has no buyer. A buyer is optional: the bill works without one. */
     buyerId: integer("buyer_id").references(() => buyers.id, { onDelete: "set null" }),
+    /** Null when there is no buyer. */
+    buyerSource: text("buyer_source").$type<BuyerSource>(),
     billNo: integer("bill_no").notNull(),
     source: text("source").$type<OrderSource>().notNull(),
     audioPath: text("audio_path"),
@@ -140,6 +146,8 @@ export const orderLines = sqliteTable(
     /** The buyer's usual quantity when the line was priced, for "usually 2". */
     usualQtyMilli: integer("usual_qty_milli"),
     position: integer("position").notNull(),
+    /** The price said in the order for this line, when its rate comes from one. */
+    saidPrice: text("said_price", { mode: "json" }).$type<AppliedSaidPrice>(),
   },
   (table) => [index("order_lines_order_idx").on(table.orderId)],
 );

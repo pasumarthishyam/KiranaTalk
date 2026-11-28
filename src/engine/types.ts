@@ -16,8 +16,46 @@ export type Unit = (typeof UNITS)[number];
 export const RATE_TYPES = ["fixed", "changing"] as const;
 export type RateType = (typeof RATE_TYPES)[number];
 
-export const LINE_FLAGS = ["changed", "unclear", "rate_missing", "rate_old", "qty_assumed"] as const;
+export const LINE_FLAGS = [
+  "changed",
+  "unclear",
+  "rate_missing",
+  "rate_old",
+  /** A price said in the order looks off against the saved rate, or could not be applied. */
+  "rate_check",
+  "qty_assumed",
+] as const;
 export type LineFlag = (typeof LINE_FLAGS)[number];
+
+/** How a price said in an order was worded: per unit, for the whole line, or with no word saying which. */
+export const SAID_BASES = ["unit", "line", "unsaid"] as const;
+export type SaidBasis = (typeof SAID_BASES)[number];
+
+/** How a said price is applied to its line: as the rate per unit, or as the amount for the quantity said. */
+export const SAID_READS = ["unit", "line"] as const;
+export type SaidRead = (typeof SAID_READS)[number];
+
+/** A said price above this (₹10 lakh) is taken as a mishearing and dropped. */
+export const MAX_SAID_PAISE = 100_000_000;
+
+/** A said price this many times above or below the saved rate is flagged `rate_check`. */
+export const SAID_RATE_MULTIPLE = 3;
+
+/**
+ * A price said inside the order itself ("oka packet veyyi rupayalu", "maida 0.5 kg 80 rupees").
+ * The number is copied from the speech, never computed by a provider.
+ */
+export interface SaidPrice {
+  paise: number;
+  basis: SaidBasis;
+  /** The unit the price was said for ("oka packet veyyi" -> packet), when one was said. */
+  unit: Unit | null;
+}
+
+/** A said price as applied to a draft line. */
+export interface AppliedSaidPrice extends SaidPrice {
+  read: SaidRead;
+}
 
 export const LINE_ACTIONS = ["set", "add", "remove"] as const;
 export type LineAction = (typeof LINE_ACTIONS)[number];
@@ -70,6 +108,8 @@ export interface ExtractedLine {
   /** 0..1 */
   confidence: number;
   action: LineAction;
+  /** A price said for this line. The key is absent when none was said. */
+  price?: SaidPrice;
 }
 
 export interface ExtractResult {
@@ -93,6 +133,11 @@ export interface DraftLine {
   /** The buyer's usual quantity for this item, when known, so the UI can show "usually 2". */
   usualQtyMilli: number | null;
   position: number;
+  /**
+   * Set when the rate comes from a price said in the order. Such a rate is never replaced by the
+   * saved rate list. The key is absent on every other line.
+   */
+  saidPrice?: AppliedSaidPrice;
 }
 
 export interface DraftTotals {

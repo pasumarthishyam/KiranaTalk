@@ -85,6 +85,8 @@ export function toOrderDTO(row: OrderRow, db: Db = getDb()): OrderDTO {
     id: row.id,
     billNo: formatBillNo(row.billNo),
     buyer: buyer ?? null,
+    buyerSource: buyer ? (row.buyerSource ?? "picked") : null,
+    needsBuyer: !buyer && row.extract?.relativeToUsual === true,
     source: row.source,
     status: row.status,
     transcript: row.transcript,

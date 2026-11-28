@@ -33,6 +33,16 @@ export function lineAmountPaise(qtyMilli: number, ratePaise: number | null): num
   return Math.round((qtyMilli * ratePaise) / 1000);
 }
 
+/**
+ * The per-unit rate at which `qtyMilli` costs `amountPaise`, to the nearest paisa: ₹80 for 0.5 kg
+ * is ₹160 a kg. Null when there is no quantity to divide by. The amount stays the said number; this
+ * rate is for display and may not multiply back exactly (₹100 for 3 is ₹33.33 each).
+ */
+export function rateForAmount(amountPaise: number, qtyMilli: number): number | null {
+  if (qtyMilli <= 0 || amountPaise < 0) return null;
+  return Math.round((amountPaise * 1000) / qtyMilli);
+}
+
 /** 1.5 -> 1500. Rounds to the nearest thousandth so 0.1 + 0.2 style drift never reaches storage. */
 export function qtyToMilli(qty: number): number {
   return Math.round(qty * 1000);

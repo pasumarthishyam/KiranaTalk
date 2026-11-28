@@ -32,6 +32,7 @@ export function rowToDraft(row: OrderLineRow): DraftLine {
     flags: Array.isArray(row.flags) ? [...row.flags] : [],
     usualQtyMilli: row.usualQtyMilli,
     position: row.position,
+    ...(row.saidPrice ? { saidPrice: row.saidPrice } : {}),
   };
 }
 
@@ -59,6 +60,7 @@ export function toLineDTO(row: OrderLineRow, byId: Map<number, CatalogueItem>, l
     flags: Array.isArray(row.flags) ? [...row.flags] : [],
     usualQtyMilli: row.usualQtyMilli,
     position: row.position,
+    saidPrice: row.saidPrice ?? null,
   };
 }
 
@@ -75,6 +77,7 @@ function lineValues(orderId: number, line: DraftLine, position: number) {
     flags: line.flags,
     usualQtyMilli: line.usualQtyMilli,
     position,
+    saidPrice: line.saidPrice ?? null,
   };
 }
 

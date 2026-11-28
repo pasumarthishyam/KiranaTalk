@@ -2,8 +2,9 @@
  * Shapes that cross the wire between the API routes and the screens.
  * The server builds them in `src/server`; the client reads them through `src/lib/api-client.ts`.
  */
-import type { OrderSource, OrderStatus } from "@/db/schema";
+import type { BuyerSource, OrderSource, OrderStatus } from "@/db/schema";
 import type {
+  AppliedSaidPrice,
   Lang,
   LineFlag,
   RateType,
@@ -59,6 +60,8 @@ export interface OrderLineDTO {
   flags: LineFlag[];
   usualQtyMilli: number | null;
   position: number;
+  /** The price said in the order, when this line's rate comes from one; else null. */
+  saidPrice: AppliedSaidPrice | null;
 }
 
 export interface BuyerRefDTO {
@@ -71,6 +74,10 @@ export interface OrderDTO {
   /** "KT-0042" */
   billNo: string;
   buyer: BuyerRefDTO | null;
+  /** "heard": the name was said in the recording. "picked": the retailer chose it. Null with no buyer. */
+  buyerSource: BuyerSource | null;
+  /** True when the order says "same as usual" but has no buyer yet, so the list cannot be filled in. */
+  needsBuyer: boolean;
   source: OrderSource;
   status: OrderStatus;
   transcript: string | null;

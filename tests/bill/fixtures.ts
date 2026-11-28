@@ -34,6 +34,7 @@ export function line(
     usualQtyMilli: null,
     position: id,
     ratePaise,
+    saidPrice: null,
     ...partial,
   };
 }
@@ -43,6 +44,8 @@ export function order(partial: Partial<OrderDTO> = {}): OrderDTO {
     id: 42,
     billNo: "KT-0042",
     buyer: { id: 7, name: "Ramesh" },
+    buyerSource: "picked",
+    needsBuyer: false,
     source: "voice_note",
     status: "draft",
     transcript: null,
