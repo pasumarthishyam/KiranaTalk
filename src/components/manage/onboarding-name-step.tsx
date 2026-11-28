@@ -88,6 +88,7 @@ export function NameStep({ headingRef, name, onName, voiceMode }: NameStepProps)
 
       {voice.error ? (
         <VoiceProblem
+          mode={voiceMode}
           className="self-stretch"
           error={voice.error}
           onRetry={toggleMic}

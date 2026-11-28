@@ -111,6 +111,7 @@ export function NewBuyerSheet({ open, onOpenChange, voiceMode, onAdd }: NewBuyer
         />
         {voice.error ? (
           <VoiceProblem
+            mode={voiceMode}
             error={voice.error}
             onRetry={toggleMic}
             onTypeInstead={() => {

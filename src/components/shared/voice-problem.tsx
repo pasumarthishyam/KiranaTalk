@@ -2,11 +2,13 @@
 
 import { Banner } from "@/components/ui";
 import { useT } from "@/i18n/client";
-import type { VoiceError } from "@/voice/use-voice-input";
+import type { VoiceError, VoiceMode } from "@/voice/use-voice-input";
 import { voiceErrorKey } from "./voice";
 
 interface VoiceProblemProps {
   error: VoiceError;
+  /** The capture mode; "browser" makes "nothing heard" name the language the mic listens for. */
+  mode?: VoiceMode;
   /** Offered when the mic cannot be used at all (unsupported or blocked). */
   onTypeInstead?: () => void;
   /** Offered when the mic works but nothing usable was heard. */
@@ -15,7 +17,7 @@ interface VoiceProblemProps {
 }
 
 /** Why the mic gave nothing, with the next step: speak again, or type. */
-export function VoiceProblem({ error, onTypeInstead, onRetry, className }: VoiceProblemProps) {
+export function VoiceProblem({ error, mode, onTypeInstead, onRetry, className }: VoiceProblemProps) {
   const t = useT();
   const cannotSpeak = error === "not_supported" || error === "mic_blocked";
   const action =
@@ -26,7 +28,7 @@ export function VoiceProblem({ error, onTypeInstead, onRetry, className }: Voice
         : { label: t("common.retry"), onClick: onRetry };
   return (
     <Banner tone={error === "nothing_heard" ? "warning" : "error"} action={action} className={className}>
-      {t(voiceErrorKey(error))}
+      {t(voiceErrorKey(error, mode))}
     </Banner>
   );
 }

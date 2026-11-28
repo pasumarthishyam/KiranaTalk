@@ -9,7 +9,7 @@ import type { MessageKey } from "@/i18n";
 import { api, type ApiResult, type OrderWithSuggestions } from "@/lib/api-client";
 import { useVoiceInput, type VoiceMode } from "@/voice/use-voice-input";
 import { VoiceProblem } from "@/components/shared/voice-problem";
-import { failureKey, micStateOf, toUpload } from "@/components/shared/voice";
+import { failureKey, micStateOf, tapToSpeakKey, toUpload } from "@/components/shared/voice";
 
 interface NewOrderSheetProps {
   open: boolean;
@@ -139,12 +139,13 @@ export function NewOrderSheet({ open, onOpenChange, buyerId, buyerName, voiceMod
               {heard ? (
                 heard
               ) : voice.state === "idle" && !problem ? (
-                <span className="text-caption text-ink-mute">{t("voice.tapToSpeak")}</span>
+                <span className="text-caption text-ink-mute">{t(tapToSpeakKey(voiceMode))}</span>
               ) : null}
             </p>
           </div>
           {voice.error ? (
             <VoiceProblem
+              mode={voiceMode}
               className="w-full"
               error={voice.error}
               onRetry={toggleMic}

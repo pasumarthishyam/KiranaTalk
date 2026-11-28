@@ -13,7 +13,7 @@ import {
   type BannerAction,
   type MicState,
 } from "@/components/ui";
-import { failureText, toUpload, voiceErrorKey } from "@/components/shared/voice";
+import { failureText, tapToSpeakKey, toUpload, voiceErrorKey } from "@/components/shared/voice";
 import { useLang, useT } from "@/i18n/client";
 import { api, type ApiResult, type OrderWithSuggestions } from "@/lib/api-client";
 import type { SampleDTO } from "@/lib/api-types";
@@ -237,7 +237,7 @@ export function HomeCapture({
               {formatClock(voice.seconds)}
             </span>
           ) : (
-            t("voice.tapToSpeak")
+            t(tapToSpeakKey(captureMode))
           )}
         </p>
       </div>
@@ -249,7 +249,7 @@ export function HomeCapture({
             problem === "nothing_heard" ? undefined : { label: t("voice.typeInstead"), onClick: openPaste }
           }
         >
-          {t(voiceErrorKey(problem))}
+          {t(voiceErrorKey(problem, captureMode))}
         </Banner>
       ) : null}
 

@@ -73,7 +73,7 @@ export function DraftBottomBar({
   const micState: MicState =
     voice.state === "listening" ? "listening" : voice.state === "working" || fixing ? "working" : "idle";
   const showMic = editable && (!hydrated || voice.supported);
-  const voiceProblem = voice.state === "error" ? t(voiceErrorKey(voice.error)) : null;
+  const voiceProblem = voice.state === "error" ? t(voiceErrorKey(voice.error, captureMode)) : null;
   const next = NEXT_STATUS[order.status];
 
   return (

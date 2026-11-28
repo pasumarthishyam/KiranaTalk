@@ -35,9 +35,19 @@ const VOICE_ERROR_KEYS: Record<VoiceError, MessageKey> = {
   failed: "errors.SPEECH_FAILED",
 };
 
-/** The words for a microphone problem. */
-export function voiceErrorKey(error: VoiceError | null): MessageKey {
+/**
+ * The words for a microphone problem. With the browser's voice typing, an empty result usually
+ * means the user spoke another language than the one the recogniser listens for (the app
+ * language), so that case names the language.
+ */
+export function voiceErrorKey(error: VoiceError | null, mode?: VoiceMode): MessageKey {
+  if (error === "nothing_heard" && mode === "browser") return "voice.nothingHeardLanguage";
   return error ? VOICE_ERROR_KEYS[error] : "errors.SPEECH_FAILED";
+}
+
+/** The caption under an idle mic: browser voice typing hears only the app language, so say which. */
+export function tapToSpeakKey(mode: VoiceMode): MessageKey {
+  return mode === "browser" ? "voice.tapToSpeakIn" : "voice.tapToSpeak";
 }
 
 /** The message for a failed API call: `errors.<CODE>`, or the offline line when the network failed. */

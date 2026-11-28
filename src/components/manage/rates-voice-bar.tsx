@@ -86,7 +86,13 @@ export function RatesVoiceBar({ voiceMode, onChanges }: RatesVoiceBarProps) {
   return (
     <div className="border-t border-rule bg-card px-4 pt-3 pb-3">
       {voice.error ? (
-        <VoiceProblem className="mb-3" error={voice.error} onRetry={toggleMic} onTypeInstead={openTyping} />
+        <VoiceProblem
+          mode={voiceMode}
+          className="mb-3"
+          error={voice.error}
+          onRetry={toggleMic}
+          onTypeInstead={openTyping}
+        />
       ) : problem ? (
         <Banner tone="error" className="mb-3" action={{ label: t("common.retry"), onClick: toggleMic }}>
           {t(problem)}

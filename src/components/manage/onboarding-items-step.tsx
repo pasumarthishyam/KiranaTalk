@@ -169,7 +169,7 @@ export function ItemsStep({ headingRef, items, onAdd, voiceMode }: ItemsStepProp
       </div>
 
       {voice.error ? (
-        <VoiceProblem error={voice.error} onRetry={toggleMic} onTypeInstead={typeInstead} />
+        <VoiceProblem mode={voiceMode} error={voice.error} onRetry={toggleMic} onTypeInstead={typeInstead} />
       ) : null}
       {problem ? (
         <Banner tone="error" action={typing ? undefined : { label: t("common.retry"), onClick: toggleMic }}>

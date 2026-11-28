@@ -97,7 +97,9 @@ export function ItemPicker({ heard, selectedId, onPick }: ItemPickerProps) {
           </div>
         ) : null}
       </div>
-      {voice.state === "error" ? <Banner tone="warning">{t(voiceErrorKey(voice.error))}</Banner> : null}
+      {voice.state === "error" ? (
+        <Banner tone="warning">{t(voiceErrorKey(voice.error, "browser"))}</Banner>
+      ) : null}
 
       <div aria-busy={current === null}>
         {current === null ? (
