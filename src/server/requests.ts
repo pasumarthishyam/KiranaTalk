@@ -74,6 +74,16 @@ export const newItemSchema = z.object({
   rateType: z.enum(RATE_TYPES).optional(),
 });
 
+/** "New item" on the Rates tab: one name as typed or said; the server works out its three names. */
+export const namedItemSchema = z.strictObject({
+  name: z.string().trim().min(1).max(80),
+  defaultUnit: unitSchema,
+  ratePaise: paise.nullable().optional(),
+  rateType: z.enum(RATE_TYPES).optional(),
+});
+
+export const createItemSchema = z.union([namedItemSchema, newItemSchema]);
+
 export const itemPatchSchema = newItemSchema.partial();
 
 export const newBuyerSchema = z.object({ name: z.string().trim().min(1).max(80) });

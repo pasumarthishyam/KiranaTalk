@@ -62,6 +62,14 @@ export interface NewItemInput {
   rateType?: RateType;
 }
 
+/** A new item by the one name the retailer typed or said. */
+export interface NamedItemInput {
+  name: string;
+  defaultUnit: Unit;
+  ratePaise?: number | null;
+  rateType?: RateType;
+}
+
 export type ItemPatchInput = Partial<NewItemInput>;
 
 export interface CompleteOnboardingInput {
@@ -150,6 +158,7 @@ export const api = {
   listItems: (query?: string) =>
     call<ItemDTO[]>(query ? `/api/items?${new URLSearchParams({ q: query }).toString()}` : "/api/items"),
   createItem: (input: NewItemInput) => call<ItemDTO>("/api/items", json("POST", input)),
+  addItem: (input: NamedItemInput) => call<ItemDTO>("/api/items", json("POST", input)),
   updateItem: (itemId: number, patch: ItemPatchInput) =>
     call<ItemDTO>(`/api/items/${itemId}`, json("PATCH", patch)),
   ratesByVoice: (upload: VoiceUpload) => call<RatesVoiceResult>("/api/rates/voice", voice(upload)),

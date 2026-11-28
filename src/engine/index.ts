@@ -12,6 +12,6 @@ export { reviewLine, isImplausibleBareQty, BARE_QTY_LIMIT } from "./line";
 export { dropPackSizes } from "./pack-sizes";
 export { suggestBuyers } from "./suggest-buyer";
 export { learnFromOrder } from "./learn";
-export { displayName, localName, type LocalNames } from "./names";
+export { displayName, itemNames, localName, type LocalNames } from "./names";
 export { scriptOf, transliterateName, type Script } from "./transliterate";
 export { detectLanguage } from "./language";

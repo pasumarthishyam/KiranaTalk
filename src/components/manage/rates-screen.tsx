@@ -1,12 +1,13 @@
 "use client";
 
-import { CircleCheck, Search, SearchX } from "lucide-react";
+import { CircleCheck, Plus, Search, SearchX } from "lucide-react";
 import { useMemo, useState } from "react";
 import { TabBar } from "@/components/nav/tab-bar";
 import { AppShell, Button, EmptyState, Header, Segmented, TextField } from "@/components/ui";
 import { useLang, useT } from "@/i18n/client";
 import type { ItemDTO, RateChangeDTO } from "@/lib/api-types";
 import type { VoiceMode } from "@/voice/use-voice-input";
+import { NewItemSheet } from "./new-item-sheet";
 import { RateSheet } from "./rate-sheet";
 import { RatesList } from "./rates-list";
 import { RatesVoiceBar } from "./rates-voice-bar";
@@ -43,7 +44,7 @@ function applyChanges(items: ItemDTO[], changes: RateChangeDTO[], now: number): 
   });
 }
 
-/** The Rates tab: search, filter, tap to edit, or say several rate changes at once. */
+/** The Rates tab: search, filter, tap to edit, add a new item, or say several rate changes at once. */
 export function RatesScreen({ initialItems, voiceMode }: RatesScreenProps) {
   const t = useT();
   const lang = useLang();
@@ -52,6 +53,8 @@ export function RatesScreen({ initialItems, voiceMode }: RatesScreenProps) {
   const [filter, setFilter] = useState<Filter>("all");
   const [editing, setEditing] = useState<ItemDTO | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  /** The "New item" sheet: closed, or open with the name it starts from. */
+  const [adding, setAdding] = useState<{ name: string } | null>(null);
   const [announcement, setAnnouncement] = useState("");
 
   const counts = useMemo(
@@ -79,7 +82,16 @@ export function RatesScreen({ initialItems, voiceMode }: RatesScreenProps) {
   return (
     <AppShell
       lang={lang}
-      header={<Header title={t("nav.rates")} />}
+      header={
+        <Header
+          title={t("nav.rates")}
+          actions={
+            <Button variant="ghost" icon={Plus} onClick={() => setAdding({ name: "" })}>
+              {t("rates.newItem")}
+            </Button>
+          }
+        />
+      }
       bottomBar={
         // The voice bar rides on the tab bar, so the pair is pinned together.
         <div className="sticky bottom-0 z-30">
@@ -137,9 +149,15 @@ export function RatesScreen({ initialItems, voiceMode }: RatesScreenProps) {
           headline={t("rates.noMatchTitle", { query: query.trim() })}
           body={t("rates.noMatchBody")}
           action={
-            <Button variant="secondary" onClick={() => setQuery("")}>
-              {t("rates.clearSearch")}
-            </Button>
+            // Searching for something the shop does not have yet is the moment to add it.
+            <div className="flex flex-col items-stretch gap-2">
+              <Button variant="primary" icon={Plus} onClick={() => setAdding({ name: query.trim() })}>
+                {t("rates.addQuery", { query: query.trim() })}
+              </Button>
+              <Button variant="secondary" onClick={() => setQuery("")}>
+                {t("rates.clearSearch")}
+              </Button>
+            </div>
           }
         />
       ) : (
@@ -153,6 +171,24 @@ export function RatesScreen({ initialItems, voiceMode }: RatesScreenProps) {
           }
         />
       )}
+
+      <NewItemSheet
+        open={adding !== null}
+        onOpenChange={(open) => {
+          if (!open) setAdding(null);
+        }}
+        voiceMode={voiceMode}
+        items={items}
+        initialName={adding?.name}
+        onAdded={(added) => {
+          setItems((current) => [...current, added].sort((a, b) => a.name.localeCompare(b.name, lang)));
+          setAdding(null);
+          // Show the new item: a search or filter that hides it would look like it was not saved.
+          setQuery("");
+          setFilter("all");
+          setAnnouncement(t("rates.itemAdded", { name: added.name }));
+        }}
+      />
 
       <RateSheet
         item={editing}
