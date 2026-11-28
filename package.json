@@ -19,7 +19,8 @@
     "test:e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
     "eval": "tsx --env-file-if-exists=.env scripts/eval.ts",
-    "screenshots": "tsx scripts/screenshots.ts"
+    "screenshots": "tsx scripts/screenshots.ts",
+    "check:sarvam": "tsx --env-file-if-exists=.env scripts/check-sarvam.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
