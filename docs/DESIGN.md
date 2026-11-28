@@ -44,10 +44,13 @@ Colour is never the only signal: every mark also has words or an icon.
 | `qty_assumed`  | Neutral chip                                              | "usual quantity"                            |
 | `rate_missing` | Rate shown as a red outlined pill, amount shown as a dash | "Rate?"                                     |
 | `rate_old`     | Rate in a red outlined pill with a clock icon             | "old rate"                                  |
+| `rate_check`   | Whole row filled with `marker`, caption in `marker-ink`   | "Check the price: ₹80 for 0.5 kg"           |
+
+A price said in the order is tagged, not marked. Read per unit, the rate carries a small "said" chip in the `changed` tone after it: "1 kg × ₹80 said". Read for the quantity said, a "₹80 said" chip takes the place of "× rate" (the per-unit rate worked out from it may not multiply back exactly, so it is not shown): "0.5 kg ₹80 said". The `rate_check` caption sits under that line in `marker-ink`, weight 500, and spells out the price as it was read ("Check the price: ₹80 per kg"); the row is filled like an unclear one, and the mark does not block sharing. A said price that could not apply (said per packet on a line in kilos) keeps the red "Rate?" pill, with "Said: ₹1,000 per packet" in the same caption.
 
 ## Navigation
 
-Top-level screens share a bottom tab bar with four tabs: Orders (`/`), Buyers (`/buyers`), Rates (`/rates`), More (`/more`). Each tab is an icon over a label, at least 56 px tall, the active one in `pen`. Screens inside the order flow (buyer pick, draft, bill) and onboarding have no tab bar: they have a back arrow and their own bottom action bar. A header title takes at most two lines, balanced so neither is a lone word, and is clipped after that; never a one-line ellipsis, which cuts Telugu names mid-letter. When a bar holds two actions whose labels would wrap side by side, they stack full width with the primary on top.
+Top-level screens share a bottom tab bar with four tabs: Orders (`/`), Buyers (`/buyers`), Rates (`/rates`), More (`/more`). Each tab is an icon over a label, at least 56 px tall, the active one in `pen`. Screens inside the order flow (draft, bill) and onboarding have no tab bar: they have a back arrow and their own bottom action bar. A header title takes at most two lines, balanced so neither is a lone word, and is clipped after that; never a one-line ellipsis, which cuts Telugu names mid-letter. When a bar holds two actions whose labels would wrap side by side, they stack full width with the primary on top.
 
 On wide screens the app is a 480 px column centred on `paper-deep` with a hairline border, like a sheet on a desk. Sheets and toasts centre on that column, not on the window. A short note sits beside the column on the screens a judge opens from a laptop, so a desktop screenshot explains itself: Home (what this is, the three-tap demo, which providers are running), the draft (how to read it, with the five line marks drawn as they appear on the rows) and the Bill (this is the exact image the buyer receives). In a Telugu or Hindi shop the Home note gives the three taps in English, each naming the label to tap as it appears on screen (a small tag in the shop's script), and shows where to switch the app to English: a judge who reads neither script can still follow the demo.
 
@@ -78,15 +81,29 @@ States:
 - **Sample order.** A sheet listing the four samples: title, a kind chip (Voice note, Call, Typed list), the first line of the transcript in caption size, and a play button when audio exists. One tap runs it.
 - **Mic unsupported or blocked.** A banner under the hero with the reason and a "Type instead" action that opens the paste sheet.
 
-### Whose order? `/orders/[id]/buyer`
+### Buyer strip and "Whose order?" sheet (on the draft)
 
-Header: back, title "Whose order?". A one-line summary card: "9 items heard" and the total so far (a dash, not "₹0", when nothing is priced yet). "Suggested": one large `pen-wash` row with the buyer name, "matches 8 of 9 usual items" and a chevron. "Recent": ruled rows of other buyers. A "New buyer" row with a plus opens a sheet: compact mic to say the name, the name shown in a text field, "Add". Bottom bar: a ghost "Skip, one-off buyer". Picking a buyer saves it and replaces this screen with the draft.
+There is no buyer screen: every new order opens on its draft, and the old `/orders/[id]/buyer` link redirects there. The buyer is optional; a bill shares without one.
+
+The buyer strip is the first thing under the header, above the "Heard" line:
+
+- Buyer heard in the order: a caption in `ink-mute` with a user-check icon, "Buyer name found in the order", and a quiet "Change" text button on the right.
+- Buyer picked by hand: no strip; the header names them.
+- No buyer, one to suggest (a name heard in the order, or a usual list that overlaps it): a caption "Whose order?" in `ink-soft`, weight 600; the suggested buyer's name as a white button with a `pen-ring` border and `pen` text, which puts the buyer on in one tap; and a quiet "Other" text button.
+- No buyer and none to suggest: a quiet "Add buyer" text button with a plus.
+- A "same as yesterday" order with no buyer cannot fill in its usual list, so the same controls sit in a `pen-wash` card with a `pen-ring` border and the sentence "Choose whose order this is to fill in the usual list" (the "Whose order?" caption is dropped, since the sentence already asks).
+
+Quiet text buttons are `pen`, weight 600, with a 48 px target, a `pen-wash` hover and a `pen-ring` press state.
+
+"Other", "Change" and the header title open the "Whose order?" sheet. "Suggested": one large `pen-wash` row (at least 76 px) with the buyer name, "Name heard in the order" or "matches 8 of 12 usual items", and a chevron. "Recent": ruled rows of other buyers with "12 usual items" as a caption and a tick on the current buyer. A "New buyer" row with a plus closes this sheet and opens the new-buyer sheet: compact mic to say the name, the name shown in a text field, "Add". When a buyer is set, a last "No buyer" row takes them off the bill. While a choice saves, its row shows a spinner and the others are disabled.
+
+Choosing saves in place: the sheet closes, the lines are re-priced for the buyer, changed rows flash `pen-wash` once, and a toast says what happened ("Rates set for …", "Usual list filled in for …", "Buyer: …" or "Buyer removed from this bill").
 
 ### Draft bill `/orders/[id]`
 
-Header: back; buyer name (tap to change, or "Choose buyer"); the bill number on the right in stamp red, `num`, weight 600.
+Header: back; the buyer name with a `pen` pencil, or "New bill" in `ink` with no pencil when there is no buyer (the strip below carries the buyer controls); tapping the title opens the "Whose order?" sheet. The bill number sits on the right in stamp red, `num`, weight 600.
 
-Under the header, one collapsible line: "Heard: …" with the transcript in caption size (one line, tap to expand), and a small "Basic matching" neutral chip when the rules provider was used.
+Under the header, the buyer strip (above), then one collapsible line: "Heard: …" with the transcript in caption size (one line, tap to expand), and a small "Basic matching" neutral chip when the rules provider was used.
 
 The lines are a white ruled list. Row, at least 64 px:
 
@@ -96,7 +113,7 @@ The lines are a white ruled list. Row, at least 64 px:
 
 After the last line, a dashed "Add item" row.
 
-Tapping a row opens the line sheet, titled "Change this line" (the item's name is in the Item card right under the title, so the title does not repeat it): item name (tap to choose another from a searchable list with a mic; the list sheet keeps its full height while it loads), quantity stepper with a unit picker, rate field with ₹ prefix. Switching between kg and g keeps the weight (8 kg becomes 8000 g); in any other unit than the rate's, the rate field empties and the rate list for that unit prices the line. When the rate was changed, a two-option switch appears: "Only this buyer" or "Everyone". Actions: "Not available" (removes the line and lists it on the bill) and "Remove", stacked full width (side by side, Telugu "అందుబాటులో లేదు" broke over two lines), then primary "Done" in the sheet's action bar. In the item picker the compact mic sits on the centre line of the search field.
+Tapping a row opens the line sheet, titled "Change this line" (the item's name is in the Item card right under the title, so the title does not repeat it): item name (tap to choose another from a searchable list with a mic; the list sheet keeps its full height while it loads), quantity stepper with a unit picker, rate field with ₹ prefix. Switching between kg and g keeps the weight (8 kg becomes 8000 g); in any other unit than the rate's, the rate field empties and the rate list for that unit prices the line. When the rate was changed, a two-option switch appears: "Only this buyer" or "Everyone". On a line whose price was said in the order, the rate field's hint reads "Said in the order. Type a rate to replace it." When the two readings of that price differ (it was not said for exactly one of the line's unit), a two-option switch titled "Price said in the order" sits above the rate field: "₹80 for 0.5 kg" or "₹80 per kg". Switching empties the rate field until "Done", since the other reading's rate is worked out on the server. Typing a rate, changing the unit, or choosing another item for a matched line drops the said price and the switch with it. Actions: "Not available" (removes the line and lists it on the bill) and "Remove", stacked full width (side by side, Telugu "అందుబాటులో లేదు" broke over two lines), then primary "Done" in the sheet's action bar. In the item picker the compact mic sits on the centre line of the search field.
 
 Bottom bar, white with a top hairline: a row with "Total" and the amount in total size; then the compact mic and a green "Share bill" button filling the rest. If a line still blocks sharing, the button stays tappable: it scrolls to the first problem line and shows a toast ("Add the missing rates first").
 

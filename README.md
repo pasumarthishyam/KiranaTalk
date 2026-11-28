@@ -20,7 +20,7 @@ docker compose up
 
 Then open http://localhost:3000. No `.env` file and no API keys are needed. The first build takes a few minutes; after that the app starts in seconds with a demo shop, three buyers and four sample orders.
 
-Try it in three taps: **Sample order** (నమూనా ఆర్డర్) → pick the suggested buyer → **Share bill**. The language button in the header switches between తెలుగు, हिन्दी and English.
+Try it: **Sample order** (నమూనా ఆర్డర్) and pick a sample → check the list (a buyer named in the recording is already on it) → **Share bill**. The language button in the header switches between తెలుగు, हिन्दी and English.
 
 ![Home, draft bill and the bill image](docs/screenshots/strip.png)
 
@@ -64,7 +64,7 @@ voice note | call recording | spoken order | typed list
   reconcile             against the buyer's usual list: fill "Rice 2", apply "same as yesterday"
         │
         ▼
-  price                 this buyer's last rate, else the shop rate, else blank and marked
+  price                 a price said in the order, else this buyer's last rate, else the shop rate, else blank
         │
         ▼
   draft bill            he reviews it, fixes by voice or touch, then shares the image
@@ -74,6 +74,8 @@ voice note | call recording | spoken order | typed list
 - **Totals are computed in code**, in integer paise, never by a language model.
 - **Every buyer has a usual list**, learned from sent bills. That is how "Rice 2" gets its unit, how "same as yesterday, rice one, no meal maker" becomes a full bill, and how the app guesses whose order it is.
 - **Rates are said once and remembered.** A rate can differ per buyer; a "changing" rate older than three days is flagged rather than reused silently.
+- **A price said in the order wins** ("maida 0.5 kg 80 rupees", "oka packet veyyi rupayalu") for that bill only, and never changes the rate list. The saved rate only raises a check mark when the said price looks far off.
+- **A buyer is optional.** The list opens first. The buyer is filled in only when one saved buyer's full name is heard in the order; otherwise the draft offers a suggestion in one tap.
 - **The bill is drawn on a canvas** with bundled Telugu and Devanagari fonts, so it looks the same on every phone.
 
 More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). The design system and screen specifications: [docs/DESIGN.md](docs/DESIGN.md).
@@ -91,13 +93,13 @@ npm run eval        # accuracy table below
 
 <!-- results:start -->
 
-| Check                                                          | Result on 28 Nov 2026                                                        |
-| -------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| Unit and integration tests (`npm test`)                        | 488 passed, 27 files                                                         |
-| Lint, type check, formatting                                   | Clean                                                                        |
-| End-to-end smoke test, no keys (`npm run test:e2e`)            | 5 of 5 passed against a production build                                     |
-| Fresh clone, no `.env`, `docker compose up`                    | Healthy; `/` and `/api/health` answer; a sample order becomes a 14-line bill |
-| Design review ([docs/DESIGN_REVIEW.md](docs/DESIGN_REVIEW.md)) | Three passes from screenshots in three languages; 44 defects found, 44 fixed |
+| Check                                                          | Result on 29 Nov 2026                                                                                  |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Unit and integration tests (`npm test`)                        | 874 passed, 34 files                                                                                   |
+| Lint, type check, formatting                                   | Clean                                                                                                  |
+| End-to-end smoke test, no keys (`npm run test:e2e`)            | 6 of 6 passed against a production build                                                               |
+| Fresh clone, no `.env`, `docker compose up`                    | Image built from the Dockerfile starts healthy; `/` and `/api/health` answer; a pasted order is priced |
+| Design review ([docs/DESIGN_REVIEW.md](docs/DESIGN_REVIEW.md)) | Four passes from screenshots in three languages; 48 defects found, 47 fixed, one Low open              |
 
 <!-- results:end -->
 
@@ -116,7 +118,8 @@ Read this table honestly: these four samples are the ones the rules matcher was 
 
 - It knows only catalogue names and aliases, and tolerates about one spelling slip per four letters.
 - A word shared by several items ("dal", "mirchi") is marked unclear rather than guessed.
-- Number words go up to ten, plus halves and quarters; spoken rates must be digits.
+- Quantity words go up to ten, plus halves and quarters.
+- A price in an order is read from digits or from amount words up to lakhs, but only next to a rupees, per, rate, each or total word: "kilo enabhai" alone is not read as a price. Rate changes (on the Rates screen or as a voice fix) and onboarding rates must be said as digits.
 - A Latin spelling is matched against Latin aliases and a Telugu spelling against Telugu ones, so the catalogue carries both.
 
 ## Dependencies and what happens when they fail

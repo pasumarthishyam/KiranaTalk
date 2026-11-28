@@ -11,11 +11,13 @@ Every order, whatever its source, takes the same path (`src/server/orders.ts`):
 | 1. Transcribe | `src/speech`                                        | Sarvam Saaras v4, `codemix` mode | Browser speech recognition for the mic; stored transcripts for samples; typed text needs none |
 | 2. Understand | `src/understanding`, `src/engine/rules-provider.ts` | Claude with structured output    | Deterministic rules matcher                                                                   |
 | 3. Reconcile  | `src/engine/reconcile.ts`                           | Same code either way             |                                                                                               |
-| 4. Price      | `src/engine/pricing.ts`                             | Same code either way             |                                                                                               |
+| 4. Price      | `src/engine/pricing.ts`, `src/engine/said-price.ts` | Same code either way             |                                                                                               |
 | 5. Total      | `src/engine/totals.ts`, `src/lib/money.ts`          | Same code either way             |                                                                                               |
 | 6. Save draft | `src/server/drafts.ts`                              | Same code either way             |                                                                                               |
 
-Steps 3 to 5 are plain arithmetic and table lookups. A language model is never asked for a price, an amount or a total.
+Steps 3 to 5 are plain arithmetic and table lookups. A language model never calculates a price, an amount or a total; when the speaker says a price in the order, it only copies that number and how it was worded, and the engine works out the rate and amount.
+
+Before step 2, a buyer whose full name is heard in the order is put on it (`src/engine/detect-buyer.ts`), so the buyer's usual list and rates apply from the first draft. Otherwise the draft opens with no buyer and offers one.
 
 ## Layers
 
@@ -40,21 +42,24 @@ Pure TypeScript: plain data in, plain data out. It imports no UI, database, file
 - `normalise.ts`, `match.ts`: spelling-tolerant matching of a spoken or typed name to a catalogue item. A tie between two items, or a low score, is never a match: the line comes back unclear with the words that were heard.
 - `rules-provider.ts`: the no-key implementation of the four understanding tasks (an order, a voice fix, a rate update, onboarding speech).
 - `reconcile.ts`: applies the buyer's usual list. A line with no quantity takes the usual one; "same as yesterday" starts from the usual list and applies the spoken changes; a quantity far from usual is flagged.
-- `pricing.ts`: the buyer's last rate, else the shop rate, else blank and marked. A rate is only used for the unit it was set for. A "changing" rate older than `RATE_STALE_DAYS` is flagged.
+- `pricing.ts`: a price said in the order, else the buyer's last rate, else the shop rate, else blank and marked. A rate is only used for the unit it was set for. A "changing" rate older than `RATE_STALE_DAYS` is flagged.
+- `order-prices.ts`, `amount-words.ts`: prices said inside an order ("maida 0.5 kg 80 rupees", "oka packet veyyi rupayalu"), in digits or in amount words up to lakhs, copied as said with how they were worded. Amount words are read only inside a phrase with a currency, per, rate, each or total word, never as quantities.
+- `said-price.ts`, `flags.ts`: applies a said price to its line, ahead of any saved rate: per unit it is the rate, for a quantity it is that quantity's amount. The saved rate only raises a `rate_check` mark when the said price looks off. `flags.ts` holds the shared flag order.
 - `learn.ts`, `suggest-buyer.ts`: what a sent bill teaches about a buyer, and whose order an incoming one most resembles.
+- `detect-buyer.ts`: buyers named in an order, word for word with no edit distance. Only one buyer's full name of two words or more puts them on the order; any name heard puts that buyer first among the suggestions.
 
 ### Providers
 
 Both kinds sit behind interfaces in `src/engine/types.ts` (`SpeechProvider`, `UnderstandingProvider`), so the pipeline does not know which one it is talking to.
 
-- **Speech** (`src/speech`): `sarvam` sends audio to Sarvam's REST endpoint. Clips over 28 seconds are cut at a silence with ffmpeg and transcribed up to three at a time, then joined in order. The buyer's usual item names are sent as `keyterms` so the recogniser listens for them. `fixture` serves stored transcripts for the sample orders. `none` answers with a typed "key not set" error.
+- **Speech** (`src/speech`): `sarvam` sends audio to Sarvam's REST endpoint. Clips over 28 seconds are cut at a silence with ffmpeg and transcribed up to three at a time, then joined in order. The buyer's usual item names are sent as `keyterms` so the recogniser listens for them; a new order also sends the ten most recent buyers' names, so a name said in the order is spelt as saved. `fixture` serves stored transcripts for the sample orders. `none` answers with a typed "key not set" error.
 - **Understanding** (`src/understanding`): the Claude provider uses `messages.parse` with a zod schema, so the answer is validated before it is used. The catalogue sits in a cached system block. An item id the model invents is dropped. On any error, refusal or timeout the request falls back to the rules provider and the draft is labelled "Basic matching".
 
 ### Services and API (`src/server`, `src/app/api`)
 
 Routes are thin: parse the input with zod, call one service function, answer with `{ ok: true, data }` or `{ ok: false, error: { code, message } }`. A missing key is a normal answer with `code: "KEY_NOT_SET"`, never a 500, and no stack trace reaches the screen.
 
-Services own the rules that need the database: sequential bill numbers per shop, rebuilding a draft from the stored extract when the buyer is picked, recording every edit as a correction, saving a rate for "only this buyer" or "everyone", and learning the usual list when a bill is sent.
+Services own the rules that need the database: sequential bill numbers per shop, putting a buyer heard in the order on the draft when it is created, rebuilding a draft from the stored extract when the buyer is picked on the draft, recording every edit as a correction, saving a rate for "only this buyer" or "everyone", and learning the usual list when a bill is sent.
 
 ### Screens (`src/app`, `src/components`)
 
@@ -82,7 +87,7 @@ All copy is in `src/i18n` (Telugu, Hindi, English) with typed keys: a missing tr
 | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | One container, SQLite, no hosted services                                         | The app must start with one command and no keys                                                                                                                             |
 | Rules matcher as a full provider, not a stub                                      | The no-key path has to be a real product, and it is the fallback when a model call fails                                                                                    |
-| Draft rebuilt from the stored extract when a buyer is picked                      | Shared audio carries no sender, so the buyer is known only after the order is heard                                                                                         |
+| Draft rebuilt from the stored extract when a buyer is picked                      | Shared audio carries no sender, so the buyer is known only after the order is heard. A buyer whose full name is heard is applied when the draft is created                  |
 | Canvas drawing instead of DOM-to-image                                            | Deterministic output and correct complex-script fonts                                                                                                                       |
 | `next build --webpack`, runtime `node_modules` in the image, no standalone output | Avoids a known issue with native modules in standalone output                                                                                                               |
 | Docker build in parallel stages; ffmpeg as one static binary                      | Dependencies download once, then the build, the runtime install and ffmpeg run side by side. A cold `docker compose up` went from 339 s to 195 s on the development machine |

@@ -42,8 +42,8 @@ Never commit real keys. Never commit real customers' voices, names or phone numb
 
 1. Voice onboarding: shop name, items and rates, by speaking.
 2. Order intake from four inputs: in-app mic, shared or uploaded audio file (voice note or call recording), pasted text list, and bundled sample orders.
-3. Buyer pick with a suggested match.
-4. Draft bill with marks, voice fixes, per-buyer rates.
+3. An optional buyer: set from a name heard in the order, else offered as a one-tap suggestion on the draft.
+4. Draft bill with marks, voice fixes, per-buyer rates, and prices said in the order.
 5. Bill image in the shop's language, shared through the phone's share sheet.
 6. Buyer usual list and rate memory that improve with each order.
 7. Three languages only: Telugu (`te`), Hindi (`hi`), English (`en`).
@@ -117,14 +117,16 @@ items        id, shop_id, name_en, name_te, name_hi, aliases (JSON string[]),
 buyers       id, shop_id, name, created_at
 buyer_items  buyer_id, item_id, usual_qty_milli, unit, last_rate_paise (nullable),
              last_rate_at, times_ordered
-orders       id, shop_id, buyer_id (nullable until picked), bill_no,
+orders       id, shop_id, buyer_id (nullable: a bill needs no buyer),
+             buyer_source (heard|picked, nullable), bill_no,
              source (mic|voice_note|call|text|sample), audio_path, transcript,
              status (draft|sent|confirmed|packed), total_paise,
              speech_provider, understanding_provider, processing_ms,
              created_at, sent_at
 order_lines  id, order_id, item_id (nullable), heard_text, qty_milli, unit,
              rate_paise (nullable), amount_paise, confidence (0..1),
-             flags (JSON: changed|unclear|rate_missing|rate_old|qty_assumed),
+             flags (JSON: changed|unclear|rate_missing|rate_old|rate_check|qty_assumed),
+             said_price (JSON, nullable: a price said in the order, section 7.6),
              position
 corrections  id, order_line_id, field (item|qty|unit|rate|added|removed),
              old_value, new_value, created_at
@@ -144,9 +146,10 @@ The engine is a pure TypeScript module under `src/engine/` with no UI imports. B
 input (audio file | transcript from browser mic | text)
   -> normalise audio with ffmpeg (audio only)
   -> transcribe (speech provider)            -> transcript text
-  -> extract lines (understanding provider)  -> [{item_id|null, heard, qty, unit, confidence}]
+  -> find the buyer (when none is set)       -> one saved buyer's full name heard, else none
+  -> extract lines (understanding provider)  -> [{item_id|null, heard, qty, unit, confidence, price|null}]
   -> reconcile with buyer usual list         -> fill missing qty/unit, mark changes
-  -> price each line                         -> buyer rate, else shop rate, else blank
+  -> price each line                         -> said price, else buyer rate, else shop rate, else blank
   -> compute amounts and total in code
   -> save as draft order
 ```
@@ -195,21 +198,22 @@ Required JSON output:
       "qty": 10,
       "unit": "kg",
       "confidence": 0.93,
-      "action": "set"
+      "action": "set",
+      "price": null
     }
   ],
   "unmatched": ["text that looked like an item but matched nothing"]
 }
 ```
 
-`action` is `set`, `add` or `remove`. `relative_to_usual` is true for orders such as "same as yesterday, rice one, no meal maker"; the engine then starts from the buyer's usual list and applies the lines as changes.
+`action` is `set`, `add` or `remove`. `relative_to_usual` is true for orders such as "same as yesterday, rice one, no meal maker"; the engine then starts from the buyer's usual list and applies the lines as changes. `price` is null unless the speaker says a price for that item in the order; then it is `{ "rupees": 80, "per": "unit" | "line" | "unsaid", "unit": "kg" | null }`, the number copied as said, with `per` saying how it was worded (section 7.6).
 
 Rules to put in the system prompt:
 
 1. Match only to catalogue ids. If unsure, set `item_id` to null and keep the words in `heard`. Never invent an item.
 2. If a quantity is corrected mid-speech, keep the last stated quantity.
 3. Ignore greetings, small talk and anything that is not an order.
-4. Do not output prices, amounts or totals.
+4. Never calculate or invent a price, amount or total. When the speaker says a price for an item, copy it into that line's `price` exactly as said, never divided or multiplied. The catalogue sent to the model has no rates.
 5. If an item is named with no quantity, set `qty` to null. The engine fills it from the usual list.
 6. Keep `heard` in the script it was spoken or written in.
 
@@ -231,7 +235,7 @@ Menthi 1
 Milmaker 2
 ```
 
-Steps: split on new lines and commas; pull out quantity and unit tokens (7.5); normalise the rest (lowercase, strip punctuation, collapse repeated letters); match against every item's three names and aliases using token overlap plus edit distance; confidence below 0.6 means `item_id` null and flag `unclear`. Detect "same as yesterday" phrases in the three languages and set `relative_to_usual`.
+Steps: split on new lines and commas; pull out prices said in the order (7.6), so their numbers are never read as quantities; pull out quantity and unit tokens (7.5); normalise the rest (lowercase, strip punctuation, collapse repeated letters); match against every item's three names and aliases using token overlap plus edit distance; confidence below 0.6 means `item_id` null and flag `unclear`. Detect "same as yesterday" phrases in the three languages and set `relative_to_usual`.
 
 ### 7.5 Quantity and unit words
 
@@ -248,15 +252,31 @@ Parse digits, decimals, and fractions (`1/2`, `1 1/2`, `½`, `¼`, `¾`). Word t
 
 Units: `kg` (kilo, kilolu, కిలో, किलो), `g` (gram), `l` (litre), `packet`, `bag` (basta, బస్తా), `dozen`, `piece`. The owner will check these word lists with the retailer; keep them in one file, `src/engine/quantity-words.ts`.
 
+Rupee amounts said as words ("veyyi", "noota yabhai", "dedh sau", "rendu lakshalu") are a separate table, `src/engine/amount-words.ts`, read only inside a price phrase (7.6) and never as quantities: "veyyi" (1000) is also the verb "put".
+
 ### 7.6 Pricing rules
 
 For each line, in this order:
 
-1. `buyer_items.last_rate_paise` for this buyer and item, if present.
-2. `items.rate_paise` for the shop, if present.
-3. Otherwise leave the rate blank and flag `rate_missing`.
+1. A price said for this line in the order, if any (below).
+2. `buyer_items.last_rate_paise` for this buyer and item, if present.
+3. `items.rate_paise` for the shop, if present.
+4. Otherwise leave the rate blank and flag `rate_missing`.
 
 If the item's `rate_type` is `changing` and the rate used is older than `RATE_STALE_DAYS` (default 3), flag `rate_old`. `amount_paise = round(qty_milli * rate_paise / 1000)`. Total is the sum of amounts. Lines with a blank rate count as zero and block the Share button until filled or removed.
+
+**A price said in the order** ("maida pindi 0.5 kg 80 rupees", "Lalitha biyyam basta moodu packetlu, oka packet veyyi rupayalu") always wins over the saved rates, because prices differ per buyer and per day. It applies to that bill only: it never changes the shop's rate list. As for any line, when the bill is sent the rate charged becomes that buyer's last rate. It is stored on the line as `said_price`, as said, and read like this:
+
+- Per-unit wording ("kilo ki 80", "80 per kg", "1000 each", "150/kg", "rate 80", "oka packet veyyi rupayalu") makes it the rate. A per-kilo price on a line in grams, or the reverse, converts exactly.
+- A price said with a total word ("motham 400"), or with a quantity other than one and no per-word ("maida 0.5 kg 80 rupees"), is the price of that quantity: the amount is exactly the number said and the rate shown is worked out from it. If the quantity is changed later, the amount scales from the said pair.
+- A price with no per-word, said with no quantity or with exactly one unit, is the rate.
+- A per-unit price for a unit the line cannot convert to ("rice 2 kg, packet ki 1000") leaves the rate blank, flags `rate_missing` and `rate_check`, and blocks sharing like any missing rate.
+- A total said after two or more items ("sugar 2 kg, oil 1 packet, total 500 rupees") is the bill's, and is not put on any line; the total is always computed.
+- An amount of zero or above ₹10 lakh is taken as a mishearing and dropped.
+
+The saved rate (the buyer's, else the shop's) is only a reference for a said price. When the applied rate is more than 3 times above or below it, or when a price with no per-word or total word fits it better read the other way, the line is flagged `rate_check`: a yellow mark with the price spelt out ("Check the price: ₹80 for 0.5 kg"). It does not block sharing. The line sheet has a two-way switch between the readings ("₹80 for 0.5 kg" or "₹80 per kg"); a reading chosen there is not checked against the saved rate again, and is still a price for this bill only. Typing a rate, changing the unit, or giving a known line another item replaces the said price, and the line is priced from the rate typed or the saved rates. A quantity change keeps it.
+
+On the no-key path, prices are read from digits ("80", "₹80", "Rs.80", "1,450/-") and from amount words up to lakhs in Telugu, Hindi and English, in Latin and native script (7.5), but only inside a phrase that also has a currency, per, rate, each or total word, so "uppu oka packet veyyi" (put one packet of salt) stays an order with no price. The one exception is digits of 10 or more closing a phrase after "one" and a unit ("oka packet 135"), read as the price per unit.
 
 When the retailer edits a rate on a draft, ask once with two buttons: "Only this buyer" or "Everyone". Save accordingly. This is how different rates for different buyers stay easy.
 
@@ -267,7 +287,9 @@ When the retailer edits a rate on a draft, ask once with two buttons: "Only this
 - A line total or quantity more than 5 times the usual is flagged `unclear`.
 - When the retailer changes a line's item, add the `heard` text to that item's `aliases`.
 - When an order is marked sent, update `buyer_items` (usual quantity, unit, last rate, count) and write `corrections` rows for every edit made on the draft.
-- Buyer suggestion: score the extracted item set against each buyer's usual list (Jaccard overlap) and offer the best match first.
+- Buyer heard in the order: before the lines are extracted, the buyer is set only when exactly one saved buyer's full name of two words or more is heard in the transcript ("లక్ష్మి కర్రీ పాయింట్ నుంచి"). Names are compared word for word with light spelling folds only (no edit distance, since a wrong buyer silently changes the rates); a Telugu case ending on the last word is allowed. A one-word name, or the names of two buyers, never sets the buyer. `orders.buyer_source` records `heard`, or `picked` for a buyer chosen by hand. For audio, the ten most recent buyers' names are sent to Sarvam as keyterms after the item names.
+- Buyer suggestion: buyers whose name (one word or more) is heard in the order come first, then the extracted item set scored against each buyer's usual list (Jaccard overlap), best first, then recent buyers. The draft offers the first one in one tap only when its name was heard or its usual list overlaps the order.
+- Choosing, changing or clearing the buyer re-prices the draft in place. Before any correction the lines are rebuilt from the stored extract against the new buyer's usual list; after a correction the edits are kept and only re-priced, and a "same as yesterday" order getting its first buyer gains the usual items it lacks (an item removed on the draft is not brought back).
 
 ---
 
@@ -283,8 +305,8 @@ Every screen works in all three languages. The primary action is always voice.
    5. One "how to send an order" card.
       A starter catalogue of about 120 common kirana items is preloaded (section 12), so spoken items match known names and he mostly adds rates.
 2. **Home**: big mic button "Say the order"; below it "Add voice note or recording" (file picker, accepts audio) and "Paste a list"; a "Try a sample order" card; then today's orders with status. Header: shop name, language switch, Rates.
-3. **Whose order?**: suggested buyer on top, recent buyers as large chips, "New buyer" by voice or typing. Can be skipped for a one-off buyer.
-4. **Draft bill**: lines with item, quantity, unit, rate, amount; total pinned at the bottom. Marks: changed (blue), unclear (amber, shows the heard words), rate missing or old (red outline on rate). Tap a line to edit; hold the mic to say a fix; "Add item" by voice. Primary button: "Share bill".
+3. **Buyer, on the draft**: there is no separate buyer screen. After a recording, paste, sample or shared voice note the draft opens directly, and a buyer is never required to share a bill. A buyer heard in the order (7.7) is already set, with a quiet caption and "Change". Otherwise a strip under the header offers the suggested buyer in one tap and "Other", or a quiet "Add buyer" when there is none to suggest; a "same as yesterday" order with no buyer shows the strip as a highlighted card, since its usual list fills in only once the buyer is chosen. "Other", "Change" and the header title open a "Whose order?" sheet: the suggested buyer, recent buyers, "New buyer" by voice or typing, and "No buyer" when one is set. The old `/orders/[id]/buyer` link redirects to the draft.
+4. **Draft bill**: header with the buyer name, or "New bill" when there is none; lines with item, quantity, unit, rate, amount; total pinned at the bottom. Marks: changed (blue), unclear (amber, shows the heard words), rate missing or old (red outline on rate), price check (amber, spells out the said price; does not block sharing). A rate from a price said in the order carries a "said" tag; a price said for the whole quantity shows as "₹80 said" in place of the rate. Tap a line to edit; hold the mic to say a fix; "Add item" by voice. Primary button: "Share bill".
 5. **Bill**: the rendered image, "Share" (system share sheet with the PNG), "Download" as fallback. After sharing, the order becomes `sent`.
 6. **Buyers**: list; a buyer page shows the usual list, past bills and "Repeat last order".
 7. **Rates**: searchable list; mic button "Say rate changes"; old changing rates highlighted.
@@ -420,7 +442,7 @@ Engine tests (`npm test`), all passing without keys:
 - Quantity parser: every row of the table in 7.5, plus `1 1/2`, `1kg`, `250 g`.
 - Rules matcher: the real typed list in 7.4 maps to the right catalogue items.
 - Relative order: "same as yesterday, rice one, no meal maker" rebuilds the full list.
-- Pricing: buyer rate beats shop rate; missing rate blocks sharing; stale flag after 3 days.
+- Pricing: buyer rate beats shop rate; missing rate blocks sharing; stale flag after 3 days; a price said in the order beats both and leaves the rate list unchanged.
 - Totals: paise arithmetic, no float drift.
 - Each of the four sample orders produces its expected lines.
 

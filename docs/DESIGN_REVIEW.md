@@ -140,6 +140,34 @@ Counts for pass 3:
 
 Verdict: the product is finished to the standard of its own design system. Nothing in 862 images (both sets) is broken, clipped, misaligned or left in a developer default; every state a judge can reach has a designed screen with a next step, and the bill image reads cleanly at WhatsApp size in all three scripts. This pass found no High defect and no regression of the 36 earlier fixes. Its two Medium findings were both about the first 30 seconds: on the default Telugu Home a laptop judge who reads no Telugu had nothing to go on, and the onboarding field showed a sentence cut off mid-letter. Both are fixed and shown fixed. What is left is taste, not defects: the weakest screen is Numbers, which is correct and tidy but is a plain list of fourteen mostly empty days, and with a real week of orders behind it would carry more weight than it does in a demo.
 
+## Pass 4
+
+Date: 29 Nov 2026. A short pass on the screens changed by two features: the draft opening straight after an order with the buyer chosen on it, and prices said inside the order. It covers only those screens, not the whole app.
+
+How the images were made: by hand in a browser against `next dev`, not with the script, and the images are not stored in the repo. Orders used: a pasted list with said prices ("maida pindi 0.5 kg 80 rupees", "Lalitha biyyam basta moodu packetlu, oka packet veyyi rupayalu", "nune 3 packetlu motham 400 rupayalu", a price for the wrong unit), and the curry point voice sample.
+
+Images reviewed by eye, 16: the working panel and the draft at te-375 (buyer suggested, buyer picked, buyer heard in the order), the line sheet with the reading switch at te-375 and hi-360, the draft at hi-360, the samples sheet at te-375, the draft and the bill screen at en-1280 before and after the fixes, and the bill image for a 14-line and a 3-line bill.
+
+Measured on the images (CSS px): at hi-360 the buyer strip is one line of 48 px with the suggestion and "Other"; at te-375 "Other" wraps to a second line, as the design allows. Draft rows with a said chip are 82 to 100 px (spec at least 64). The reading switch is 318 px wide with both labels on one line in Telugu and Hindi.
+
+| ID    | Screen                 | Where   | Severity | Defect                                                                                                                                                              | Fix                                                                                                                | Status | Seen fixed in      |
+| ----- | ---------------------- | ------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------ | ------------------ |
+| P4-01 | Line sheet             | te-375  | Medium   | After the other reading of a said price is chosen, the rate box is empty beside its "/ kg" suffix, so the sheet shows no rate at all until Done.                    | The box shows the rate the chosen reading gives (₹160, then ₹80).                                                  | Fixed  | hi-360 line sheet  |
+| P4-02 | Draft, desktop note    | en-1280 | Medium   | The note says every line is priced from the shop's rate list, and its legend has no entry for the "said" chip or the price check; the yellow swatch says "Unclear". | Intro reworded; two legend entries added, a yellow "Check the price" bar and the "said" chip.                      | Fixed  | en-1280 draft      |
+| P4-03 | Bill image             | en-1280 | Medium   | "3 packet, ₹133.33, ₹400": a rate worked out from a price said for the whole line does not multiply back to the amount on a bill a buyer reads.                     | The rate cell prints a dash when the rate does not multiply back exactly; "½ kg, ₹160, ₹80" still prints its rate. | Fixed  | en-1280 bill image |
+| P4-04 | Draft, line with marks | te-375  | Low      | On a line with both a "usually 8" chip and a said rate, the "said" chip wraps to a line of its own.                                                                 | None: the row stays readable and nothing is clipped.                                                               | Open   |                    |
+
+Counts for pass 4:
+
+| Severity  | Found | Fixed | Open  |
+| --------- | ----- | ----- | ----- |
+| High      | 0     | 0     | 0     |
+| Medium    | 3     | 3     | 0     |
+| Low       | 1     | 0     | 1     |
+| **Total** | **4** | **3** | **1** |
+
+Not covered by this pass: the "same as yesterday" highlighted strip, the buyer sheet in Hindi and English, and the new screens at 390 px.
+
 ## Summary
 
 | Pass | Images reviewed | Found | Fixed | Open High | Open Medium | Open Low |
@@ -147,5 +175,6 @@ Verdict: the product is finished to the standard of its own design system. Nothi
 | 1    | 112             | 24    | 21    | 0         | 0           | 3        |
 | 2    | 309             | 12    | 12    | 0         | 0           | 0        |
 | 3    | 459             | 8     | 8     | 0         | 0           | 0        |
+| 4    | 16              | 4     | 3     | 0         | 0           | 1        |
 
-The three Low items open after pass 1 were closed in pass 2 (P2-07, P2-08, P2-09). Open now: none, at any severity.
+The three Low items open after pass 1 were closed in pass 2 (P2-07, P2-08, P2-09). Pass 4 covered only the screens changed for the list-first flow and said prices. Open now: one Low (P4-04).

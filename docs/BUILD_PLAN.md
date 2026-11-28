@@ -49,7 +49,7 @@ Mobile and web: this is an installable web app (PWA). On a phone it opens full s
 The idea comes from the retailer's own paper: an Indian bill book, written in blue ballpoint, with a red stamped serial number. The owner chose this direction on 28 Nov; the mockup shown in chat is the reference.
 
 - **Colour.** Paper `#FAF6EC` background, white cards, ink `#16233F` text, ballpoint blue `#1F3FA6` for primary actions and the mic, stamp red `#C22F2F` for the bill number and rate problems, highlighter yellow `#FFF1BF` for unclear lines, WhatsApp green `#128C4B` only for Share. One light theme; no dark mode.
-- **Marks as pen strokes.** Unclear line: highlighter fill plus the heard words. Changed from usual: blue chip "usually 2". Rate missing or old: red outlined rate. Every mark has text or an icon, never colour alone.
+- **Marks as pen strokes.** Unclear line: highlighter fill plus the heard words. Changed from usual: blue chip "usually 2". Rate missing or old: red outlined rate. A price said in the order that looks off: highlighter fill plus the price spelt out. Every mark has text or an icon, never colour alone.
 - **Type.** Inter for Latin and all numbers (tabular figures, so amounts line up), Noto Sans Telugu and Noto Sans Devanagari for native script. Base size 16 px; item names 17 px; totals 28 px or more.
 - **Touch.** Targets at least 48 px. Primary action fixed at the bottom within thumb reach. Bottom sheets instead of new pages for edits.
 - **Voice is the hero.** One `MicButton` everywhere: tap to start, tap to stop, with a live level ring and timer. (Tap, not hold: browser speech stops on silence, and one behaviour is easier to learn. The mockup's hint text changes to match.)
@@ -63,7 +63,7 @@ The idea comes from the retailer's own paper: an Indian bill book, written in bl
 src/app/                 screens (route groups) and /api routes
 src/app/api/             thin handlers: validate with zod, call a service, return typed JSON
 src/components/ui/       Button, Sheet, Chip, ListRow, Toast, MicButton, Banner
-src/components/          feature parts: DraftLine, BuyerPicker, BillCanvas, RateList
+src/components/          feature parts: DraftLine, BuyerSheet, BillCanvas, RateList
 src/engine/              pure TypeScript, no UI or DB imports (spec 7)
   quantity-words.ts  parse-quantity.ts  normalise.ts  match.ts
   rules-provider.ts  claude-provider.ts  schemas.ts (zod)
@@ -93,7 +93,7 @@ Rules that keep the code clean:
 ## Engine notes beyond the spec
 
 - **Long audio.** Probe length with ffmpeg. Over 28 seconds, cut at the nearest silence before 25 seconds (`silencedetect`), falling back to a hard cut with 1 second of overlap. Transcribe up to three chunks at a time and join in order.
-- **Keyterms.** When the buyer is known before transcription (order started from a buyer page, or a voice fix on a draft), send that buyer's usual item names; otherwise the shop's 50 most-ordered names.
+- **Keyterms.** When the buyer is known before transcription (order started from a buyer page, or a voice fix on a draft), send that buyer's usual item names; otherwise the shop's 50 most-ordered names. A new order also sends the ten most recent buyers' names (within the 50), so a buyer named in it is spelt as saved.
 - **Claude calls.** Four small functions share one client: `extractOrder`, `interpretFix`, `extractRates`, `extractCatalogueItems`. The catalogue sits in the system prompt with `cache_control` so repeat calls are cheap. Low effort, 20-second timeout, then fall back to `rules` and show the "basic matching" label. Model ids and structured-output support for Haiku 5.5 are re-checked against the live docs before coding.
 - **Rules provider.** Implements the same four functions, so no-key mode covers orders, fixes, rate updates and onboarding.
 - **Share.** The PNG is drawn as soon as the Bill screen opens, so the Share tap calls `navigator.share({ files })` at once. Download is the fallback.
@@ -106,7 +106,7 @@ For a script or AI reviewer that clones and runs the repo:
 
 - `docker compose up` works on a clean machine: pinned versions, lockfile, `.dockerignore`, no network at run time, a health check in compose, ready in seconds after build.
 - `/` returns server-rendered HTML with the shop, the mic and the sample order, not an empty shell.
-- The no-key path is three taps: "Try a sample order", pick the suggested buyer, "Share bill". It cannot fail.
+- The no-key path is three steps: "Sample order" and pick a sample, check the list (a buyer named in the recording is already on it), "Share bill". There is no buyer screen in between. It cannot fail.
 - README first screen: what it is, who it is for, why voice, video link, live link, one run command. Then: what works without keys, a screenshot strip, test and accuracy tables, dependencies and fallbacks, and a short architecture note.
 - Evidence of real work: the research behind the product (10 to 15 orders a day, the family writing bills by hand, the typed-list example), measured accuracy from `scripts/eval.ts`, tests, a green CI check, steady commits across the days.
 - Clean repo: no secrets, no real buyers' data, `.env.example`, licence, typed code with no `any`.
@@ -121,7 +121,7 @@ A background check of four technical risks was still running when this plan was 
 
 1. **Skeleton and Docker.** Next.js app, tokens and fonts, Drizzle schema, migrations, seed (demo shop, 120-item catalogue, three buyers, four sample orders), server-rendered Home, `/api/health`, `/api/status`, Dockerfile, compose, `.env.example`, CI. _Check: fresh-clone steps 1 and 2 (spec 14)._
 2. **Engine.** Quantity words, normalise and match, rules provider, reconcile, pricing, totals, buyer suggestion, audio probe and split, provider interfaces. _Check: `npm test` passes; the four samples give their expected lines._
-3. **Core flow.** `POST /api/orders` for sample, text, browser-mic transcript and audio upload; Whose order; Draft bill with marks, edits, add and remove, rate edit with "only this buyer / everyone"; `drawBill` and the Bill screen with share and download; the bill-writing animation; demo banner and "key not set" states. _Check: fresh-clone steps 3 to 6. Tag `submittable-1`._
+3. **Core flow.** `POST /api/orders` for sample, text, browser-mic transcript and audio upload; the buyer, chosen on the draft; Draft bill with marks, edits, add and remove, rate edit with "only this buyer / everyone"; `drawBill` and the Bill screen with share and download; the bill-writing animation; demo banner and "key not set" states. _Check: fresh-clone steps 3 to 6. Tag `submittable-1`._
 4. **Real models.** Sarvam provider with chunking and keyterms; Claude provider; `MediaRecorder` mic path; voice fix on a draft; rates by voice; Rates screen. _Check: a re-recorded Telugu voice note becomes a correct draft in under 30 seconds._
 5. **Setup, languages, learning.** Voice onboarding, all three languages complete, usual-list learning and corrections on send, Buyers pages with "Repeat last order", Stats, `scripts/eval.ts`. _Check: a shop is set up by voice only; `/stats` shows real numbers._
 6. **Live link and real use.** Deploy the same container with a persistent volume (Railway or Fly.io, owner's account), web manifest with icons and `share_target`, install on the retailer's phone, fix what breaks. _Check: the retailer shares one real bill._
