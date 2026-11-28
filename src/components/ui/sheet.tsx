@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useRef, type ReactNode } from "react";
+import { useRef, type ReactNode, type RefObject } from "react";
 import { Drawer } from "vaul";
 import { IconButton } from "./button";
 import { cx } from "./cx";
@@ -21,6 +21,11 @@ export interface SheetProps {
   dismissible?: boolean;
   /** `lang` for the sheet's content. */
   lang?: string;
+  /**
+   * A field to focus on opening, for a sheet opened to type one thing (a missing rate). Without
+   * it the sheet itself takes focus, so the phone keyboard stays closed.
+   */
+  initialFocus?: RefObject<HTMLElement | null>;
   className?: string;
 }
 
@@ -38,6 +43,7 @@ export function Sheet({
   closeLabel,
   dismissible = true,
   lang,
+  initialFocus,
   className,
 }: SheetProps) {
   const contentRef = useRef<HTMLDivElement>(null);
@@ -58,7 +64,9 @@ export function Sheet({
             const opener = document.activeElement;
             returnFocusRef.current =
               opener instanceof HTMLElement && opener !== document.body ? opener : null;
-            contentRef.current?.focus({ preventScroll: true });
+            const field = initialFocus?.current;
+            if (field) field.focus();
+            else contentRef.current?.focus({ preventScroll: true });
           }}
           // Radix returns focus to a Dialog.Trigger, and our sheets are opened without one: hand focus
           // back to whatever opened the sheet, if it is still on the page.

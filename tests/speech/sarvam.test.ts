@@ -7,8 +7,11 @@ import { createFixtureProvider } from "@/speech/fixture";
 import { createNoneProvider, selectSpeechProvider } from "@/speech/index";
 import {
   cleanKeyterms,
+  commonLang,
   createSarvamProvider,
   joinTranscripts,
+  langOfSarvamCode,
+  SARVAM_AUTO_LANGUAGE,
   type SarvamProviderOptions,
 } from "@/speech/sarvam";
 
@@ -61,6 +64,47 @@ async function expectAppError(promise: Promise<unknown>, code: string, message?:
   if (message) expect((error as AppError).message).toMatch(message);
 }
 
+describe("Sarvam language detection", () => {
+  const heardIn = (transcript: string, code: string | null) =>
+    json(200, { request_id: "r1", transcript, language_code: code, language_probability: 0.93 });
+
+  it('asks Sarvam to detect the language for lang "auto" and reports the one heard', async () => {
+    const forms: FormData[] = [];
+    const fetchMock = vi.fn<FetchFn>(async (_url, init) => {
+      forms.push(init?.body as FormData);
+      return heardIn("चावल दो किलो", "hi-IN");
+    });
+    const result = await provider(fetchMock).transcribe("/x.wav", { lang: "auto" });
+    expect(forms[0]?.get("language_code")).toBe(SARVAM_AUTO_LANGUAGE);
+    expect(result).toEqual({ text: "चावल दो किलो", lang: "hi" });
+  });
+
+  it("reports no language for one the app does not have, or when none was detected", async () => {
+    const tamil = vi.fn<FetchFn>(async () => heardIn("அரிசி", "ta-IN"));
+    expect((await provider(tamil).transcribe("/x.wav", { lang: "auto" })).lang).toBeNull();
+    const none = vi.fn<FetchFn>(async () => heardIn("rice", null));
+    expect((await provider(none).transcribe("/x.wav", { lang: "auto" })).lang).toBeNull();
+  });
+
+  it("takes the language most parts of a long recording were heard in", async () => {
+    const answers = [heardIn("rice two", "en-IN"), heardIn("కంది పప్పు", "te-IN"), heardIn("పంచదార", "te-IN")];
+    const fetchMock = vi.fn<FetchFn>(async () => answers.shift() as Response);
+    const audio = fakeAudio(["/a.wav", "/b.wav", "/c.wav"]);
+    const result = await provider(fetchMock, { audio }).transcribe("/long.m4a", { lang: "auto" });
+    expect(result.lang).toBe("te");
+  });
+
+  it("maps codes and picks the common language, earliest first on a tie", () => {
+    expect(langOfSarvamCode("te-IN")).toBe("te");
+    expect(langOfSarvamCode("EN-in")).toBe("en");
+    expect(langOfSarvamCode("kn-IN")).toBeNull();
+    expect(langOfSarvamCode(undefined)).toBeNull();
+    expect(commonLang(["hi", "te"])).toBe("hi");
+    expect(commonLang([null, "en", null])).toBe("en");
+    expect(commonLang([])).toBeNull();
+  });
+});
+
 describe("Sarvam request shape", () => {
   it("posts multipart to the speech-to-text endpoint with the key header and fields", async () => {
     const fetchMock = vi.fn<FetchFn>(async () => ok("  కంది పప్పు పది కిలోలు  "));
@@ -68,7 +112,7 @@ describe("Sarvam request shape", () => {
       lang: "te",
       keyterms: ["Kandi pappu", "kandi pappu", " Rice ", "", "x".repeat(65), "నూనె"],
     });
-    expect(result).toEqual({ text: "కంది పప్పు పది కిలోలు" });
+    expect(result).toEqual({ text: "కంది పప్పు పది కిలోలు", lang: "te" });
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0]!;
@@ -148,7 +192,10 @@ describe("Sarvam retries", () => {
       .fn<FetchFn>()
       .mockResolvedValueOnce(sarvamError(503, "internal_server_error"))
       .mockResolvedValueOnce(ok("rice rendu"));
-    expect(await provider(fetchMock).transcribe("/x.wav", { lang: "te" })).toEqual({ text: "rice rendu" });
+    expect(await provider(fetchMock).transcribe("/x.wav", { lang: "te" })).toEqual({
+      text: "rice rendu",
+      lang: "te",
+    });
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 

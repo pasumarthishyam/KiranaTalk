@@ -67,11 +67,23 @@ describe("reviewLine", () => {
   it("keeps a low-confidence `unclear` until the item is confirmed, and keeps rate flags", () => {
     const shaky = line({ confidence: 0.4, flags: ["unclear", "rate_old"] });
     expect(reviewLine(shaky, usualOf(ID.rice), true).flags).toEqual(["unclear", "rate_old"]);
-    const unknown = line({ itemId: null, confidence: 0, flags: ["unclear"] });
+    const unknown = line({
+      itemId: null,
+      confidence: 0,
+      ratePaise: null,
+      amountPaise: 0,
+      flags: ["unclear"],
+    });
     expect(reviewLine({ ...unknown, qtyMilli: 2000 }, undefined, true)).toMatchObject({
       flags: ["unclear"],
       usualQtyMilli: null,
     });
+  });
+
+  it("confirms a line with no item once the retailer types its rate (kept as said)", () => {
+    const said = line({ itemId: null, confidence: 0, ratePaise: null, amountPaise: 0, flags: ["unclear"] });
+    expect(reviewLine(said, undefined, false).flags).toEqual(["unclear"]);
+    expect(reviewLine({ ...said, ratePaise: 4000, amountPaise: 4000 }, undefined, false).flags).toEqual([]);
   });
 
   it("without a usual row keeps a bare-number `unclear` until the retailer sets the quantity", () => {

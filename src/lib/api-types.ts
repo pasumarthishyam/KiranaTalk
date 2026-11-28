@@ -48,7 +48,7 @@ export interface ItemDTO {
 export interface OrderLineDTO {
   id: number;
   itemId: number | null;
-  /** Item name in the shop's language; the heard words when no item matched. */
+  /** Item name in the order's language (`OrderDTO.language`); the heard words when no item matched. */
   name: string;
   heardText: string;
   qtyMilli: number;
@@ -70,14 +70,22 @@ export interface OrderDTO {
   id: number;
   /** "KT-0042" */
   billNo: string;
+  /** The buyer, named in the shop's language (the one the screens are in). */
   buyer: BuyerRefDTO | null;
+  /**
+   * The language the list and the bill are written in: the one the order was spoken or typed in,
+   * or the shop's when that could not be told. Line names are in it.
+   */
+  language: Lang;
+  /** The shop's and the buyer's names as the bill prints them, in `language`. */
+  billNames: { shop: string; buyer: string | null };
   source: OrderSource;
   status: OrderStatus;
   transcript: string | null;
   hasAudio: boolean;
   lines: OrderLineDTO[];
   totalPaise: number;
-  /** False while any line has a blank rate or no matched item. */
+  /** False while any line has a blank rate (a line not in the list needs one typed). */
   canShare: boolean;
   notAvailable: string[];
   speechProvider: SpeechProviderName;
@@ -187,16 +195,23 @@ export interface StatsDTO {
   days: StatsDayDTO[];
 }
 
-/** A manual edit to one draft line (`PATCH /api/orders/:id/lines`). */
+/**
+ * A manual edit to one draft line (`PATCH /api/orders/:id/lines`). A line with no item (one that
+ * is not in the shop's list) keeps the words as said: `name` renames it, and its `ratePaise` is
+ * for this bill only, never saved to the rate list. `addUnlisted` adds such a line.
+ */
 export type LineEdit =
   | {
       op: "update";
       lineId: number;
       itemId?: number;
+      /** Only for a line with no item; ignored once `itemId` picks one. */
+      name?: string;
       qtyMilli?: number;
       unit?: Unit;
       ratePaise?: number | null;
       rateScope?: "buyer" | "shop";
     }
   | { op: "add"; itemId: number; qtyMilli: number; unit?: Unit }
+  | { op: "addUnlisted"; name: string; qtyMilli: number; unit: Unit; ratePaise?: number | null }
   | { op: "remove"; lineId: number; notAvailable?: boolean };

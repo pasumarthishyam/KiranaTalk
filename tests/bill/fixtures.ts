@@ -43,6 +43,8 @@ export function order(partial: Partial<OrderDTO> = {}): OrderDTO {
     id: 42,
     billNo: "KT-0042",
     buyer: { id: 7, name: "Ramesh" },
+    language: "te",
+    billNames: { shop: "Sri Lakshmi Kirana", buyer: "Ramesh" },
     source: "voice_note",
     status: "draft",
     transcript: null,

@@ -15,7 +15,10 @@ const unit = z.enum(UNITS);
 const localised = z.object({ te: z.string().min(1), hi: z.string().min(1), en: z.string().min(1) });
 
 export const seedShopSchema = z.object({
+  /** The name as the demo retailer typed it. */
   name: z.string().min(1),
+  /** The same name proofread in each language, shown when the app is set to that language. */
+  names: localised.optional(),
   phone: z.string(),
   language: z.enum(LANGS),
 });
@@ -52,6 +55,8 @@ export function seedRateUpdatedAt(
 export const seedBuyerSchema = z.object({
   key,
   name: z.string().min(1),
+  /** The same name proofread in each language. */
+  names: localised.optional(),
   usual: z
     .array(
       z.object({

@@ -7,7 +7,7 @@
  * cannot be converted to the line's.
  */
 import { lineAmountPaise, qtyToMilli } from "@/lib/money";
-import { buildLine, reviewLine } from "./line";
+import { buildLine, reviewLine, unknownRequest } from "./line";
 import { PRICE_FLAGS, usualFor, type DraftContext } from "./pricing";
 import type { DraftLine, FixOp, LineFlag, Unit } from "./types";
 
@@ -39,18 +39,7 @@ function applyOne(draft: DraftLine[], op: FixOp, ctx: DraftContext): DraftLine[]
       if (op.itemId === null) {
         return [
           ...draft,
-          buildLine(
-            {
-              itemId: null,
-              heard: op.heard,
-              qtyMilli: milliOf(op.qty),
-              unit: op.unit,
-              confidence: op.confidence,
-              fromUsual: false,
-            },
-            ctx,
-            draft.length,
-          ),
+          buildLine(unknownRequest(op.heard, milliOf(op.qty), op.unit, op.confidence), ctx, draft.length),
         ];
       }
       const existing = draft.find((line) => line.itemId === op.itemId);

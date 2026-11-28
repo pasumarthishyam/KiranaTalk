@@ -1,8 +1,15 @@
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { getDb, type Db } from "@/db/client";
 import { buyers, orderLines, orders, shops, type OrderRow, type OrderSource } from "@/db/schema";
-import { computeTotals } from "@/engine";
-import type { DraftLine, ExtractResult, SpeechProviderName, UnderstandingProviderName } from "@/engine/types";
+import { computeTotals, localName } from "@/engine";
+import {
+  LANGS,
+  type DraftLine,
+  type ExtractResult,
+  type Lang,
+  type SpeechProviderName,
+  type UnderstandingProviderName,
+} from "@/engine/types";
 import type { OrderDTO, OrderSummaryDTO } from "@/lib/api-types";
 import { AppError } from "@/lib/errors";
 import { formatBillNo } from "@/lib/money";
@@ -18,6 +25,8 @@ export interface NewDraft {
   audioPath: string | null;
   transcript: string | null;
   extract: ExtractResult | null;
+  /** The language the order was spoken or typed in; null when it could not be told. */
+  language?: Lang | null;
   lines: DraftLine[];
   speechProvider: SpeechProviderName;
   understandingProvider: UnderstandingProviderName;
@@ -47,6 +56,7 @@ export function saveNewDraft(draft: NewDraft, db: Db = getDb()): number {
         audioPath: draft.audioPath,
         transcript: draft.transcript,
         extract: draft.extract,
+        language: draft.language ?? null,
         status: "draft",
         totalPaise: totals.totalPaise,
         speechProvider: draft.speechProvider,
@@ -59,6 +69,11 @@ export function saveNewDraft(draft: NewDraft, db: Db = getDb()): number {
     replaceLines(db, order.id, draft.lines);
     return order.id;
   });
+}
+
+/** The language an order's list and bill are written in: the one it was spoken in, else the shop's. */
+export function listLanguage(row: Pick<OrderRow, "language">, shopLanguage: Lang): Lang {
+  return LANGS.find((lang) => lang === row.language) ?? shopLanguage;
 }
 
 export function getOrderRow(orderId: number, db: Db = getDb()): OrderRow {
@@ -78,18 +93,21 @@ export function toOrderDTO(row: OrderRow, db: Db = getDb()): OrderDTO {
   const lineRows = readLineRows(db, row.id);
   const totals = computeTotals(lineRows.map(rowToDraft));
   const buyer =
-    row.buyerId === null
-      ? undefined
-      : db.select({ id: buyers.id, name: buyers.name }).from(buyers).where(eq(buyers.id, row.buyerId)).get();
+    row.buyerId === null ? undefined : db.select().from(buyers).where(eq(buyers.id, row.buyerId)).get();
+  // The list and the bill are in the language the order was spoken in; the screen around them
+  // (and so the buyer's name in its header) is in the shop's.
+  const language = listLanguage(row, shop.language);
   return {
     id: row.id,
     billNo: formatBillNo(row.billNo),
-    buyer: buyer ?? null,
+    buyer: buyer ? { id: buyer.id, name: localName(buyer, shop.language) } : null,
+    language,
+    billNames: { shop: localName(shop, language), buyer: buyer ? localName(buyer, language) : null },
     source: row.source,
     status: row.status,
     transcript: row.transcript,
     hasAudio: row.audioPath !== null,
-    lines: lineRows.map((line) => toLineDTO(line, byId, shop.language)),
+    lines: lineRows.map((line) => toLineDTO(line, byId, language)),
     totalPaise: totals.totalPaise,
     canShare: totals.canShare,
     notAvailable: Array.isArray(row.notAvailable) ? [...row.notAvailable] : [],
@@ -115,15 +133,16 @@ export function toOrderSummaries(rows: OrderRow[], db: Db = getDb()): OrderSumma
       .map((row) => [row.orderId, Number(row.n)]),
   );
   const buyerIds = [...new Set(rows.map((row) => row.buyerId).filter((id): id is number => id !== null))];
+  const shopLanguage = getShop(db).language;
   const names = new Map(
     buyerIds.length === 0
       ? []
       : db
-          .select({ id: buyers.id, name: buyers.name })
+          .select()
           .from(buyers)
           .where(inArray(buyers.id, buyerIds))
           .all()
-          .map((row) => [row.id, row.name]),
+          .map((row) => [row.id, localName(row, shopLanguage)]),
   );
   return rows.map((row) => ({
     id: row.id,

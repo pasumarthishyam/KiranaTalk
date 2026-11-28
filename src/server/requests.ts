@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ORDER_STATUSES } from "@/db/schema";
+import { MAX_LINE_NAME } from "@/engine/line";
 import { LANGS, RATE_TYPES, UNITS, type Lang } from "@/engine/types";
 import { AppError } from "@/lib/errors";
 import { MAX_UPLOAD_BYTES, SPEECH_KEY_NOT_SET_MESSAGE } from "@/speech";
@@ -19,18 +20,28 @@ export const langSchema = z.enum(LANGS);
 const id = z.number().int().positive();
 const paise = z.number().int().nonnegative();
 const qtyMilli = z.number().int().positive();
+/** An item kept as said, not in the shop's list ("oil box", "polukulu"). */
+const lineName = z.string().trim().min(1).max(MAX_LINE_NAME);
 
 export const lineEditSchema = z.discriminatedUnion("op", [
   z.object({
     op: z.literal("update"),
     lineId: id,
     itemId: id.optional(),
+    name: lineName.optional(),
     qtyMilli: qtyMilli.optional(),
     unit: unitSchema.optional(),
     ratePaise: paise.nullable().optional(),
     rateScope: z.enum(["buyer", "shop"]).optional(),
   }),
   z.object({ op: z.literal("add"), itemId: id, qtyMilli, unit: unitSchema.optional() }),
+  z.object({
+    op: z.literal("addUnlisted"),
+    name: lineName,
+    qtyMilli,
+    unit: unitSchema,
+    ratePaise: paise.nullable().optional(),
+  }),
   z.object({ op: z.literal("remove"), lineId: id, notAvailable: z.boolean().optional() }),
 ]);
 

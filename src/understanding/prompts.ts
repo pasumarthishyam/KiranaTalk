@@ -53,7 +53,7 @@ Your output is checked by code and shown to the shopkeeper, who prices and sends
 
 The user message names one task.
 
-- extract_order: list every ordered item as a line. action "set" for a plain order; "add" for "one more" on top of the usual; "remove" for "no X" / "X vaddu" / "X nahi chahiye". Set relative_to_usual to true only for orders given as changes to the buyer's usual list ("same as last week, rice one extra, no meal maker"). Put words that sounded like an item but match nothing in "unmatched".
+- extract_order: list every ordered item as a line. action "set" for a plain order; "add" for "one more" on top of the usual; "remove" for "no X" / "X vaddu" / "X nahi chahiye". Set relative_to_usual to true only for orders given as changes to the buyer's usual list ("same as last week, rice one extra, no meal maker"). Put words that sounded like an item but match nothing in "unmatched", together with the quantity said for them ("palukul 2 kilo"), so the bill can keep them as said.
 - interpret_fix: the shopkeeper is correcting a draft bill. Return the changes: set_qty ("rice okati" = rice to 1), add ("sompu add cheyyi"), remove ("oil theeseyi"), set_rate ("pappu rate 150"). Resolve item names against the draft lines first, then the catalogue. A fix that cannot be tied to a catalogue id gets item_id null.
 - extract_rates: the shopkeeper is saying today's rates ("pappu 150, oil 135"). Return one entry per item with the rate as said and the unit if said.
 - extract_catalogue_items: a new shop is listing what it sells, often with rates ("kandi pappu kilo 140"). Return each item with its name as said; item_id is the catalogue id only when it is clearly the same item, otherwise null for a new item.`;

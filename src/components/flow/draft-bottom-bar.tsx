@@ -5,7 +5,7 @@ import { useState } from "react";
 import { failureText, toUpload, voiceErrorKey } from "@/components/shared/voice";
 import { Banner, BottomBar, Button, MicButton, type MicState } from "@/components/ui";
 import type { OrderStatus } from "@/db/schema";
-import { useLang, useT } from "@/i18n/client";
+import { useT } from "@/i18n/client";
 import { api, type VoiceFixResult } from "@/lib/api-client";
 import type { OrderDTO } from "@/lib/api-types";
 import { formatRupees } from "@/lib/money";
@@ -46,7 +46,6 @@ export function DraftBottomBar({
   onAdvance,
 }: DraftBottomBarProps) {
   const t = useT();
-  const lang = useLang();
   const hydrated = useHydrated();
   const [fixing, setFixing] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -68,7 +67,12 @@ export function DraftBottomBar({
     onFixed(answer.data);
   };
 
-  const voice = useVoiceInput({ lang, mode: captureMode, onResult: (result) => void applyFix(result) });
+  // A fix is spoken against the list above, so the mic listens in the list's language.
+  const voice = useVoiceInput({
+    lang: order.language,
+    mode: captureMode,
+    onResult: (result) => void applyFix(result),
+  });
   const capturing = voice.state === "listening" || voice.state === "working" || fixing;
   const micState: MicState =
     voice.state === "listening" ? "listening" : voice.state === "working" || fixing ? "working" : "idle";

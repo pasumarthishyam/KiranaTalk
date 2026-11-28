@@ -94,6 +94,7 @@ describe("toBillModel", () => {
     const m = toBillModel(
       order({
         buyer: null,
+        billNames: { shop: "Sri Lakshmi Kirana", buyer: null },
         lines: [
           line({ name: "second", qtyMilli: 250, unit: "kg", ratePaise: null, position: 2 }),
           line({ name: "first", qtyMilli: 1000, unit: "packet", position: 1 }),

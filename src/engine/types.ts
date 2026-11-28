@@ -170,15 +170,25 @@ export interface UnderstandingProvider {
 export type SpeechProviderName = "sarvam" | "browser" | "fixture" | "none";
 
 export interface TranscribeOptions {
-  lang: Lang;
+  /**
+   * The language to listen for. "auto" lets the provider work it out, for an order that may be
+   * spoken in a language other than the one the app is set to.
+   */
+  lang: Lang | "auto";
   /** Words to listen for (the buyer's usual items). At most 50 are used. */
   keyterms?: string[];
+}
+
+export interface Transcription {
+  text: string;
+  /** The language the provider heard, when it reports one of ours; absent or null otherwise. */
+  lang?: Lang | null;
 }
 
 export interface SpeechProvider {
   readonly name: SpeechProviderName;
   /** Transcribes one audio file on disk. Throws `AppError("KEY_NOT_SET")` when not configured. */
-  transcribe(audioPath: string, options: TranscribeOptions): Promise<{ text: string }>;
+  transcribe(audioPath: string, options: TranscribeOptions): Promise<Transcription>;
 }
 
 /** A buyer ranked for the "Whose order?" step. */

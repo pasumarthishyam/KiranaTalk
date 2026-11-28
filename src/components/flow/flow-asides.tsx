@@ -5,7 +5,7 @@ import { Chip } from "@/components/ui";
 import { useT } from "@/i18n/client";
 
 /**
- * The desktop note beside a draft: how to read it, with the five line marks drawn as they appear
+ * The desktop note beside a draft: how to read it, with the six line marks drawn as they appear
  * on the rows, so a judge on a laptop can read the bill without a guide.
  */
 export function DraftAside() {
@@ -17,6 +17,7 @@ export function DraftAside() {
       ),
       text: t("draft.asideUnclear"),
     },
+    { mark: <Chip>{t("draft.notInList")}</Chip>, text: t("draft.asideNotInList") },
     { mark: <Chip tone="changed">{t("draft.usually", { qty: "5" })}</Chip>, text: t("draft.asideChanged") },
     { mark: <Chip>{t("draft.usualQty")}</Chip>, text: t("draft.asideUsualQty") },
     { mark: <Chip tone="rate">{t("draft.rateMissing")}</Chip>, text: t("draft.asideRateMissing") },

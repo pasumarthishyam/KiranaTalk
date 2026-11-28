@@ -1,5 +1,5 @@
 import path from "node:path";
-import { count } from "drizzle-orm";
+import { and, count, eq, isNull } from "drizzle-orm";
 import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 import { qtyToMilli, rupeesToPaise } from "@/lib/money";
 import { getDb, type Db } from "./client";
@@ -12,7 +12,42 @@ import { loadSeedBuyers, loadSeedCatalogue, loadSeedShop, seedRateUpdatedAt } fr
  */
 export function migrateAndSeed(db: Db = getDb()): void {
   migrate(db, { migrationsFolder: path.join(process.cwd(), "drizzle") });
-  seedIfEmpty(db);
+  if (!seedIfEmpty(db)) fillSeedNames(db);
+}
+
+const localNames = (names: { te: string; hi: string; en: string } | undefined) => ({
+  nameTe: names?.te ?? null,
+  nameHi: names?.hi ?? null,
+  nameEn: names?.en ?? null,
+});
+
+/**
+ * A demo shop seeded before names were kept per language has only the Telugu ones. Gives the
+ * demo shop and its three seeded buyers their proofread Hindi and English names. Rows the
+ * retailer has renamed no longer match the seed and are left alone. Safe to repeat.
+ */
+export function fillSeedNames(db: Db): number {
+  const seedShop = loadSeedShop();
+  const seedBuyers = loadSeedBuyers();
+  let filled = 0;
+  db.transaction((tx) => {
+    const demoShops = tx.select().from(shops).where(eq(shops.isDemo, true)).all();
+    for (const shop of demoShops) {
+      if (seedShop.names && shop.name === seedShop.name && shop.nameEn === null) {
+        tx.update(shops).set(localNames(seedShop.names)).where(eq(shops.id, shop.id)).run();
+        filled += 1;
+      }
+      for (const seedBuyer of seedBuyers) {
+        if (!seedBuyer.names) continue;
+        filled += tx
+          .update(buyers)
+          .set(localNames(seedBuyer.names))
+          .where(and(eq(buyers.shopId, shop.id), eq(buyers.name, seedBuyer.name), isNull(buyers.nameEn)))
+          .run().changes;
+      }
+    }
+  });
+  return filled;
 }
 
 /** Seeds one demo shop, the starter catalogue and three fictional buyers (spec 12). */
@@ -27,7 +62,13 @@ export function seedIfEmpty(db: Db, now: number = Date.now()): boolean {
   db.transaction((tx) => {
     const shop = tx
       .insert(shops)
-      .values({ name: seedShop.name, phone: seedShop.phone, language: seedShop.language, isDemo: true })
+      .values({
+        name: seedShop.name,
+        ...localNames(seedShop.names),
+        phone: seedShop.phone,
+        language: seedShop.language,
+        isDemo: true,
+      })
       .returning({ id: shops.id })
       .get();
 
@@ -56,7 +97,7 @@ export function seedIfEmpty(db: Db, now: number = Date.now()): boolean {
     for (const seedBuyer of seedBuyers) {
       const buyer = tx
         .insert(buyers)
-        .values({ shopId: shop.id, name: seedBuyer.name })
+        .values({ shopId: shop.id, name: seedBuyer.name, ...localNames(seedBuyer.names) })
         .returning({ id: buyers.id })
         .get();
 

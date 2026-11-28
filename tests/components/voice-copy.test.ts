@@ -8,6 +8,7 @@ describe("mic copy names the listening language in browser mode", () => {
     expect(voiceErrorKey("nothing_heard", "record")).toBe("voice.nothingHeard");
     expect(voiceErrorKey("nothing_heard")).toBe("voice.nothingHeard");
     expect(voiceErrorKey("mic_blocked", "browser")).toBe("voice.micBlocked");
+    expect(voiceErrorKey("speech_off", "browser")).toBe("voice.speechOff");
     expect(voiceErrorKey(null, "browser")).toBe("errors.SPEECH_FAILED");
   });
 

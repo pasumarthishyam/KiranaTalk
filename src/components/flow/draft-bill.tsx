@@ -153,7 +153,7 @@ function DraftScreen({ initialOrder, captureMode, arrive }: DraftBillProps) {
       startSharing(() => router.push(`/orders/${order.id}/bill`));
       return;
     }
-    const blocking = order.lines.find((line) => line.itemId === null || line.ratePaise === null);
+    const blocking = order.lines.find((line) => line.ratePaise === null);
     if (!blocking) {
       toast.show(t("draft.noLines"), { tone: "error" });
       return;
@@ -161,7 +161,7 @@ function DraftScreen({ initialOrder, captureMode, arrive }: DraftBillProps) {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     rows.current.get(blocking.id)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
     flash([blocking.id], "attention");
-    toast.show(blocking.itemId === null ? t("draft.needItems") : t("errors.RATE_MISSING"), { tone: "error" });
+    toast.show(t("errors.RATE_MISSING"), { tone: "error" });
   };
 
   const advance = async (status: "confirmed" | "packed") => {
@@ -267,6 +267,7 @@ function DraftScreen({ initialOrder, captureMode, arrive }: DraftBillProps) {
                     else rows.current.delete(line.id);
                   }}
                   line={line}
+                  listLang={order.language}
                   onOpen={editable ? () => openSheet({ mode: "edit", line }) : undefined}
                   mark={marks.ids.has(line.id) ? marks.mark : null}
                   arrivalDelayMs={arriving ? index * LINE_GAP_MS : null}
@@ -291,6 +292,7 @@ function DraftScreen({ initialOrder, captureMode, arrive }: DraftBillProps) {
           onOpenChange={(open) => (open ? undefined : closeSheet())}
           target={sheet.target}
           order={order}
+          voiceMode={captureMode}
           onSaved={onSaved}
         />
       ) : null}

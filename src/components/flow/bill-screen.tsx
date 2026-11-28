@@ -16,7 +16,7 @@ import {
   useToast,
 } from "@/components/ui";
 import { downloadFile, shareBill } from "@/bill/share";
-import { useLang, useT } from "@/i18n/client";
+import { useT } from "@/i18n/client";
 import { api } from "@/lib/api-client";
 import type { OrderDTO, ShopDTO } from "@/lib/api-types";
 import { BillNumber } from "./bill-number";
@@ -43,7 +43,6 @@ export function BillScreen(props: BillScreenProps) {
 
 function BillView({ initialOrder, shop }: BillScreenProps) {
   const t = useT();
-  const lang = useLang();
   const toast = useToast();
   const [order, setOrder] = useState(initialOrder);
   const [file, setFile] = useState<File | null>(null);
@@ -198,7 +197,7 @@ function BillView({ initialOrder, shop }: BillScreenProps) {
       }
     >
       <div className="mx-auto w-full max-w-[420px] py-2">
-        <BillPreview order={order} shop={shop} lang={lang} onReady={setFile} />
+        <BillPreview order={order} shop={shop} lang={order.language} onReady={setFile} />
       </div>
     </AppShell>
   );

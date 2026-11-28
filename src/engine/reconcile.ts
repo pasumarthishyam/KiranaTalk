@@ -3,10 +3,12 @@
  * A relative order ("same as yesterday, rice one, no meal maker") starts from the buyer's usual
  * list and applies the spoken lines as changes. The same item said twice keeps the last quantity,
  * except that an `add` with a quantity goes on top of the one already there ("rice one extra").
- * Unmatched or low-confidence words stay on the bill as `unclear` lines so the retailer sees them.
+ * Unmatched or low-confidence words stay on the bill as `unclear` lines so the retailer sees them,
+ * named by their own words without the quantity ("polukulu 1 kg" is 1 kg of "polukulu"), so they
+ * can be kept as said on the bill.
  */
 import { qtyToMilli } from "@/lib/money";
-import { buildLine, type LineRequest } from "./line";
+import { buildLine, unknownRequest, type LineRequest } from "./line";
 import type { DraftContext } from "./pricing";
 import { MIN_MATCH_CONFIDENCE, type DraftLine, type ExtractResult } from "./types";
 
@@ -41,16 +43,8 @@ export function buildDraft(input: BuildDraftInput): DraftLine[] {
         : null;
     const qtyMilli = line.qty === null ? null : qtyToMilli(line.qty);
     if (itemId === null) {
-      if (line.action !== "remove") {
-        requests.push({
-          itemId: null,
-          heard: line.heard,
-          qtyMilli,
-          unit: line.unit,
-          confidence: line.confidence,
-          fromUsual: false,
-        });
-      }
+      if (line.action !== "remove")
+        requests.push(unknownRequest(line.heard, qtyMilli, line.unit, line.confidence));
       continue;
     }
     const at = requests.findIndex((request) => request.itemId === itemId);
@@ -91,7 +85,8 @@ export function buildDraft(input: BuildDraftInput): DraftLine[] {
   }
 
   for (const heard of extract.unmatched) {
-    requests.push({ itemId: null, heard, qtyMilli: 1000, unit: null, confidence: 0, fromUsual: false });
+    const request = unknownRequest(heard, null, null, 0);
+    requests.push({ ...request, qtyMilli: request.qtyMilli ?? 1000 });
   }
 
   return requests.map((request, position) => buildLine(request, input, position));

@@ -23,8 +23,11 @@ export { createFixtureProvider } from "./fixture";
 export { createNoneProvider, SPEECH_KEY_NOT_SET_MESSAGE } from "./none";
 export {
   cleanKeyterms,
+  commonLang,
   createSarvamProvider,
+  langOfSarvamCode,
   joinTranscripts,
+  SARVAM_AUTO_LANGUAGE,
   SARVAM_LANGUAGE,
   SARVAM_MODEL,
   SARVAM_STT_URL,

@@ -44,7 +44,7 @@ Never commit real keys. Never commit real customers' voices, names or phone numb
 2. Order intake from four inputs: in-app mic, shared or uploaded audio file (voice note or call recording), pasted text list, and bundled sample orders.
 3. Buyer pick with a suggested match.
 4. Draft bill with marks, voice fixes, per-buyer rates.
-5. Bill image in the shop's language, shared through the phone's share sheet.
+5. Bill image in the language the order was spoken in (the shop's language when that cannot be told), shared through the phone's share sheet.
 6. Buyer usual list and rate memory that improve with each order.
 7. Three languages only: Telugu (`te`), Hindi (`hi`), English (`en`).
 8. A small stats page for accuracy and speed numbers.
@@ -110,15 +110,17 @@ Show one quiet banner on Home when keys are missing: "Demo mode: sample orders, 
 Money is stored as integer paise. Quantity is stored as integer thousandths (1.5 kg = 1500). Never use floats for money or quantity.
 
 ```
-shops        id, name, phone, language (te|hi|en), created_at
+shops        id, name, name_te, name_hi, name_en (nullable), phone,
+             language (te|hi|en), created_at
 items        id, shop_id, name_en, name_te, name_hi, aliases (JSON string[]),
              default_unit, rate_paise (nullable), rate_updated_at,
              rate_type (fixed|changing), is_starter (bool)
-buyers       id, shop_id, name, created_at
+buyers       id, shop_id, name, name_te, name_hi, name_en (nullable), created_at
 buyer_items  buyer_id, item_id, usual_qty_milli, unit, last_rate_paise (nullable),
              last_rate_at, times_ordered
 orders       id, shop_id, buyer_id (nullable until picked), bill_no,
              source (mic|voice_note|call|text|sample), audio_path, transcript,
+             language (te|hi|en, nullable: the language the order was spoken in),
              status (draft|sent|confirmed|packed), total_paise,
              speech_provider, understanding_provider, processing_ms,
              created_at, sent_at
@@ -258,6 +260,8 @@ For each line, in this order:
 
 If the item's `rate_type` is `changing` and the rate used is older than `RATE_STALE_DAYS` (default 3), flag `rate_old`. `amount_paise = round(qty_milli * rate_paise / 1000)`. Total is the sum of amounts. Lines with a blank rate count as zero and block the Share button until filled or removed.
 
+A shop sells more than its list. A line that matched no item stays on the bill under the words heard, without their quantity ("polukulu 1 kg" is 1 kg of "polukulu"), in whatever language or script they were said ("oil box" stays English on a Telugu bill). The retailer can rename it, pick a list item for it, or type its rate. That rate is for this bill only and is never saved to the rate list. Once it has a rate the line is no longer `unclear` and it counts for Share like any other line. "Add item" can add such a line from the search words ("Add “oil box” as it is").
+
 When the retailer edits a rate on a draft, ask once with two buttons: "Only this buyer" or "Everyone". Save accordingly. This is how different rates for different buyers stay easy.
 
 ### 7.7 Reconcile and learn
@@ -297,8 +301,9 @@ Sharing in: on the deployed HTTPS link, add a web app manifest with a `share_tar
 ## 9. Languages
 
 - UI strings in `src/i18n/{te,hi,en}.json`. No hardcoded copy in components.
-- The shop's language decides UI language, speech language and bill language.
-- Item names on screen and on the bill use the shop's language name: a Telugu shop sees Telugu script. Fall back to English name if a translation is missing.
+- The shop's language decides the UI language. The shop's and buyers' names are shown in it too (a proofread name per language where stored, otherwise the typed name written in that script).
+- An order is in the language it was spoken or typed in, detected per order. Its draft list and its bill (item names, units, labels, shop and buyer names) use that language even when the app is set to another. When the language cannot be told ("rice 2, sugar 5"), the shop's language is used. A spoken fix to a draft is listened for in the order's language.
+- Item names on the Rates and Buyers screens use the shop's language; on a draft and its bill they use the order's language. Fall back to English name if a translation is missing.
 - Numbers use Western digits (0 to 9) in all languages. Currency shown as ₹.
 - All generated Telugu and Hindi copy and catalogue names are drafts. Put them in files the owner can proofread quickly; he is a native Telugu speaker.
 

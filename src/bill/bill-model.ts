@@ -62,6 +62,11 @@ export function formatBillDate(epochMs: number): string {
   return `${part("day")}-${part("month")}-${part("year")}`;
 }
 
+/**
+ * `t` is the translator for the order's language (`order.language`): the buyer reads the bill in
+ * the language they ordered in, whatever language the retailer's app is set to. The shop's and the
+ * buyer's names come ready in that language in `order.billNames`.
+ */
 export function toBillModel(order: OrderDTO, shop: ShopDTO, t: Translator): BillModel {
   const lines = [...order.lines]
     .sort((a, b) => a.position - b.position)
@@ -77,11 +82,11 @@ export function toBillModel(order: OrderDTO, shop: ShopDTO, t: Translator): Bill
     });
 
   return {
-    shopName: shop.name,
+    shopName: order.billNames.shop,
     shopPhone: shop.phone,
     billNo: order.billNo,
     date: formatBillDate(order.sentAt ?? order.createdAt),
-    buyerName: order.buyer?.name ?? null,
+    buyerName: order.billNames.buyer,
     lines,
     totalText: formatRupees(order.totalPaise),
     notAvailable: [...order.notAvailable],

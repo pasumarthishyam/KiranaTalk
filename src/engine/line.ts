@@ -3,7 +3,8 @@
  * unit from the buyer's usual row or the item's default, converts grams and kilos to the item's unit,
  * prices it, and flags `qty_assumed`, `changed` and `unclear`. Shared by reconcile and voice fixes.
  */
-import { lineAmountPaise } from "@/lib/money";
+import { lineAmountPaise, qtyToMilli } from "@/lib/money";
+import { parseQuantity } from "./parse-quantity";
 import { PRICE_FLAGS, resolveRate, sortFlags, usualFor, type DraftContext } from "./pricing";
 import {
   MIN_MATCH_CONFIDENCE,
@@ -28,6 +29,35 @@ export interface LineRequest {
 /** Unit for lines whose item is unknown; the retailer corrects it with the item. */
 const UNKNOWN_ITEM_UNIT: Unit = "piece";
 const ONE = 1000;
+
+/** Longest name a line kept as said may have (the line edit API accepts up to this). */
+export const MAX_LINE_NAME = 80;
+
+/**
+ * A line with no item, from the words heard for it: the name is those words without their
+ * quantity ("polukulu 1 kg" is 1 kg of "polukulu"), at most `MAX_LINE_NAME` characters. When the
+ * provider gave no unit, the quantity and unit found in the words are used together (the words'
+ * quantity is already in that unit: "500 ml" is 0.5 l, never 500 l).
+ */
+export function unknownRequest(
+  heard: string,
+  qtyMilli: number | null,
+  unit: Unit | null,
+  confidence: number,
+): LineRequest {
+  const said = parseQuantity(heard);
+  const name = said.qty === null && said.unit === null ? heard : said.rest.trim() || heard;
+  const fromWords = unit === null && said.unit !== null;
+  const wordsQty = said.qty === null ? null : qtyToMilli(said.qty);
+  return {
+    itemId: null,
+    heard: name.trim().slice(0, MAX_LINE_NAME).trim(),
+    qtyMilli: fromWords && wordsQty !== null ? wordsQty : (qtyMilli ?? wordsQty),
+    unit: unit ?? said.unit,
+    confidence,
+    fromUsual: false,
+  };
+}
 
 /** 250 g against a kilo item is 0.25 kg; 1 kg against a gram item is 1000 g. Other units stay as said. */
 function toItemUnit(qtyMilli: number, unit: Unit, itemUnit: Unit): { qtyMilli: number; unit: Unit } {
@@ -86,15 +116,16 @@ const usualQtyFor = (usual: UsualItem | undefined, unit: Unit): number | null =>
  *   and amount, and `usualQtyMilli` ("usually 2") follows the line's unit;
  * - `qty_assumed` goes once the retailer has set the quantity himself (`qtySet`);
  * - `unclear` from matching (no item, or a match below `MIN_MATCH_CONFIDENCE`) stays until he picks
- *   or confirms the item;
+ *   or confirms the item; a line with no item is confirmed once he types its rate (kept as said);
  * - with no usual row to compare with, an `unclear` the line was built with (a large bare number)
  *   stays until he sets the quantity himself.
  * Rate flags are kept as they are; call this after pricing so the amount rule sees the new amount.
  */
 export function reviewLine(line: DraftLine, usual: UsualItem | undefined, qtySet: boolean): DraftLine {
   const assumed = !qtySet && line.flags.includes("qty_assumed");
-  const matchUnclear = line.itemId === null || line.confidence < MIN_MATCH_CONFIDENCE;
-  const keptUnclear = !usual && !qtySet && line.flags.includes("unclear");
+  const matchUnclear =
+    line.itemId === null ? line.ratePaise === null : line.confidence < MIN_MATCH_CONFIDENCE;
+  const keptUnclear = line.itemId !== null && !usual && !qtySet && line.flags.includes("unclear");
   return {
     ...line,
     flags: sortFlags([
