@@ -1,12 +1,27 @@
+# Only what the build needs goes to Docker: source, config, seed data, migrations.
+# Everything here is either rebuilt inside the image or never used by the running app.
 node_modules
 .next
 .git
+.github
+.claude
 data
 private-samples
+
+# Documentation, review screenshots, tests and tooling
+docs
+tests
+e2e
+scripts
 playwright-report
 test-results
+playwright.config.ts
+vitest.config.mts
+drizzle.config.ts
+*.md
+!README.md
+
+# Secrets never enter the image; keys come from the environment at run time.
 .env
 .env.*
 !.env.example
-*.md
-!README.md

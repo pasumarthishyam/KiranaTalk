@@ -78,11 +78,12 @@ All copy is in `src/i18n` (Telugu, Hindi, English) with typed keys: a missing tr
 
 ## Decisions worth knowing
 
-| Decision                                                     | Reason                                                                                         |
-| ------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
-| One container, SQLite, no hosted services                    | The app must start with one command and no keys                                                |
-| Rules matcher as a full provider, not a stub                 | The no-key path has to be a real product, and it is the fallback when a model call fails       |
-| Draft rebuilt from the stored extract when a buyer is picked | Shared audio carries no sender, so the buyer is known only after the order is heard            |
-| Canvas drawing instead of DOM-to-image                       | Deterministic output and correct complex-script fonts                                          |
-| `next build --webpack`, full `node_modules` in the image     | Avoids a known issue with native modules in standalone output                                  |
-| No install scripts (`.npmrc`)                                | The SQLite binary ships prebuilt in its package; `npm ci` downloads and compiles nothing extra |
+| Decision                                                                          | Reason                                                                                                                                                                      |
+| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| One container, SQLite, no hosted services                                         | The app must start with one command and no keys                                                                                                                             |
+| Rules matcher as a full provider, not a stub                                      | The no-key path has to be a real product, and it is the fallback when a model call fails                                                                                    |
+| Draft rebuilt from the stored extract when a buyer is picked                      | Shared audio carries no sender, so the buyer is known only after the order is heard                                                                                         |
+| Canvas drawing instead of DOM-to-image                                            | Deterministic output and correct complex-script fonts                                                                                                                       |
+| `next build --webpack`, runtime `node_modules` in the image, no standalone output | Avoids a known issue with native modules in standalone output                                                                                                               |
+| Docker build in parallel stages; ffmpeg as one static binary                      | Dependencies download once, then the build, the runtime install and ffmpeg run side by side. A cold `docker compose up` went from 339 s to 195 s on the development machine |
+| No install scripts (`.npmrc`)                                                     | The SQLite binary ships prebuilt in its package; `npm ci` downloads and compiles nothing extra                                                                              |

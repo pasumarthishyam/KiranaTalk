@@ -1,31 +1,54 @@
 # Kirana Talk: one container, no keys needed.
-# Both stages use the same Debian (glibc) image so the SQLite native module built into
-# node_modules in the first stage is the one that runs in the second.
+#
+# Dependencies are downloaded once. After that Docker works on three things at the same time
+# (the app build, the runtime dependencies and ffmpeg), so the wait is the slowest of them,
+# not their sum. Every stage that touches node_modules uses the same Debian (glibc) image, so
+# the SQLite native module that is installed is the one that runs.
 FROM node:24-bookworm-slim AS base
 WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 
-# ---- build: install, compile, then drop dev dependencies ----
-FROM base AS build
+# ---- every dependency, downloaded once ----
+FROM base AS deps
 COPY package.json package-lock.json .npmrc ./
 RUN npm ci --no-audit --no-fund
+
+# ---- runtime dependencies only ----
+# Installed from the npm cache the stage above already filled, so nothing is downloaded twice.
+FROM deps AS prod-deps
+WORKDIR /prod
+# @next/swc-* are the compiler binaries: needed to build, never to run.
+RUN cp /app/package.json /app/package-lock.json /app/.npmrc ./ \
+  && npm ci --omit=dev --prefer-offline --no-audit --no-fund \
+  && rm -rf node_modules/@next/swc-*
 # Fail here, with a clear message, if the SQLite binding does not load on this platform.
 RUN node -e "require('better-sqlite3')(':memory:').prepare('select 1').get(); console.log('sqlite ok')"
+
+# ---- build the app ----
+FROM deps AS build
 COPY . .
 # The build cache is only useful for a second build, which never happens in the image.
-RUN npm run build && npm prune --omit=dev --no-audit --no-fund && rm -rf .next/cache
+RUN npm run build && rm -rf .next/cache
+
+# ---- ffmpeg as one static binary (amd64 and arm64) ----
+# One small download instead of about 130 MB of Debian packages.
+FROM mwader/static-ffmpeg:7.1.1 AS ffmpeg
 
 # ---- run ----
 FROM base AS run
-RUN apt-get update \
-  && apt-get install -y --no-install-recommends ffmpeg \
-  && rm -rf /var/lib/apt/lists/*
 ENV NODE_ENV=production \
     PORT=3000 \
     HOSTNAME=0.0.0.0 \
     DATA_DIR=/data
-COPY --from=build --chown=node:node /app ./
-RUN mkdir -p /data && chown node:node /data
+COPY --from=ffmpeg /ffmpeg /usr/local/bin/
+COPY --from=prod-deps --chown=node:node /prod/node_modules ./node_modules
+COPY --from=build --chown=node:node /app/.next ./.next
+# What the server reads from disk at run time: config, static files, migrations, seed data.
+COPY --chown=node:node package.json next.config.mjs ./
+COPY --chown=node:node public ./public
+COPY --chown=node:node drizzle ./drizzle
+COPY --chown=node:node seed ./seed
+RUN mkdir -p /data && chown node:node /data /app
 USER node
 VOLUME /data
 EXPOSE 3000
