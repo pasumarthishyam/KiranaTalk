@@ -1,0 +1,5065 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`orders with no price stay as recorded > Palukul 2 / Sealar / Mtr 1 / rice 2 > draft, Annapurna Tiffins 1`] = `
+[
+  {
+    "amountPaise": 0,
+    "confidence": 0,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "Palukul 2",
+    "itemId": null,
+    "position": 0,
+    "qtyMilli": 2000,
+    "ratePaise": null,
+    "unit": "piece",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 0,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "Mtr 1",
+    "itemId": null,
+    "position": 1,
+    "qtyMilli": 1000,
+    "ratePaise": null,
+    "unit": "piece",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 11000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "rice 2",
+    "itemId": 1,
+    "position": 2,
+    "qtyMilli": 2000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 0,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "Sealar",
+    "itemId": null,
+    "position": 3,
+    "qtyMilli": 1000,
+    "ratePaise": null,
+    "unit": "piece",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > Palukul 2 / Sealar / Mtr 1 / rice 2 > draft, Sri Sai Curry Point 1`] = `
+[
+  {
+    "amountPaise": 0,
+    "confidence": 0,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "Palukul 2",
+    "itemId": null,
+    "position": 0,
+    "qtyMilli": 2000,
+    "ratePaise": null,
+    "unit": "piece",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 0,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "Mtr 1",
+    "itemId": null,
+    "position": 1,
+    "qtyMilli": 1000,
+    "ratePaise": null,
+    "unit": "piece",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 11000,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "rice 2",
+    "itemId": 1,
+    "position": 2,
+    "qtyMilli": 2000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": 25000,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 0,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "Sealar",
+    "itemId": null,
+    "position": 3,
+    "qtyMilli": 1000,
+    "ratePaise": null,
+    "unit": "piece",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > Palukul 2 / Sealar / Mtr 1 / rice 2 > draft, no buyer 1`] = `
+[
+  {
+    "amountPaise": 0,
+    "confidence": 0,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "Palukul 2",
+    "itemId": null,
+    "position": 0,
+    "qtyMilli": 2000,
+    "ratePaise": null,
+    "unit": "piece",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 0,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "Mtr 1",
+    "itemId": null,
+    "position": 1,
+    "qtyMilli": 1000,
+    "ratePaise": null,
+    "unit": "piece",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 11000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "rice 2",
+    "itemId": 1,
+    "position": 2,
+    "qtyMilli": 2000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 0,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "Sealar",
+    "itemId": null,
+    "position": 3,
+    "qtyMilli": 1000,
+    "ratePaise": null,
+    "unit": "piece",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > Palukul 2 / Sealar / Mtr 1 / rice 2 > extract 1`] = `
+{
+  "lines": [
+    {
+      "action": "set",
+      "confidence": 0,
+      "heard": "Palukul 2",
+      "itemId": null,
+      "qty": 2,
+      "unit": null,
+    },
+    {
+      "action": "set",
+      "confidence": 0,
+      "heard": "Mtr 1",
+      "itemId": null,
+      "qty": 1,
+      "unit": null,
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "rice 2",
+      "itemId": 1,
+      "qty": 2,
+      "unit": null,
+    },
+  ],
+  "relativeToUsual": false,
+  "unmatched": [
+    "Sealar",
+  ],
+}
+`;
+
+exports[`orders with no price stay as recorded > Rice 2 / Oil / Batani 6 / Chinthapandu 1 1/2 / Chana pow 1/2 / Tasting > draft, Annapurna Tiffins 1`] = `
+[
+  {
+    "amountPaise": 11000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "Rice 2",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 2000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 67500,
+    "confidence": 1,
+    "flags": [
+      "qty_assumed",
+    ],
+    "heardText": "Oil",
+    "itemId": 2,
+    "position": 1,
+    "qtyMilli": 5000,
+    "ratePaise": 13500,
+    "unit": "packet",
+    "usualQtyMilli": 5000,
+  },
+  {
+    "amountPaise": 72000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "Batani 6",
+    "itemId": 6,
+    "position": 2,
+    "qtyMilli": 6000,
+    "ratePaise": 12000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 24000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "Chinthapandu 1 1/2",
+    "itemId": 7,
+    "position": 3,
+    "qtyMilli": 1500,
+    "ratePaise": 16000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 4750,
+    "confidence": 0.88,
+    "flags": [],
+    "heardText": "Chana pow 1/2",
+    "itemId": 5,
+    "position": 4,
+    "qtyMilli": 500,
+    "ratePaise": 9500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 22000,
+    "confidence": 0.8,
+    "flags": [],
+    "heardText": "Tasting 1 kg",
+    "itemId": 13,
+    "position": 5,
+    "qtyMilli": 1000,
+    "ratePaise": 22000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 6500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "Yendi mirchi 1/4",
+    "itemId": 8,
+    "position": 6,
+    "qtyMilli": 250,
+    "ratePaise": 26000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 12000,
+    "confidence": 0.8,
+    "flags": [],
+    "heardText": "Menthi 1",
+    "itemId": 9,
+    "position": 7,
+    "qtyMilli": 1000,
+    "ratePaise": 12000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 5000,
+    "confidence": 0.78,
+    "flags": [],
+    "heardText": "Milmaker 2",
+    "itemId": 14,
+    "position": 8,
+    "qtyMilli": 2000,
+    "ratePaise": 2500,
+    "unit": "packet",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > Rice 2 / Oil / Batani 6 / Chinthapandu 1 1/2 / Chana pow 1/2 / Tasting > draft, Annapurna Tiffins 2`] = `
+[
+  {
+    "amountPaise": 11000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "Rice 2",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 2000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 67500,
+    "confidence": 1,
+    "flags": [
+      "qty_assumed",
+    ],
+    "heardText": "Oil",
+    "itemId": 2,
+    "position": 1,
+    "qtyMilli": 5000,
+    "ratePaise": 13500,
+    "unit": "packet",
+    "usualQtyMilli": 5000,
+  },
+  {
+    "amountPaise": 72000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "Batani 6",
+    "itemId": 6,
+    "position": 2,
+    "qtyMilli": 6000,
+    "ratePaise": 12000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 24000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "Chinthapandu 1 1/2",
+    "itemId": 7,
+    "position": 3,
+    "qtyMilli": 1500,
+    "ratePaise": 16000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 4750,
+    "confidence": 0.88,
+    "flags": [],
+    "heardText": "Chana pow 1/2",
+    "itemId": 5,
+    "position": 4,
+    "qtyMilli": 500,
+    "ratePaise": 9500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 22000,
+    "confidence": 0.8,
+    "flags": [],
+    "heardText": "Tasting 1 kg",
+    "itemId": 13,
+    "position": 5,
+    "qtyMilli": 1000,
+    "ratePaise": 22000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 6500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "Yendi mirchi 1/4",
+    "itemId": 8,
+    "position": 6,
+    "qtyMilli": 250,
+    "ratePaise": 26000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 12000,
+    "confidence": 0.8,
+    "flags": [],
+    "heardText": "Menthi 1",
+    "itemId": 9,
+    "position": 7,
+    "qtyMilli": 1000,
+    "ratePaise": 12000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 5000,
+    "confidence": 0.78,
+    "flags": [],
+    "heardText": "Milmaker 2",
+    "itemId": 14,
+    "position": 8,
+    "qtyMilli": 2000,
+    "ratePaise": 2500,
+    "unit": "packet",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > Rice 2 / Oil / Batani 6 / Chinthapandu 1 1/2 / Chana pow 1/2 / Tasting > draft, Sri Sai Curry Point 1`] = `
+[
+  {
+    "amountPaise": 11000,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "Rice 2",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 2000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": 25000,
+  },
+  {
+    "amountPaise": 130000,
+    "confidence": 1,
+    "flags": [
+      "qty_assumed",
+    ],
+    "heardText": "Oil",
+    "itemId": 2,
+    "position": 1,
+    "qtyMilli": 10000,
+    "ratePaise": 13000,
+    "unit": "packet",
+    "usualQtyMilli": 10000,
+  },
+  {
+    "amountPaise": 72000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "Batani 6",
+    "itemId": 6,
+    "position": 2,
+    "qtyMilli": 6000,
+    "ratePaise": 12000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 24000,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "Chinthapandu 1 1/2",
+    "itemId": 7,
+    "position": 3,
+    "qtyMilli": 1500,
+    "ratePaise": 16000,
+    "unit": "kg",
+    "usualQtyMilli": 1000,
+  },
+  {
+    "amountPaise": 4750,
+    "confidence": 0.88,
+    "flags": [],
+    "heardText": "Chana pow 1/2",
+    "itemId": 5,
+    "position": 4,
+    "qtyMilli": 500,
+    "ratePaise": 9500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 22000,
+    "confidence": 0.8,
+    "flags": [],
+    "heardText": "Tasting 1 kg",
+    "itemId": 13,
+    "position": 5,
+    "qtyMilli": 1000,
+    "ratePaise": 22000,
+    "unit": "kg",
+    "usualQtyMilli": 1000,
+  },
+  {
+    "amountPaise": 6500,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "Yendi mirchi 1/4",
+    "itemId": 8,
+    "position": 6,
+    "qtyMilli": 250,
+    "ratePaise": 26000,
+    "unit": "kg",
+    "usualQtyMilli": 500,
+  },
+  {
+    "amountPaise": 12000,
+    "confidence": 0.8,
+    "flags": [],
+    "heardText": "Menthi 1",
+    "itemId": 9,
+    "position": 7,
+    "qtyMilli": 1000,
+    "ratePaise": 12000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 5000,
+    "confidence": 0.78,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "Milmaker 2",
+    "itemId": 14,
+    "position": 8,
+    "qtyMilli": 2000,
+    "ratePaise": 2500,
+    "unit": "packet",
+    "usualQtyMilli": 4000,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > Rice 2 / Oil / Batani 6 / Chinthapandu 1 1/2 / Chana pow 1/2 / Tasting > draft, Sri Sai Curry Point 2`] = `
+[
+  {
+    "amountPaise": 11000,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "Rice 2",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 2000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": 25000,
+  },
+  {
+    "amountPaise": 130000,
+    "confidence": 1,
+    "flags": [
+      "qty_assumed",
+    ],
+    "heardText": "Oil",
+    "itemId": 2,
+    "position": 1,
+    "qtyMilli": 10000,
+    "ratePaise": 13000,
+    "unit": "packet",
+    "usualQtyMilli": 10000,
+  },
+  {
+    "amountPaise": 72000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "Batani 6",
+    "itemId": 6,
+    "position": 2,
+    "qtyMilli": 6000,
+    "ratePaise": 12000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 24000,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "Chinthapandu 1 1/2",
+    "itemId": 7,
+    "position": 3,
+    "qtyMilli": 1500,
+    "ratePaise": 16000,
+    "unit": "kg",
+    "usualQtyMilli": 1000,
+  },
+  {
+    "amountPaise": 4750,
+    "confidence": 0.88,
+    "flags": [],
+    "heardText": "Chana pow 1/2",
+    "itemId": 5,
+    "position": 4,
+    "qtyMilli": 500,
+    "ratePaise": 9500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 22000,
+    "confidence": 0.8,
+    "flags": [],
+    "heardText": "Tasting 1 kg",
+    "itemId": 13,
+    "position": 5,
+    "qtyMilli": 1000,
+    "ratePaise": 22000,
+    "unit": "kg",
+    "usualQtyMilli": 1000,
+  },
+  {
+    "amountPaise": 6500,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "Yendi mirchi 1/4",
+    "itemId": 8,
+    "position": 6,
+    "qtyMilli": 250,
+    "ratePaise": 26000,
+    "unit": "kg",
+    "usualQtyMilli": 500,
+  },
+  {
+    "amountPaise": 12000,
+    "confidence": 0.8,
+    "flags": [],
+    "heardText": "Menthi 1",
+    "itemId": 9,
+    "position": 7,
+    "qtyMilli": 1000,
+    "ratePaise": 12000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 5000,
+    "confidence": 0.78,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "Milmaker 2",
+    "itemId": 14,
+    "position": 8,
+    "qtyMilli": 2000,
+    "ratePaise": 2500,
+    "unit": "packet",
+    "usualQtyMilli": 4000,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > Rice 2 / Oil / Batani 6 / Chinthapandu 1 1/2 / Chana pow 1/2 / Tasting > draft, no buyer 1`] = `
+[
+  {
+    "amountPaise": 11000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "Rice 2",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 2000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 13500,
+    "confidence": 1,
+    "flags": [
+      "qty_assumed",
+    ],
+    "heardText": "Oil",
+    "itemId": 2,
+    "position": 1,
+    "qtyMilli": 1000,
+    "ratePaise": 13500,
+    "unit": "packet",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 72000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "Batani 6",
+    "itemId": 6,
+    "position": 2,
+    "qtyMilli": 6000,
+    "ratePaise": 12000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 24000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "Chinthapandu 1 1/2",
+    "itemId": 7,
+    "position": 3,
+    "qtyMilli": 1500,
+    "ratePaise": 16000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 4750,
+    "confidence": 0.88,
+    "flags": [],
+    "heardText": "Chana pow 1/2",
+    "itemId": 5,
+    "position": 4,
+    "qtyMilli": 500,
+    "ratePaise": 9500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 22000,
+    "confidence": 0.8,
+    "flags": [],
+    "heardText": "Tasting 1 kg",
+    "itemId": 13,
+    "position": 5,
+    "qtyMilli": 1000,
+    "ratePaise": 22000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 6500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "Yendi mirchi 1/4",
+    "itemId": 8,
+    "position": 6,
+    "qtyMilli": 250,
+    "ratePaise": 26000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 12000,
+    "confidence": 0.8,
+    "flags": [],
+    "heardText": "Menthi 1",
+    "itemId": 9,
+    "position": 7,
+    "qtyMilli": 1000,
+    "ratePaise": 12000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 5000,
+    "confidence": 0.78,
+    "flags": [],
+    "heardText": "Milmaker 2",
+    "itemId": 14,
+    "position": 8,
+    "qtyMilli": 2000,
+    "ratePaise": 2500,
+    "unit": "packet",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > Rice 2 / Oil / Batani 6 / Chinthapandu 1 1/2 / Chana pow 1/2 / Tasting > draft, no buyer 2`] = `
+[
+  {
+    "amountPaise": 11000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "Rice 2",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 2000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 13500,
+    "confidence": 1,
+    "flags": [
+      "qty_assumed",
+    ],
+    "heardText": "Oil",
+    "itemId": 2,
+    "position": 1,
+    "qtyMilli": 1000,
+    "ratePaise": 13500,
+    "unit": "packet",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 72000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "Batani 6",
+    "itemId": 6,
+    "position": 2,
+    "qtyMilli": 6000,
+    "ratePaise": 12000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 24000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "Chinthapandu 1 1/2",
+    "itemId": 7,
+    "position": 3,
+    "qtyMilli": 1500,
+    "ratePaise": 16000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 4750,
+    "confidence": 0.88,
+    "flags": [],
+    "heardText": "Chana pow 1/2",
+    "itemId": 5,
+    "position": 4,
+    "qtyMilli": 500,
+    "ratePaise": 9500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 22000,
+    "confidence": 0.8,
+    "flags": [],
+    "heardText": "Tasting 1 kg",
+    "itemId": 13,
+    "position": 5,
+    "qtyMilli": 1000,
+    "ratePaise": 22000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 6500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "Yendi mirchi 1/4",
+    "itemId": 8,
+    "position": 6,
+    "qtyMilli": 250,
+    "ratePaise": 26000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 12000,
+    "confidence": 0.8,
+    "flags": [],
+    "heardText": "Menthi 1",
+    "itemId": 9,
+    "position": 7,
+    "qtyMilli": 1000,
+    "ratePaise": 12000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 5000,
+    "confidence": 0.78,
+    "flags": [],
+    "heardText": "Milmaker 2",
+    "itemId": 14,
+    "position": 8,
+    "qtyMilli": 2000,
+    "ratePaise": 2500,
+    "unit": "packet",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > Rice 2 / Oil / Batani 6 / Chinthapandu 1 1/2 / Chana pow 1/2 / Tasting > extract 1`] = `
+{
+  "lines": [
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "Rice 2",
+      "itemId": 1,
+      "qty": 2,
+      "unit": null,
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "Oil",
+      "itemId": 2,
+      "qty": null,
+      "unit": null,
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "Batani 6",
+      "itemId": 6,
+      "qty": 6,
+      "unit": null,
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "Chinthapandu 1 1/2",
+      "itemId": 7,
+      "qty": 1.5,
+      "unit": null,
+    },
+    {
+      "action": "set",
+      "confidence": 0.88,
+      "heard": "Chana pow 1/2",
+      "itemId": 5,
+      "qty": 0.5,
+      "unit": null,
+    },
+    {
+      "action": "set",
+      "confidence": 0.8,
+      "heard": "Tasting 1 kg",
+      "itemId": 13,
+      "qty": 1,
+      "unit": "kg",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "Yendi mirchi 1/4",
+      "itemId": 8,
+      "qty": 0.25,
+      "unit": null,
+    },
+    {
+      "action": "set",
+      "confidence": 0.8,
+      "heard": "Menthi 1",
+      "itemId": 9,
+      "qty": 1,
+      "unit": null,
+    },
+    {
+      "action": "set",
+      "confidence": 0.78,
+      "heard": "Milmaker 2",
+      "itemId": 14,
+      "qty": 2,
+      "unit": null,
+    },
+  ],
+  "relativeToUsual": false,
+  "unmatched": [],
+}
+`;
+
+exports[`orders with no price stay as recorded > Rice 2 / Oil / Batani 6 / Chinthapandu 1 1/2 / Chana pow 1/2 / Tasting > extract 2`] = `
+{
+  "lines": [
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "Rice 2",
+      "itemId": 1,
+      "qty": 2,
+      "unit": null,
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "Oil",
+      "itemId": 2,
+      "qty": null,
+      "unit": null,
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "Batani 6",
+      "itemId": 6,
+      "qty": 6,
+      "unit": null,
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "Chinthapandu 1 1/2",
+      "itemId": 7,
+      "qty": 1.5,
+      "unit": null,
+    },
+    {
+      "action": "set",
+      "confidence": 0.88,
+      "heard": "Chana pow 1/2",
+      "itemId": 5,
+      "qty": 0.5,
+      "unit": null,
+    },
+    {
+      "action": "set",
+      "confidence": 0.8,
+      "heard": "Tasting 1 kg",
+      "itemId": 13,
+      "qty": 1,
+      "unit": "kg",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "Yendi mirchi 1/4",
+      "itemId": 8,
+      "qty": 0.25,
+      "unit": null,
+    },
+    {
+      "action": "set",
+      "confidence": 0.8,
+      "heard": "Menthi 1",
+      "itemId": 9,
+      "qty": 1,
+      "unit": null,
+    },
+    {
+      "action": "set",
+      "confidence": 0.78,
+      "heard": "Milmaker 2",
+      "itemId": 14,
+      "qty": 2,
+      "unit": null,
+    },
+  ],
+  "relativeToUsual": false,
+  "unmatched": [],
+}
+`;
+
+exports[`orders with no price stay as recorded > ara kilo pasupu, paavu kilo aavalu > draft, Annapurna Tiffins 1`] = `
+[
+  {
+    "amountPaise": 14000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "ara kilo pasupu",
+    "itemId": 24,
+    "position": 0,
+    "qtyMilli": 500,
+    "ratePaise": 28000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 2750,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "paavu kilo aavalu",
+    "itemId": 10,
+    "position": 1,
+    "qtyMilli": 250,
+    "ratePaise": 11000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > ara kilo pasupu, paavu kilo aavalu > draft, Sri Sai Curry Point 1`] = `
+[
+  {
+    "amountPaise": 14000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "ara kilo pasupu",
+    "itemId": 24,
+    "position": 0,
+    "qtyMilli": 500,
+    "ratePaise": 28000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 2750,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "paavu kilo aavalu",
+    "itemId": 10,
+    "position": 1,
+    "qtyMilli": 250,
+    "ratePaise": 11000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > ara kilo pasupu, paavu kilo aavalu > draft, no buyer 1`] = `
+[
+  {
+    "amountPaise": 14000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "ara kilo pasupu",
+    "itemId": 24,
+    "position": 0,
+    "qtyMilli": 500,
+    "ratePaise": 28000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 2750,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "paavu kilo aavalu",
+    "itemId": 10,
+    "position": 1,
+    "qtyMilli": 250,
+    "ratePaise": 11000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > ara kilo pasupu, paavu kilo aavalu > extract 1`] = `
+{
+  "lines": [
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "ara kilo pasupu",
+      "itemId": 24,
+      "qty": 0.5,
+      "unit": "kg",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "paavu kilo aavalu",
+      "itemId": 10,
+      "qty": 0.25,
+      "unit": "kg",
+    },
+  ],
+  "relativeToUsual": false,
+  "unmatched": [],
+}
+`;
+
+exports[`orders with no price stay as recorded > atta 10 kg sugar 5 kg oil 3 packet > draft, Annapurna Tiffins 1`] = `
+[
+  {
+    "amountPaise": 48000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "atta 10 kg",
+    "itemId": 18,
+    "position": 0,
+    "qtyMilli": 10000,
+    "ratePaise": 4800,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 22500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "sugar 5 kg",
+    "itemId": 16,
+    "position": 1,
+    "qtyMilli": 5000,
+    "ratePaise": 4500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 40500,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "oil 3 packet",
+    "itemId": 2,
+    "position": 2,
+    "qtyMilli": 3000,
+    "ratePaise": 13500,
+    "unit": "packet",
+    "usualQtyMilli": 5000,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > atta 10 kg sugar 5 kg oil 3 packet > draft, Sri Sai Curry Point 1`] = `
+[
+  {
+    "amountPaise": 48000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "atta 10 kg",
+    "itemId": 18,
+    "position": 0,
+    "qtyMilli": 10000,
+    "ratePaise": 4800,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 22500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "sugar 5 kg",
+    "itemId": 16,
+    "position": 1,
+    "qtyMilli": 5000,
+    "ratePaise": 4500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 39000,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "oil 3 packet",
+    "itemId": 2,
+    "position": 2,
+    "qtyMilli": 3000,
+    "ratePaise": 13000,
+    "unit": "packet",
+    "usualQtyMilli": 10000,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > atta 10 kg sugar 5 kg oil 3 packet > draft, no buyer 1`] = `
+[
+  {
+    "amountPaise": 48000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "atta 10 kg",
+    "itemId": 18,
+    "position": 0,
+    "qtyMilli": 10000,
+    "ratePaise": 4800,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 22500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "sugar 5 kg",
+    "itemId": 16,
+    "position": 1,
+    "qtyMilli": 5000,
+    "ratePaise": 4500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 40500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "oil 3 packet",
+    "itemId": 2,
+    "position": 2,
+    "qtyMilli": 3000,
+    "ratePaise": 13500,
+    "unit": "packet",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > atta 10 kg sugar 5 kg oil 3 packet > extract 1`] = `
+{
+  "lines": [
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "atta 10 kg",
+      "itemId": 18,
+      "qty": 10,
+      "unit": "kg",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "sugar 5 kg",
+      "itemId": 16,
+      "qty": 5,
+      "unit": "kg",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "oil 3 packet",
+      "itemId": 2,
+      "qty": 3,
+      "unit": "packet",
+    },
+  ],
+  "relativeToUsual": false,
+  "unmatched": [],
+}
+`;
+
+exports[`orders with no price stay as recorded > bhaiya do kilo chawal ek kilo arhar dal aur teen packet tel  > draft, Annapurna Tiffins 1`] = `
+[
+  {
+    "amountPaise": 11000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "do kilo chawal",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 2000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 14000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "ek kilo arhar dal",
+    "itemId": 3,
+    "position": 1,
+    "qtyMilli": 1000,
+    "ratePaise": 14000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 40500,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "teen packet tel",
+    "itemId": 2,
+    "position": 2,
+    "qtyMilli": 3000,
+    "ratePaise": 13500,
+    "unit": "packet",
+    "usualQtyMilli": 5000,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > bhaiya do kilo chawal ek kilo arhar dal aur teen packet tel  > draft, Sri Sai Curry Point 1`] = `
+[
+  {
+    "amountPaise": 11000,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "do kilo chawal",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 2000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": 25000,
+  },
+  {
+    "amountPaise": 14000,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "ek kilo arhar dal",
+    "itemId": 3,
+    "position": 1,
+    "qtyMilli": 1000,
+    "ratePaise": 14000,
+    "unit": "kg",
+    "usualQtyMilli": 5000,
+  },
+  {
+    "amountPaise": 39000,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "teen packet tel",
+    "itemId": 2,
+    "position": 2,
+    "qtyMilli": 3000,
+    "ratePaise": 13000,
+    "unit": "packet",
+    "usualQtyMilli": 10000,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > bhaiya do kilo chawal ek kilo arhar dal aur teen packet tel  > draft, no buyer 1`] = `
+[
+  {
+    "amountPaise": 11000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "do kilo chawal",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 2000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 14000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "ek kilo arhar dal",
+    "itemId": 3,
+    "position": 1,
+    "qtyMilli": 1000,
+    "ratePaise": 14000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 40500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "teen packet tel",
+    "itemId": 2,
+    "position": 2,
+    "qtyMilli": 3000,
+    "ratePaise": 13500,
+    "unit": "packet",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > bhaiya do kilo chawal ek kilo arhar dal aur teen packet tel  > extract 1`] = `
+{
+  "lines": [
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "do kilo chawal",
+      "itemId": 1,
+      "qty": 2,
+      "unit": "kg",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "ek kilo arhar dal",
+      "itemId": 3,
+      "qty": 1,
+      "unit": "kg",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "teen packet tel",
+      "itemId": 2,
+      "qty": 3,
+      "unit": "packet",
+    },
+  ],
+  "relativeToUsual": false,
+  "unmatched": [],
+}
+`;
+
+exports[`orders with no price stay as recorded > biyyam basta rendu > draft, Annapurna Tiffins 1`] = `
+[
+  {
+    "amountPaise": 0,
+    "confidence": 1,
+    "flags": [
+      "rate_missing",
+    ],
+    "heardText": "biyyam basta rendu",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 2000,
+    "ratePaise": null,
+    "unit": "bag",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > biyyam basta rendu > draft, Sri Sai Curry Point 1`] = `
+[
+  {
+    "amountPaise": 0,
+    "confidence": 1,
+    "flags": [
+      "changed",
+      "rate_missing",
+    ],
+    "heardText": "biyyam basta rendu",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 2000,
+    "ratePaise": null,
+    "unit": "bag",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > biyyam basta rendu > draft, no buyer 1`] = `
+[
+  {
+    "amountPaise": 0,
+    "confidence": 1,
+    "flags": [
+      "rate_missing",
+    ],
+    "heardText": "biyyam basta rendu",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 2000,
+    "ratePaise": null,
+    "unit": "bag",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > biyyam basta rendu > extract 1`] = `
+{
+  "lines": [
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "biyyam basta rendu",
+      "itemId": 1,
+      "qty": 2,
+      "unit": "bag",
+    },
+  ],
+  "relativeToUsual": false,
+  "unmatched": [],
+}
+`;
+
+exports[`orders with no price stay as recorded > biyyam rendu kilolu kaadu moodu kilolu > draft, Annapurna Tiffins 1`] = `
+[
+  {
+    "amountPaise": 16500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "biyyam rendu kilolu",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 3000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > biyyam rendu kilolu kaadu moodu kilolu > draft, Sri Sai Curry Point 1`] = `
+[
+  {
+    "amountPaise": 16500,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "biyyam rendu kilolu",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 3000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": 25000,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > biyyam rendu kilolu kaadu moodu kilolu > draft, no buyer 1`] = `
+[
+  {
+    "amountPaise": 16500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "biyyam rendu kilolu",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 3000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > biyyam rendu kilolu kaadu moodu kilolu > extract 1`] = `
+{
+  "lines": [
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "biyyam rendu kilolu",
+      "itemId": 1,
+      "qty": 3,
+      "unit": "kg",
+    },
+  ],
+  "relativeToUsual": false,
+  "unmatched": [],
+}
+`;
+
+exports[`orders with no price stay as recorded > dhai sau gram jeera > draft, Annapurna Tiffins 1`] = `
+[
+  {
+    "amountPaise": 10000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "dhai sau gram jeera",
+    "itemId": 23,
+    "position": 0,
+    "qtyMilli": 250,
+    "ratePaise": 40000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > dhai sau gram jeera > draft, Sri Sai Curry Point 1`] = `
+[
+  {
+    "amountPaise": 10000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "dhai sau gram jeera",
+    "itemId": 23,
+    "position": 0,
+    "qtyMilli": 250,
+    "ratePaise": 40000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > dhai sau gram jeera > draft, no buyer 1`] = `
+[
+  {
+    "amountPaise": 10000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "dhai sau gram jeera",
+    "itemId": 23,
+    "position": 0,
+    "qtyMilli": 250,
+    "ratePaise": 40000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > dhai sau gram jeera > extract 1`] = `
+{
+  "lines": [
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "dhai sau gram jeera",
+      "itemId": 23,
+      "qty": 250,
+      "unit": "g",
+    },
+  ],
+  "relativeToUsual": false,
+  "unmatched": [],
+}
+`;
+
+exports[`orders with no price stay as recorded > jeera 100 > draft, Annapurna Tiffins 1`] = `
+[
+  {
+    "amountPaise": 4000000,
+    "confidence": 1,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "jeera 100",
+    "itemId": 23,
+    "position": 0,
+    "qtyMilli": 100000,
+    "ratePaise": 40000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > jeera 100 > draft, Sri Sai Curry Point 1`] = `
+[
+  {
+    "amountPaise": 4000000,
+    "confidence": 1,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "jeera 100",
+    "itemId": 23,
+    "position": 0,
+    "qtyMilli": 100000,
+    "ratePaise": 40000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > jeera 100 > draft, no buyer 1`] = `
+[
+  {
+    "amountPaise": 4000000,
+    "confidence": 1,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "jeera 100",
+    "itemId": 23,
+    "position": 0,
+    "qtyMilli": 100000,
+    "ratePaise": 40000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > jeera 100 > extract 1`] = `
+{
+  "lines": [
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "jeera 100",
+      "itemId": 23,
+      "qty": 100,
+      "unit": null,
+    },
+  ],
+  "relativeToUsual": false,
+  "unmatched": [],
+}
+`;
+
+exports[`orders with no price stay as recorded > kandi pappu 5 kilolu, chakkera 2 kilolu, nune 10 packetlu > draft, Annapurna Tiffins 1`] = `
+[
+  {
+    "amountPaise": 70000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "kandi pappu 5 kilolu",
+    "itemId": 3,
+    "position": 0,
+    "qtyMilli": 5000,
+    "ratePaise": 14000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 9000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "chakkera 2 kilolu",
+    "itemId": 16,
+    "position": 1,
+    "qtyMilli": 2000,
+    "ratePaise": 4500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 135000,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "nune 10 packetlu",
+    "itemId": 2,
+    "position": 2,
+    "qtyMilli": 10000,
+    "ratePaise": 13500,
+    "unit": "packet",
+    "usualQtyMilli": 5000,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > kandi pappu 5 kilolu, chakkera 2 kilolu, nune 10 packetlu > draft, Sri Sai Curry Point 1`] = `
+[
+  {
+    "amountPaise": 70000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "kandi pappu 5 kilolu",
+    "itemId": 3,
+    "position": 0,
+    "qtyMilli": 5000,
+    "ratePaise": 14000,
+    "unit": "kg",
+    "usualQtyMilli": 5000,
+  },
+  {
+    "amountPaise": 9000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "chakkera 2 kilolu",
+    "itemId": 16,
+    "position": 1,
+    "qtyMilli": 2000,
+    "ratePaise": 4500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 130000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "nune 10 packetlu",
+    "itemId": 2,
+    "position": 2,
+    "qtyMilli": 10000,
+    "ratePaise": 13000,
+    "unit": "packet",
+    "usualQtyMilli": 10000,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > kandi pappu 5 kilolu, chakkera 2 kilolu, nune 10 packetlu > draft, no buyer 1`] = `
+[
+  {
+    "amountPaise": 70000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "kandi pappu 5 kilolu",
+    "itemId": 3,
+    "position": 0,
+    "qtyMilli": 5000,
+    "ratePaise": 14000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 9000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "chakkera 2 kilolu",
+    "itemId": 16,
+    "position": 1,
+    "qtyMilli": 2000,
+    "ratePaise": 4500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 135000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "nune 10 packetlu",
+    "itemId": 2,
+    "position": 2,
+    "qtyMilli": 10000,
+    "ratePaise": 13500,
+    "unit": "packet",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > kandi pappu 5 kilolu, chakkera 2 kilolu, nune 10 packetlu > extract 1`] = `
+{
+  "lines": [
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "kandi pappu 5 kilolu",
+      "itemId": 3,
+      "qty": 5,
+      "unit": "kg",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "chakkera 2 kilolu",
+      "itemId": 16,
+      "qty": 2,
+      "unit": "kg",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "nune 10 packetlu",
+      "itemId": 2,
+      "qty": 10,
+      "unit": "packet",
+    },
+  ],
+  "relativeToUsual": false,
+  "unmatched": [],
+}
+`;
+
+exports[`orders with no price stay as recorded > oil 2 packet > draft, Annapurna Tiffins 1`] = `
+[
+  {
+    "amountPaise": 27000,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "oil 2 packet",
+    "itemId": 2,
+    "position": 0,
+    "qtyMilli": 2000,
+    "ratePaise": 13500,
+    "unit": "packet",
+    "usualQtyMilli": 5000,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > oil 2 packet > draft, Sri Sai Curry Point 1`] = `
+[
+  {
+    "amountPaise": 26000,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "oil 2 packet",
+    "itemId": 2,
+    "position": 0,
+    "qtyMilli": 2000,
+    "ratePaise": 13000,
+    "unit": "packet",
+    "usualQtyMilli": 10000,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > oil 2 packet > draft, no buyer 1`] = `
+[
+  {
+    "amountPaise": 27000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "oil 2 packet",
+    "itemId": 2,
+    "position": 0,
+    "qtyMilli": 2000,
+    "ratePaise": 13500,
+    "unit": "packet",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > oil 2 packet > extract 1`] = `
+{
+  "lines": [
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "oil 2 packet",
+      "itemId": 2,
+      "qty": 2,
+      "unit": "packet",
+    },
+  ],
+  "relativeToUsual": false,
+  "unmatched": [],
+}
+`;
+
+exports[`orders with no price stay as recorded > rice 1 bag / sugar 500 g / eggs 2 dozen > draft, Annapurna Tiffins 1`] = `
+[
+  {
+    "amountPaise": 0,
+    "confidence": 1,
+    "flags": [
+      "rate_missing",
+    ],
+    "heardText": "rice 1 bag",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 1000,
+    "ratePaise": null,
+    "unit": "bag",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 2250,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "sugar 500 g",
+    "itemId": 16,
+    "position": 1,
+    "qtyMilli": 500,
+    "ratePaise": 4500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 16800,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "eggs 2 dozen",
+    "itemId": 26,
+    "position": 2,
+    "qtyMilli": 2000,
+    "ratePaise": 8400,
+    "unit": "dozen",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > rice 1 bag / sugar 500 g / eggs 2 dozen > draft, Sri Sai Curry Point 1`] = `
+[
+  {
+    "amountPaise": 0,
+    "confidence": 1,
+    "flags": [
+      "changed",
+      "rate_missing",
+    ],
+    "heardText": "rice 1 bag",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 1000,
+    "ratePaise": null,
+    "unit": "bag",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 2250,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "sugar 500 g",
+    "itemId": 16,
+    "position": 1,
+    "qtyMilli": 500,
+    "ratePaise": 4500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 16800,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "eggs 2 dozen",
+    "itemId": 26,
+    "position": 2,
+    "qtyMilli": 2000,
+    "ratePaise": 8400,
+    "unit": "dozen",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > rice 1 bag / sugar 500 g / eggs 2 dozen > draft, no buyer 1`] = `
+[
+  {
+    "amountPaise": 0,
+    "confidence": 1,
+    "flags": [
+      "rate_missing",
+    ],
+    "heardText": "rice 1 bag",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 1000,
+    "ratePaise": null,
+    "unit": "bag",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 2250,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "sugar 500 g",
+    "itemId": 16,
+    "position": 1,
+    "qtyMilli": 500,
+    "ratePaise": 4500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 16800,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "eggs 2 dozen",
+    "itemId": 26,
+    "position": 2,
+    "qtyMilli": 2000,
+    "ratePaise": 8400,
+    "unit": "dozen",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > rice 1 bag / sugar 500 g / eggs 2 dozen > extract 1`] = `
+{
+  "lines": [
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "rice 1 bag",
+      "itemId": 1,
+      "qty": 1,
+      "unit": "bag",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "sugar 500 g",
+      "itemId": 16,
+      "qty": 500,
+      "unit": "g",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "eggs 2 dozen",
+      "itemId": 26,
+      "qty": 2,
+      "unit": "dozen",
+    },
+  ],
+  "relativeToUsual": false,
+  "unmatched": [],
+}
+`;
+
+exports[`orders with no price stay as recorded > rice 2 kilo no 3 kilo sugar 1 kilo > draft, Annapurna Tiffins 1`] = `
+[
+  {
+    "amountPaise": 16500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "rice 2 kilo",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 3000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 4500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "sugar 1 kilo",
+    "itemId": 16,
+    "position": 1,
+    "qtyMilli": 1000,
+    "ratePaise": 4500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > rice 2 kilo no 3 kilo sugar 1 kilo > draft, Sri Sai Curry Point 1`] = `
+[
+  {
+    "amountPaise": 16500,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "rice 2 kilo",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 3000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": 25000,
+  },
+  {
+    "amountPaise": 4500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "sugar 1 kilo",
+    "itemId": 16,
+    "position": 1,
+    "qtyMilli": 1000,
+    "ratePaise": 4500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > rice 2 kilo no 3 kilo sugar 1 kilo > draft, no buyer 1`] = `
+[
+  {
+    "amountPaise": 16500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "rice 2 kilo",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 3000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 4500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "sugar 1 kilo",
+    "itemId": 16,
+    "position": 1,
+    "qtyMilli": 1000,
+    "ratePaise": 4500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > rice 2 kilo no 3 kilo sugar 1 kilo > extract 1`] = `
+{
+  "lines": [
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "rice 2 kilo",
+      "itemId": 1,
+      "qty": 3,
+      "unit": "kg",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "sugar 1 kilo",
+      "itemId": 16,
+      "qty": 1,
+      "unit": "kg",
+    },
+  ],
+  "relativeToUsual": false,
+  "unmatched": [],
+}
+`;
+
+exports[`orders with no price stay as recorded > rice 2 kilo, no, 3 kilo > draft, Annapurna Tiffins 1`] = `
+[
+  {
+    "amountPaise": 16500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "rice 2 kilo",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 3000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > rice 2 kilo, no, 3 kilo > draft, Sri Sai Curry Point 1`] = `
+[
+  {
+    "amountPaise": 16500,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "rice 2 kilo",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 3000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": 25000,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > rice 2 kilo, no, 3 kilo > draft, no buyer 1`] = `
+[
+  {
+    "amountPaise": 16500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "rice 2 kilo",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 3000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > rice 2 kilo, no, 3 kilo > extract 1`] = `
+{
+  "lines": [
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "rice 2 kilo",
+      "itemId": 1,
+      "qty": 3,
+      "unit": "kg",
+    },
+  ],
+  "relativeToUsual": false,
+  "unmatched": [],
+}
+`;
+
+exports[`orders with no price stay as recorded > same as yesterday rice one no meal maker > draft, Annapurna Tiffins 1`] = `
+[
+  {
+    "amountPaise": 50000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "",
+    "itemId": 19,
+    "position": 0,
+    "qtyMilli": 10000,
+    "ratePaise": 5000,
+    "unit": "kg",
+    "usualQtyMilli": 10000,
+  },
+  {
+    "amountPaise": 65000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "",
+    "itemId": 20,
+    "position": 1,
+    "qtyMilli": 5000,
+    "ratePaise": 13000,
+    "unit": "kg",
+    "usualQtyMilli": 5000,
+  },
+  {
+    "amountPaise": 67500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "",
+    "itemId": 2,
+    "position": 2,
+    "qtyMilli": 5000,
+    "ratePaise": 13500,
+    "unit": "packet",
+    "usualQtyMilli": 5000,
+  },
+  {
+    "amountPaise": 18000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "",
+    "itemId": 4,
+    "position": 3,
+    "qtyMilli": 2000,
+    "ratePaise": 9000,
+    "unit": "kg",
+    "usualQtyMilli": 2000,
+  },
+  {
+    "amountPaise": 5000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "",
+    "itemId": 17,
+    "position": 4,
+    "qtyMilli": 2000,
+    "ratePaise": 2500,
+    "unit": "kg",
+    "usualQtyMilli": 2000,
+  },
+  {
+    "amountPaise": 5500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "rice one",
+    "itemId": 1,
+    "position": 5,
+    "qtyMilli": 1000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > same as yesterday rice one no meal maker > draft, Sri Sai Curry Point 1`] = `
+[
+  {
+    "amountPaise": 5500,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "rice one",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 1000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": 25000,
+  },
+  {
+    "amountPaise": 130000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "",
+    "itemId": 2,
+    "position": 1,
+    "qtyMilli": 10000,
+    "ratePaise": 13000,
+    "unit": "packet",
+    "usualQtyMilli": 10000,
+  },
+  {
+    "amountPaise": 70000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "",
+    "itemId": 3,
+    "position": 2,
+    "qtyMilli": 5000,
+    "ratePaise": 14000,
+    "unit": "kg",
+    "usualQtyMilli": 5000,
+  },
+  {
+    "amountPaise": 16000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "",
+    "itemId": 7,
+    "position": 3,
+    "qtyMilli": 1000,
+    "ratePaise": 16000,
+    "unit": "kg",
+    "usualQtyMilli": 1000,
+  },
+  {
+    "amountPaise": 13000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "",
+    "itemId": 8,
+    "position": 4,
+    "qtyMilli": 500,
+    "ratePaise": 26000,
+    "unit": "kg",
+    "usualQtyMilli": 500,
+  },
+  {
+    "amountPaise": 22000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "",
+    "itemId": 13,
+    "position": 5,
+    "qtyMilli": 1000,
+    "ratePaise": 22000,
+    "unit": "kg",
+    "usualQtyMilli": 1000,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > same as yesterday rice one no meal maker > draft, no buyer 1`] = `
+[
+  {
+    "amountPaise": 5500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "rice one",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 1000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > same as yesterday rice one no meal maker > extract 1`] = `
+{
+  "lines": [
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "rice one",
+      "itemId": 1,
+      "qty": 1,
+      "unit": null,
+    },
+    {
+      "action": "remove",
+      "confidence": 1,
+      "heard": "no meal maker",
+      "itemId": 14,
+      "qty": null,
+      "unit": null,
+    },
+  ],
+  "relativeToUsual": true,
+  "unmatched": [],
+}
+`;
+
+exports[`orders with no price stay as recorded > same as yesterday, rice one, no meal maker > draft, Annapurna Tiffins 1`] = `
+[
+  {
+    "amountPaise": 50000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "",
+    "itemId": 19,
+    "position": 0,
+    "qtyMilli": 10000,
+    "ratePaise": 5000,
+    "unit": "kg",
+    "usualQtyMilli": 10000,
+  },
+  {
+    "amountPaise": 65000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "",
+    "itemId": 20,
+    "position": 1,
+    "qtyMilli": 5000,
+    "ratePaise": 13000,
+    "unit": "kg",
+    "usualQtyMilli": 5000,
+  },
+  {
+    "amountPaise": 67500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "",
+    "itemId": 2,
+    "position": 2,
+    "qtyMilli": 5000,
+    "ratePaise": 13500,
+    "unit": "packet",
+    "usualQtyMilli": 5000,
+  },
+  {
+    "amountPaise": 18000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "",
+    "itemId": 4,
+    "position": 3,
+    "qtyMilli": 2000,
+    "ratePaise": 9000,
+    "unit": "kg",
+    "usualQtyMilli": 2000,
+  },
+  {
+    "amountPaise": 5000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "",
+    "itemId": 17,
+    "position": 4,
+    "qtyMilli": 2000,
+    "ratePaise": 2500,
+    "unit": "kg",
+    "usualQtyMilli": 2000,
+  },
+  {
+    "amountPaise": 5500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "rice one",
+    "itemId": 1,
+    "position": 5,
+    "qtyMilli": 1000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > same as yesterday, rice one, no meal maker > draft, Sri Sai Curry Point 1`] = `
+[
+  {
+    "amountPaise": 5500,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "rice one",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 1000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": 25000,
+  },
+  {
+    "amountPaise": 130000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "",
+    "itemId": 2,
+    "position": 1,
+    "qtyMilli": 10000,
+    "ratePaise": 13000,
+    "unit": "packet",
+    "usualQtyMilli": 10000,
+  },
+  {
+    "amountPaise": 70000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "",
+    "itemId": 3,
+    "position": 2,
+    "qtyMilli": 5000,
+    "ratePaise": 14000,
+    "unit": "kg",
+    "usualQtyMilli": 5000,
+  },
+  {
+    "amountPaise": 16000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "",
+    "itemId": 7,
+    "position": 3,
+    "qtyMilli": 1000,
+    "ratePaise": 16000,
+    "unit": "kg",
+    "usualQtyMilli": 1000,
+  },
+  {
+    "amountPaise": 13000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "",
+    "itemId": 8,
+    "position": 4,
+    "qtyMilli": 500,
+    "ratePaise": 26000,
+    "unit": "kg",
+    "usualQtyMilli": 500,
+  },
+  {
+    "amountPaise": 22000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "",
+    "itemId": 13,
+    "position": 5,
+    "qtyMilli": 1000,
+    "ratePaise": 22000,
+    "unit": "kg",
+    "usualQtyMilli": 1000,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > same as yesterday, rice one, no meal maker > draft, no buyer 1`] = `
+[
+  {
+    "amountPaise": 5500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "rice one",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 1000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > same as yesterday, rice one, no meal maker > extract 1`] = `
+{
+  "lines": [
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "rice one",
+      "itemId": 1,
+      "qty": 1,
+      "unit": null,
+    },
+    {
+      "action": "remove",
+      "confidence": 1,
+      "heard": "no meal maker",
+      "itemId": 14,
+      "qty": null,
+      "unit": null,
+    },
+  ],
+  "relativeToUsual": true,
+  "unmatched": [],
+}
+`;
+
+exports[`orders with no price stay as recorded > sugar 2 kg, kaadu 3 > draft, Annapurna Tiffins 1`] = `
+[
+  {
+    "amountPaise": 13500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "sugar 2 kg",
+    "itemId": 16,
+    "position": 0,
+    "qtyMilli": 3000,
+    "ratePaise": 4500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > sugar 2 kg, kaadu 3 > draft, Sri Sai Curry Point 1`] = `
+[
+  {
+    "amountPaise": 13500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "sugar 2 kg",
+    "itemId": 16,
+    "position": 0,
+    "qtyMilli": 3000,
+    "ratePaise": 4500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > sugar 2 kg, kaadu 3 > draft, no buyer 1`] = `
+[
+  {
+    "amountPaise": 13500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "sugar 2 kg",
+    "itemId": 16,
+    "position": 0,
+    "qtyMilli": 3000,
+    "ratePaise": 4500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > sugar 2 kg, kaadu 3 > extract 1`] = `
+{
+  "lines": [
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "sugar 2 kg",
+      "itemId": 16,
+      "qty": 3,
+      "unit": "kg",
+    },
+  ],
+  "relativeToUsual": false,
+  "unmatched": [],
+}
+`;
+
+exports[`orders with no price stay as recorded > sugar 2 kilo, oil 1 packet, sugar 5 kilo > draft, Annapurna Tiffins 1`] = `
+[
+  {
+    "amountPaise": 22500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "sugar 5 kilo",
+    "itemId": 16,
+    "position": 0,
+    "qtyMilli": 5000,
+    "ratePaise": 4500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 13500,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "oil 1 packet",
+    "itemId": 2,
+    "position": 1,
+    "qtyMilli": 1000,
+    "ratePaise": 13500,
+    "unit": "packet",
+    "usualQtyMilli": 5000,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > sugar 2 kilo, oil 1 packet, sugar 5 kilo > draft, Sri Sai Curry Point 1`] = `
+[
+  {
+    "amountPaise": 22500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "sugar 5 kilo",
+    "itemId": 16,
+    "position": 0,
+    "qtyMilli": 5000,
+    "ratePaise": 4500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 13000,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "oil 1 packet",
+    "itemId": 2,
+    "position": 1,
+    "qtyMilli": 1000,
+    "ratePaise": 13000,
+    "unit": "packet",
+    "usualQtyMilli": 10000,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > sugar 2 kilo, oil 1 packet, sugar 5 kilo > draft, no buyer 1`] = `
+[
+  {
+    "amountPaise": 22500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "sugar 5 kilo",
+    "itemId": 16,
+    "position": 0,
+    "qtyMilli": 5000,
+    "ratePaise": 4500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 13500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "oil 1 packet",
+    "itemId": 2,
+    "position": 1,
+    "qtyMilli": 1000,
+    "ratePaise": 13500,
+    "unit": "packet",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > sugar 2 kilo, oil 1 packet, sugar 5 kilo > extract 1`] = `
+{
+  "lines": [
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "sugar 5 kilo",
+      "itemId": 16,
+      "qty": 5,
+      "unit": "kg",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "oil 1 packet",
+      "itemId": 2,
+      "qty": 1,
+      "unit": "packet",
+    },
+  ],
+  "relativeToUsual": false,
+  "unmatched": [],
+}
+`;
+
+exports[`orders with no price stay as recorded > sugar 2 kilo, sugar > draft, Annapurna Tiffins 1`] = `
+[
+  {
+    "amountPaise": 9000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "sugar",
+    "itemId": 16,
+    "position": 0,
+    "qtyMilli": 2000,
+    "ratePaise": 4500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > sugar 2 kilo, sugar > draft, Sri Sai Curry Point 1`] = `
+[
+  {
+    "amountPaise": 9000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "sugar",
+    "itemId": 16,
+    "position": 0,
+    "qtyMilli": 2000,
+    "ratePaise": 4500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > sugar 2 kilo, sugar > draft, no buyer 1`] = `
+[
+  {
+    "amountPaise": 9000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "sugar",
+    "itemId": 16,
+    "position": 0,
+    "qtyMilli": 2000,
+    "ratePaise": 4500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > sugar 2 kilo, sugar > extract 1`] = `
+{
+  "lines": [
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "sugar",
+      "itemId": 16,
+      "qty": 2,
+      "unit": "kg",
+    },
+  ],
+  "relativeToUsual": false,
+  "unmatched": [],
+}
+`;
+
+exports[`orders with no price stay as recorded > uppu oka packet veyyi > draft, Annapurna Tiffins 1`] = `
+[
+  {
+    "amountPaise": 0,
+    "confidence": 1,
+    "flags": [
+      "changed",
+      "rate_missing",
+    ],
+    "heardText": "uppu oka packet",
+    "itemId": 17,
+    "position": 0,
+    "qtyMilli": 1000,
+    "ratePaise": null,
+    "unit": "packet",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 0,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "veyyi",
+    "itemId": null,
+    "position": 1,
+    "qtyMilli": 1000,
+    "ratePaise": null,
+    "unit": "piece",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > uppu oka packet veyyi > draft, Sri Sai Curry Point 1`] = `
+[
+  {
+    "amountPaise": 0,
+    "confidence": 1,
+    "flags": [
+      "rate_missing",
+    ],
+    "heardText": "uppu oka packet",
+    "itemId": 17,
+    "position": 0,
+    "qtyMilli": 1000,
+    "ratePaise": null,
+    "unit": "packet",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 0,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "veyyi",
+    "itemId": null,
+    "position": 1,
+    "qtyMilli": 1000,
+    "ratePaise": null,
+    "unit": "piece",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > uppu oka packet veyyi > draft, no buyer 1`] = `
+[
+  {
+    "amountPaise": 0,
+    "confidence": 1,
+    "flags": [
+      "rate_missing",
+    ],
+    "heardText": "uppu oka packet",
+    "itemId": 17,
+    "position": 0,
+    "qtyMilli": 1000,
+    "ratePaise": null,
+    "unit": "packet",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 0,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "veyyi",
+    "itemId": null,
+    "position": 1,
+    "qtyMilli": 1000,
+    "ratePaise": null,
+    "unit": "piece",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > uppu oka packet veyyi > extract 1`] = `
+{
+  "lines": [
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "uppu oka packet",
+      "itemId": 17,
+      "qty": 1,
+      "unit": "packet",
+    },
+  ],
+  "relativeToUsual": false,
+  "unmatched": [
+    "veyyi",
+  ],
+}
+`;
+
+exports[`orders with no price stay as recorded > दो किलो चावल, एक किलो अरहर दाल, तेल तीन पैकेट, डेढ़ किलो चीन > draft, Annapurna Tiffins 1`] = `
+[
+  {
+    "amountPaise": 11000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "दो किलो चावल",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 2000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 14000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "एक किलो अरहर दाल",
+    "itemId": 3,
+    "position": 1,
+    "qtyMilli": 1000,
+    "ratePaise": 14000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 40500,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "तेल तीन पैकेट",
+    "itemId": 2,
+    "position": 2,
+    "qtyMilli": 3000,
+    "ratePaise": 13500,
+    "unit": "packet",
+    "usualQtyMilli": 5000,
+  },
+  {
+    "amountPaise": 6750,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "डेढ़ किलो चीनी",
+    "itemId": 16,
+    "position": 3,
+    "qtyMilli": 1500,
+    "ratePaise": 4500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > दो किलो चावल, एक किलो अरहर दाल, तेल तीन पैकेट, डेढ़ किलो चीन > draft, Sri Sai Curry Point 1`] = `
+[
+  {
+    "amountPaise": 11000,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "दो किलो चावल",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 2000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": 25000,
+  },
+  {
+    "amountPaise": 14000,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "एक किलो अरहर दाल",
+    "itemId": 3,
+    "position": 1,
+    "qtyMilli": 1000,
+    "ratePaise": 14000,
+    "unit": "kg",
+    "usualQtyMilli": 5000,
+  },
+  {
+    "amountPaise": 39000,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "तेल तीन पैकेट",
+    "itemId": 2,
+    "position": 2,
+    "qtyMilli": 3000,
+    "ratePaise": 13000,
+    "unit": "packet",
+    "usualQtyMilli": 10000,
+  },
+  {
+    "amountPaise": 6750,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "डेढ़ किलो चीनी",
+    "itemId": 16,
+    "position": 3,
+    "qtyMilli": 1500,
+    "ratePaise": 4500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > दो किलो चावल, एक किलो अरहर दाल, तेल तीन पैकेट, डेढ़ किलो चीन > draft, no buyer 1`] = `
+[
+  {
+    "amountPaise": 11000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "दो किलो चावल",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 2000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 14000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "एक किलो अरहर दाल",
+    "itemId": 3,
+    "position": 1,
+    "qtyMilli": 1000,
+    "ratePaise": 14000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 40500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "तेल तीन पैकेट",
+    "itemId": 2,
+    "position": 2,
+    "qtyMilli": 3000,
+    "ratePaise": 13500,
+    "unit": "packet",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 6750,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "डेढ़ किलो चीनी",
+    "itemId": 16,
+    "position": 3,
+    "qtyMilli": 1500,
+    "ratePaise": 4500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > दो किलो चावल, एक किलो अरहर दाल, तेल तीन पैकेट, डेढ़ किलो चीन > extract 1`] = `
+{
+  "lines": [
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "दो किलो चावल",
+      "itemId": 1,
+      "qty": 2,
+      "unit": "kg",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "एक किलो अरहर दाल",
+      "itemId": 3,
+      "qty": 1,
+      "unit": "kg",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "तेल तीन पैकेट",
+      "itemId": 2,
+      "qty": 3,
+      "unit": "packet",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "डेढ़ किलो चीनी",
+      "itemId": 16,
+      "qty": 1.5,
+      "unit": "kg",
+    },
+  ],
+  "relativeToUsual": false,
+  "unmatched": [],
+}
+`;
+
+exports[`orders with no price stay as recorded > నమస్తే అన్నా, ఈ రోజు ఆర్డర్ రాసుకోండి. rice 2 బస్తాలు. oil 1 > draft, Annapurna Tiffins 1`] = `
+[
+  {
+    "amountPaise": 0,
+    "confidence": 1,
+    "flags": [
+      "rate_missing",
+    ],
+    "heardText": "rice 2 బస్తాలు",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 2000,
+    "ratePaise": null,
+    "unit": "bag",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 135000,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "oil 10 packets",
+    "itemId": 2,
+    "position": 1,
+    "qtyMilli": 10000,
+    "ratePaise": 13500,
+    "unit": "packet",
+    "usualQtyMilli": 5000,
+  },
+  {
+    "amountPaise": 70000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "కంది పప్పు 5 కిలోలు",
+    "itemId": 3,
+    "position": 2,
+    "qtyMilli": 5000,
+    "ratePaise": 14000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > నమస్తే అన్నా, ఈ రోజు ఆర్డర్ రాసుకోండి. rice 2 బస్తాలు. oil 1 > draft, Sri Sai Curry Point 1`] = `
+[
+  {
+    "amountPaise": 0,
+    "confidence": 1,
+    "flags": [
+      "changed",
+      "rate_missing",
+    ],
+    "heardText": "rice 2 బస్తాలు",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 2000,
+    "ratePaise": null,
+    "unit": "bag",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 130000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "oil 10 packets",
+    "itemId": 2,
+    "position": 1,
+    "qtyMilli": 10000,
+    "ratePaise": 13000,
+    "unit": "packet",
+    "usualQtyMilli": 10000,
+  },
+  {
+    "amountPaise": 70000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "కంది పప్పు 5 కిలోలు",
+    "itemId": 3,
+    "position": 2,
+    "qtyMilli": 5000,
+    "ratePaise": 14000,
+    "unit": "kg",
+    "usualQtyMilli": 5000,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > నమస్తే అన్నా, ఈ రోజు ఆర్డర్ రాసుకోండి. rice 2 బస్తాలు. oil 1 > draft, no buyer 1`] = `
+[
+  {
+    "amountPaise": 0,
+    "confidence": 1,
+    "flags": [
+      "rate_missing",
+    ],
+    "heardText": "rice 2 బస్తాలు",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 2000,
+    "ratePaise": null,
+    "unit": "bag",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 135000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "oil 10 packets",
+    "itemId": 2,
+    "position": 1,
+    "qtyMilli": 10000,
+    "ratePaise": 13500,
+    "unit": "packet",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 70000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "కంది పప్పు 5 కిలోలు",
+    "itemId": 3,
+    "position": 2,
+    "qtyMilli": 5000,
+    "ratePaise": 14000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > నమస్తే అన్నా, ఈ రోజు ఆర్డర్ రాసుకోండి. rice 2 బస్తాలు. oil 1 > extract 1`] = `
+{
+  "lines": [
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "rice 2 బస్తాలు",
+      "itemId": 1,
+      "qty": 2,
+      "unit": "bag",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "oil 10 packets",
+      "itemId": 2,
+      "qty": 10,
+      "unit": "packet",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "కంది పప్పు 5 కిలోలు",
+      "itemId": 3,
+      "qty": 5,
+      "unit": "kg",
+    },
+  ],
+  "relativeToUsual": false,
+  "unmatched": [],
+}
+`;
+
+exports[`orders with no price stay as recorded > నమస్తే అన్నా, బాగున్నారా? లక్ష్మి కర్రీ పాయింట్ నుంచి మాట్లా > draft, Annapurna Tiffins 1`] = `
+[
+  {
+    "amountPaise": 0,
+    "confidence": 1,
+    "flags": [
+      "rate_missing",
+    ],
+    "heardText": "rice 2 బస్తాలు",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 2000,
+    "ratePaise": null,
+    "unit": "bag",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 135000,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "oil 10 packets",
+    "itemId": 2,
+    "position": 1,
+    "qtyMilli": 10000,
+    "ratePaise": 13500,
+    "unit": "packet",
+    "usualQtyMilli": 5000,
+  },
+  {
+    "amountPaise": 70000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "కంది పప్పు 5 కిలోలు",
+    "itemId": 3,
+    "position": 2,
+    "qtyMilli": 5000,
+    "ratePaise": 14000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 18000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "శనగ పప్పు 2 కిలోలు",
+    "itemId": 4,
+    "position": 3,
+    "qtyMilli": 2000,
+    "ratePaise": 9000,
+    "unit": "kg",
+    "usualQtyMilli": 2000,
+  },
+  {
+    "amountPaise": 60000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "బఠాణీ 5 కిలోలు",
+    "itemId": 6,
+    "position": 4,
+    "qtyMilli": 5000,
+    "ratePaise": 12000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 16000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "చింతపండు ఒక కిలో",
+    "itemId": 7,
+    "position": 5,
+    "qtyMilli": 1000,
+    "ratePaise": 16000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 13000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "ఎండు మిర్చి అర కిలో",
+    "itemId": 8,
+    "position": 6,
+    "qtyMilli": 500,
+    "ratePaise": 26000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 0,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "కారం రెండు కిలోలు",
+    "itemId": null,
+    "position": 7,
+    "qtyMilli": 2000,
+    "ratePaise": null,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 14000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "పసుపు అర కిలో",
+    "itemId": 24,
+    "position": 8,
+    "qtyMilli": 500,
+    "ratePaise": 28000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 2750,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "ఆవాలు పావు కిలో",
+    "itemId": 10,
+    "position": 9,
+    "qtyMilli": 250,
+    "ratePaise": 11000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 3000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "మెంతులు పావు కిలో",
+    "itemId": 9,
+    "position": 10,
+    "qtyMilli": 250,
+    "ratePaise": 12000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 1,
+    "flags": [
+      "rate_missing",
+    ],
+    "heardText": "మీల్ మేకర్ ఒకటిన్నర కిలో",
+    "itemId": 14,
+    "position": 11,
+    "qtyMilli": 1500,
+    "ratePaise": null,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 0,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "అల్లం వెల్లుల్లి పేస్ట్ 2 కిలోలు",
+    "itemId": null,
+    "position": 12,
+    "qtyMilli": 2000,
+    "ratePaise": null,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 22500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "sugar 5 kilo",
+    "itemId": 16,
+    "position": 13,
+    "qtyMilli": 5000,
+    "ratePaise": 4500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > నమస్తే అన్నా, బాగున్నారా? లక్ష్మి కర్రీ పాయింట్ నుంచి మాట్లా > draft, Sri Sai Curry Point 1`] = `
+[
+  {
+    "amountPaise": 0,
+    "confidence": 1,
+    "flags": [
+      "changed",
+      "rate_missing",
+    ],
+    "heardText": "rice 2 బస్తాలు",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 2000,
+    "ratePaise": null,
+    "unit": "bag",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 130000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "oil 10 packets",
+    "itemId": 2,
+    "position": 1,
+    "qtyMilli": 10000,
+    "ratePaise": 13000,
+    "unit": "packet",
+    "usualQtyMilli": 10000,
+  },
+  {
+    "amountPaise": 70000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "కంది పప్పు 5 కిలోలు",
+    "itemId": 3,
+    "position": 2,
+    "qtyMilli": 5000,
+    "ratePaise": 14000,
+    "unit": "kg",
+    "usualQtyMilli": 5000,
+  },
+  {
+    "amountPaise": 18000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "శనగ పప్పు 2 కిలోలు",
+    "itemId": 4,
+    "position": 3,
+    "qtyMilli": 2000,
+    "ratePaise": 9000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 60000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "బఠాణీ 5 కిలోలు",
+    "itemId": 6,
+    "position": 4,
+    "qtyMilli": 5000,
+    "ratePaise": 12000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 16000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "చింతపండు ఒక కిలో",
+    "itemId": 7,
+    "position": 5,
+    "qtyMilli": 1000,
+    "ratePaise": 16000,
+    "unit": "kg",
+    "usualQtyMilli": 1000,
+  },
+  {
+    "amountPaise": 13000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "ఎండు మిర్చి అర కిలో",
+    "itemId": 8,
+    "position": 6,
+    "qtyMilli": 500,
+    "ratePaise": 26000,
+    "unit": "kg",
+    "usualQtyMilli": 500,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 0,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "కారం రెండు కిలోలు",
+    "itemId": null,
+    "position": 7,
+    "qtyMilli": 2000,
+    "ratePaise": null,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 14000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "పసుపు అర కిలో",
+    "itemId": 24,
+    "position": 8,
+    "qtyMilli": 500,
+    "ratePaise": 28000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 2750,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "ఆవాలు పావు కిలో",
+    "itemId": 10,
+    "position": 9,
+    "qtyMilli": 250,
+    "ratePaise": 11000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 3000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "మెంతులు పావు కిలో",
+    "itemId": 9,
+    "position": 10,
+    "qtyMilli": 250,
+    "ratePaise": 12000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 1,
+    "flags": [
+      "changed",
+      "rate_missing",
+    ],
+    "heardText": "మీల్ మేకర్ ఒకటిన్నర కిలో",
+    "itemId": 14,
+    "position": 11,
+    "qtyMilli": 1500,
+    "ratePaise": null,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 0,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "అల్లం వెల్లుల్లి పేస్ట్ 2 కిలోలు",
+    "itemId": null,
+    "position": 12,
+    "qtyMilli": 2000,
+    "ratePaise": null,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 22500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "sugar 5 kilo",
+    "itemId": 16,
+    "position": 13,
+    "qtyMilli": 5000,
+    "ratePaise": 4500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > నమస్తే అన్నా, బాగున్నారా? లక్ష్మి కర్రీ పాయింట్ నుంచి మాట్లా > draft, no buyer 1`] = `
+[
+  {
+    "amountPaise": 0,
+    "confidence": 1,
+    "flags": [
+      "rate_missing",
+    ],
+    "heardText": "rice 2 బస్తాలు",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 2000,
+    "ratePaise": null,
+    "unit": "bag",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 135000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "oil 10 packets",
+    "itemId": 2,
+    "position": 1,
+    "qtyMilli": 10000,
+    "ratePaise": 13500,
+    "unit": "packet",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 70000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "కంది పప్పు 5 కిలోలు",
+    "itemId": 3,
+    "position": 2,
+    "qtyMilli": 5000,
+    "ratePaise": 14000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 18000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "శనగ పప్పు 2 కిలోలు",
+    "itemId": 4,
+    "position": 3,
+    "qtyMilli": 2000,
+    "ratePaise": 9000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 60000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "బఠాణీ 5 కిలోలు",
+    "itemId": 6,
+    "position": 4,
+    "qtyMilli": 5000,
+    "ratePaise": 12000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 16000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "చింతపండు ఒక కిలో",
+    "itemId": 7,
+    "position": 5,
+    "qtyMilli": 1000,
+    "ratePaise": 16000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 13000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "ఎండు మిర్చి అర కిలో",
+    "itemId": 8,
+    "position": 6,
+    "qtyMilli": 500,
+    "ratePaise": 26000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 0,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "కారం రెండు కిలోలు",
+    "itemId": null,
+    "position": 7,
+    "qtyMilli": 2000,
+    "ratePaise": null,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 14000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "పసుపు అర కిలో",
+    "itemId": 24,
+    "position": 8,
+    "qtyMilli": 500,
+    "ratePaise": 28000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 2750,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "ఆవాలు పావు కిలో",
+    "itemId": 10,
+    "position": 9,
+    "qtyMilli": 250,
+    "ratePaise": 11000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 3000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "మెంతులు పావు కిలో",
+    "itemId": 9,
+    "position": 10,
+    "qtyMilli": 250,
+    "ratePaise": 12000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 1,
+    "flags": [
+      "rate_missing",
+    ],
+    "heardText": "మీల్ మేకర్ ఒకటిన్నర కిలో",
+    "itemId": 14,
+    "position": 11,
+    "qtyMilli": 1500,
+    "ratePaise": null,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 0,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "అల్లం వెల్లుల్లి పేస్ట్ 2 కిలోలు",
+    "itemId": null,
+    "position": 12,
+    "qtyMilli": 2000,
+    "ratePaise": null,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 22500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "sugar 5 kilo",
+    "itemId": 16,
+    "position": 13,
+    "qtyMilli": 5000,
+    "ratePaise": 4500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > నమస్తే అన్నా, బాగున్నారా? లక్ష్మి కర్రీ పాయింట్ నుంచి మాట్లా > extract 1`] = `
+{
+  "lines": [
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "rice 2 బస్తాలు",
+      "itemId": 1,
+      "qty": 2,
+      "unit": "bag",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "oil 10 packets",
+      "itemId": 2,
+      "qty": 10,
+      "unit": "packet",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "కంది పప్పు 5 కిలోలు",
+      "itemId": 3,
+      "qty": 5,
+      "unit": "kg",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "శనగ పప్పు 2 కిలోలు",
+      "itemId": 4,
+      "qty": 2,
+      "unit": "kg",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "బఠాణీ 5 కిలోలు",
+      "itemId": 6,
+      "qty": 5,
+      "unit": "kg",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "చింతపండు ఒక కిలో",
+      "itemId": 7,
+      "qty": 1,
+      "unit": "kg",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "ఎండు మిర్చి అర కిలో",
+      "itemId": 8,
+      "qty": 0.5,
+      "unit": "kg",
+    },
+    {
+      "action": "set",
+      "confidence": 0,
+      "heard": "కారం రెండు కిలోలు",
+      "itemId": null,
+      "qty": 2,
+      "unit": "kg",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "పసుపు అర కిలో",
+      "itemId": 24,
+      "qty": 0.5,
+      "unit": "kg",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "ఆవాలు పావు కిలో",
+      "itemId": 10,
+      "qty": 0.25,
+      "unit": "kg",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "మెంతులు పావు కిలో",
+      "itemId": 9,
+      "qty": 0.25,
+      "unit": "kg",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "మీల్ మేకర్ ఒకటిన్నర కిలో",
+      "itemId": 14,
+      "qty": 1.5,
+      "unit": "kg",
+    },
+    {
+      "action": "set",
+      "confidence": 0,
+      "heard": "అల్లం వెల్లుల్లి పేస్ట్ 2 కిలోలు",
+      "itemId": null,
+      "qty": 2,
+      "unit": "kg",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "sugar 5 kilo",
+      "itemId": 16,
+      "qty": 5,
+      "unit": "kg",
+    },
+  ],
+  "relativeToUsual": false,
+  "unmatched": [],
+}
+`;
+
+exports[`orders with no price stay as recorded > బియ్యం పది కిలోలు, కంది పప్పు రెండు కిలోలు, నూనె ఐదు ప్యాకెట > draft, Annapurna Tiffins 1`] = `
+[
+  {
+    "amountPaise": 55000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "బియ్యం పది కిలోలు",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 10000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 28000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "కంది పప్పు రెండు కిలోలు",
+    "itemId": 3,
+    "position": 1,
+    "qtyMilli": 2000,
+    "ratePaise": 14000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 67500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "నూనె ఐదు ప్యాకెట్లు",
+    "itemId": 2,
+    "position": 2,
+    "qtyMilli": 5000,
+    "ratePaise": 13500,
+    "unit": "packet",
+    "usualQtyMilli": 5000,
+  },
+  {
+    "amountPaise": 5000,
+    "confidence": 1,
+    "flags": [
+      "qty_assumed",
+    ],
+    "heardText": "ఉప్పు",
+    "itemId": 17,
+    "position": 3,
+    "qtyMilli": 2000,
+    "ratePaise": 2500,
+    "unit": "kg",
+    "usualQtyMilli": 2000,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > బియ్యం పది కిలోలు, కంది పప్పు రెండు కిలోలు, నూనె ఐదు ప్యాకెట > draft, Sri Sai Curry Point 1`] = `
+[
+  {
+    "amountPaise": 55000,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "బియ్యం పది కిలోలు",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 10000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": 25000,
+  },
+  {
+    "amountPaise": 28000,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "కంది పప్పు రెండు కిలోలు",
+    "itemId": 3,
+    "position": 1,
+    "qtyMilli": 2000,
+    "ratePaise": 14000,
+    "unit": "kg",
+    "usualQtyMilli": 5000,
+  },
+  {
+    "amountPaise": 65000,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "నూనె ఐదు ప్యాకెట్లు",
+    "itemId": 2,
+    "position": 2,
+    "qtyMilli": 5000,
+    "ratePaise": 13000,
+    "unit": "packet",
+    "usualQtyMilli": 10000,
+  },
+  {
+    "amountPaise": 2500,
+    "confidence": 1,
+    "flags": [
+      "qty_assumed",
+    ],
+    "heardText": "ఉప్పు",
+    "itemId": 17,
+    "position": 3,
+    "qtyMilli": 1000,
+    "ratePaise": 2500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > బియ్యం పది కిలోలు, కంది పప్పు రెండు కిలోలు, నూనె ఐదు ప్యాకెట > draft, no buyer 1`] = `
+[
+  {
+    "amountPaise": 55000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "బియ్యం పది కిలోలు",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 10000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 28000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "కంది పప్పు రెండు కిలోలు",
+    "itemId": 3,
+    "position": 1,
+    "qtyMilli": 2000,
+    "ratePaise": 14000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 67500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "నూనె ఐదు ప్యాకెట్లు",
+    "itemId": 2,
+    "position": 2,
+    "qtyMilli": 5000,
+    "ratePaise": 13500,
+    "unit": "packet",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 2500,
+    "confidence": 1,
+    "flags": [
+      "qty_assumed",
+    ],
+    "heardText": "ఉప్పు",
+    "itemId": 17,
+    "position": 3,
+    "qtyMilli": 1000,
+    "ratePaise": 2500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > బియ్యం పది కిలోలు, కంది పప్పు రెండు కిలోలు, నూనె ఐదు ప్యాకెట > extract 1`] = `
+{
+  "lines": [
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "బియ్యం పది కిలోలు",
+      "itemId": 1,
+      "qty": 10,
+      "unit": "kg",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "కంది పప్పు రెండు కిలోలు",
+      "itemId": 3,
+      "qty": 2,
+      "unit": "kg",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "నూనె ఐదు ప్యాకెట్లు",
+      "itemId": 2,
+      "qty": 5,
+      "unit": "packet",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "ఉప్పు",
+      "itemId": 17,
+      "qty": null,
+      "unit": null,
+    },
+  ],
+  "relativeToUsual": false,
+  "unmatched": [],
+}
+`;
+
+exports[`orders with no price stay as recorded > హలో అన్నా, వెంకటేశ్వర టిఫిన్ సెంటర్ నుంచి. నిన్నటి ఆర్డర్ లా > draft, Annapurna Tiffins 1`] = `
+[
+  {
+    "amountPaise": 150000,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "ఇడ్లీ రవ్వ మాత్రం 30 కిలోలు",
+    "itemId": 19,
+    "position": 0,
+    "qtyMilli": 30000,
+    "ratePaise": 5000,
+    "unit": "kg",
+    "usualQtyMilli": 10000,
+  },
+  {
+    "amountPaise": 65000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "",
+    "itemId": 20,
+    "position": 1,
+    "qtyMilli": 5000,
+    "ratePaise": 13000,
+    "unit": "kg",
+    "usualQtyMilli": 5000,
+  },
+  {
+    "amountPaise": 67500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "",
+    "itemId": 2,
+    "position": 2,
+    "qtyMilli": 5000,
+    "ratePaise": 13500,
+    "unit": "packet",
+    "usualQtyMilli": 5000,
+  },
+  {
+    "amountPaise": 18000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "",
+    "itemId": 4,
+    "position": 3,
+    "qtyMilli": 2000,
+    "ratePaise": 9000,
+    "unit": "kg",
+    "usualQtyMilli": 2000,
+  },
+  {
+    "amountPaise": 5000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "",
+    "itemId": 17,
+    "position": 4,
+    "qtyMilli": 2000,
+    "ratePaise": 2500,
+    "unit": "kg",
+    "usualQtyMilli": 2000,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 0,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "అటుకులు 5 కిలోలు extra కలపండి",
+    "itemId": null,
+    "position": 5,
+    "qtyMilli": 5000,
+    "ratePaise": null,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > హలో అన్నా, వెంకటేశ్వర టిఫిన్ సెంటర్ నుంచి. నిన్నటి ఆర్డర్ లా > draft, Sri Sai Curry Point 1`] = `
+[
+  {
+    "amountPaise": 137500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 25000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": 25000,
+  },
+  {
+    "amountPaise": 130000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "",
+    "itemId": 2,
+    "position": 1,
+    "qtyMilli": 10000,
+    "ratePaise": 13000,
+    "unit": "packet",
+    "usualQtyMilli": 10000,
+  },
+  {
+    "amountPaise": 70000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "",
+    "itemId": 3,
+    "position": 2,
+    "qtyMilli": 5000,
+    "ratePaise": 14000,
+    "unit": "kg",
+    "usualQtyMilli": 5000,
+  },
+  {
+    "amountPaise": 10000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "",
+    "itemId": 14,
+    "position": 3,
+    "qtyMilli": 4000,
+    "ratePaise": 2500,
+    "unit": "packet",
+    "usualQtyMilli": 4000,
+  },
+  {
+    "amountPaise": 16000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "",
+    "itemId": 7,
+    "position": 4,
+    "qtyMilli": 1000,
+    "ratePaise": 16000,
+    "unit": "kg",
+    "usualQtyMilli": 1000,
+  },
+  {
+    "amountPaise": 13000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "",
+    "itemId": 8,
+    "position": 5,
+    "qtyMilli": 500,
+    "ratePaise": 26000,
+    "unit": "kg",
+    "usualQtyMilli": 500,
+  },
+  {
+    "amountPaise": 22000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "",
+    "itemId": 13,
+    "position": 6,
+    "qtyMilli": 1000,
+    "ratePaise": 22000,
+    "unit": "kg",
+    "usualQtyMilli": 1000,
+  },
+  {
+    "amountPaise": 150000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "ఇడ్లీ రవ్వ మాత్రం 30 కిలోలు",
+    "itemId": 19,
+    "position": 7,
+    "qtyMilli": 30000,
+    "ratePaise": 5000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 0,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "అటుకులు 5 కిలోలు extra కలపండి",
+    "itemId": null,
+    "position": 8,
+    "qtyMilli": 5000,
+    "ratePaise": null,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > హలో అన్నా, వెంకటేశ్వర టిఫిన్ సెంటర్ నుంచి. నిన్నటి ఆర్డర్ లా > draft, no buyer 1`] = `
+[
+  {
+    "amountPaise": 150000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "ఇడ్లీ రవ్వ మాత్రం 30 కిలోలు",
+    "itemId": 19,
+    "position": 0,
+    "qtyMilli": 30000,
+    "ratePaise": 5000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 0,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "అటుకులు 5 కిలోలు extra కలపండి",
+    "itemId": null,
+    "position": 1,
+    "qtyMilli": 5000,
+    "ratePaise": null,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > హలో అన్నా, వెంకటేశ్వర టిఫిన్ సెంటర్ నుంచి. నిన్నటి ఆర్డర్ లా > extract 1`] = `
+{
+  "lines": [
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "ఇడ్లీ రవ్వ మాత్రం 30 కిలోలు",
+      "itemId": 19,
+      "qty": 30,
+      "unit": "kg",
+    },
+    {
+      "action": "add",
+      "confidence": 0,
+      "heard": "అటుకులు 5 కిలోలు extra కలపండి",
+      "itemId": null,
+      "qty": 5,
+      "unit": "kg",
+    },
+  ],
+  "relativeToUsual": true,
+  "unmatched": [],
+}
+`;
+
+exports[`orders with no price stay as recorded > హలో, చెప్పండి సార్. ఆ నమస్కారం అండి, శుభం క్యాటరర్స్ నుంచి.  > draft, Annapurna Tiffins 1`] = `
+[
+  {
+    "amountPaise": 137500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "బియ్యం 25 కిలోలు",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 25000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 202500,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "oil 15 packets",
+    "itemId": 2,
+    "position": 1,
+    "qtyMilli": 15000,
+    "ratePaise": 13500,
+    "unit": "packet",
+    "usualQtyMilli": 5000,
+  },
+  {
+    "amountPaise": 130000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "నెయ్యి 2 కిలోలు",
+    "itemId": 22,
+    "position": 2,
+    "qtyMilli": 2000,
+    "ratePaise": 65000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 0,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "జీడిపప్పు ఒక కిలో",
+    "itemId": null,
+    "position": 3,
+    "qtyMilli": 1000,
+    "ratePaise": null,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 0,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "కిస్మిస్ అర కిలో",
+    "itemId": null,
+    "position": 4,
+    "qtyMilli": 500,
+    "ratePaise": null,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 1,
+    "flags": [
+      "rate_missing",
+    ],
+    "heardText": "బిర్యానీ ఎసెన్స్ రెండు",
+    "itemId": 15,
+    "position": 5,
+    "qtyMilli": 2000,
+    "ratePaise": null,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 0,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "ఉల్లిపాయలు 20 కిలోలు",
+    "itemId": null,
+    "position": 6,
+    "qtyMilli": 20000,
+    "ratePaise": null,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 0,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "ఉల్లిపాయలు 30 కిలోలు",
+    "itemId": null,
+    "position": 7,
+    "qtyMilli": 30000,
+    "ratePaise": null,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > హలో, చెప్పండి సార్. ఆ నమస్కారం అండి, శుభం క్యాటరర్స్ నుంచి.  > draft, Sri Sai Curry Point 1`] = `
+[
+  {
+    "amountPaise": 137500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "బియ్యం 25 కిలోలు",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 25000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": 25000,
+  },
+  {
+    "amountPaise": 195000,
+    "confidence": 1,
+    "flags": [
+      "changed",
+    ],
+    "heardText": "oil 15 packets",
+    "itemId": 2,
+    "position": 1,
+    "qtyMilli": 15000,
+    "ratePaise": 13000,
+    "unit": "packet",
+    "usualQtyMilli": 10000,
+  },
+  {
+    "amountPaise": 130000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "నెయ్యి 2 కిలోలు",
+    "itemId": 22,
+    "position": 2,
+    "qtyMilli": 2000,
+    "ratePaise": 65000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 0,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "జీడిపప్పు ఒక కిలో",
+    "itemId": null,
+    "position": 3,
+    "qtyMilli": 1000,
+    "ratePaise": null,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 0,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "కిస్మిస్ అర కిలో",
+    "itemId": null,
+    "position": 4,
+    "qtyMilli": 500,
+    "ratePaise": null,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 1,
+    "flags": [
+      "rate_missing",
+    ],
+    "heardText": "బిర్యానీ ఎసెన్స్ రెండు",
+    "itemId": 15,
+    "position": 5,
+    "qtyMilli": 2000,
+    "ratePaise": null,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 0,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "ఉల్లిపాయలు 20 కిలోలు",
+    "itemId": null,
+    "position": 6,
+    "qtyMilli": 20000,
+    "ratePaise": null,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 0,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "ఉల్లిపాయలు 30 కిలోలు",
+    "itemId": null,
+    "position": 7,
+    "qtyMilli": 30000,
+    "ratePaise": null,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > హలో, చెప్పండి సార్. ఆ నమస్కారం అండి, శుభం క్యాటరర్స్ నుంచి.  > draft, no buyer 1`] = `
+[
+  {
+    "amountPaise": 137500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "బియ్యం 25 కిలోలు",
+    "itemId": 1,
+    "position": 0,
+    "qtyMilli": 25000,
+    "ratePaise": 5500,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 202500,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "oil 15 packets",
+    "itemId": 2,
+    "position": 1,
+    "qtyMilli": 15000,
+    "ratePaise": 13500,
+    "unit": "packet",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 130000,
+    "confidence": 1,
+    "flags": [],
+    "heardText": "నెయ్యి 2 కిలోలు",
+    "itemId": 22,
+    "position": 2,
+    "qtyMilli": 2000,
+    "ratePaise": 65000,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 0,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "జీడిపప్పు ఒక కిలో",
+    "itemId": null,
+    "position": 3,
+    "qtyMilli": 1000,
+    "ratePaise": null,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 0,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "కిస్మిస్ అర కిలో",
+    "itemId": null,
+    "position": 4,
+    "qtyMilli": 500,
+    "ratePaise": null,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 1,
+    "flags": [
+      "rate_missing",
+    ],
+    "heardText": "బిర్యానీ ఎసెన్స్ రెండు",
+    "itemId": 15,
+    "position": 5,
+    "qtyMilli": 2000,
+    "ratePaise": null,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 0,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "ఉల్లిపాయలు 20 కిలోలు",
+    "itemId": null,
+    "position": 6,
+    "qtyMilli": 20000,
+    "ratePaise": null,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+  {
+    "amountPaise": 0,
+    "confidence": 0,
+    "flags": [
+      "unclear",
+    ],
+    "heardText": "ఉల్లిపాయలు 30 కిలోలు",
+    "itemId": null,
+    "position": 7,
+    "qtyMilli": 30000,
+    "ratePaise": null,
+    "unit": "kg",
+    "usualQtyMilli": null,
+  },
+]
+`;
+
+exports[`orders with no price stay as recorded > హలో, చెప్పండి సార్. ఆ నమస్కారం అండి, శుభం క్యాటరర్స్ నుంచి.  > extract 1`] = `
+{
+  "lines": [
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "బియ్యం 25 కిలోలు",
+      "itemId": 1,
+      "qty": 25,
+      "unit": "kg",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "oil 15 packets",
+      "itemId": 2,
+      "qty": 15,
+      "unit": "packet",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "నెయ్యి 2 కిలోలు",
+      "itemId": 22,
+      "qty": 2,
+      "unit": "kg",
+    },
+    {
+      "action": "set",
+      "confidence": 0,
+      "heard": "జీడిపప్పు ఒక కిలో",
+      "itemId": null,
+      "qty": 1,
+      "unit": "kg",
+    },
+    {
+      "action": "set",
+      "confidence": 0,
+      "heard": "కిస్మిస్ అర కిలో",
+      "itemId": null,
+      "qty": 0.5,
+      "unit": "kg",
+    },
+    {
+      "action": "set",
+      "confidence": 1,
+      "heard": "బిర్యానీ ఎసెన్స్ రెండు",
+      "itemId": 15,
+      "qty": 2,
+      "unit": "kg",
+    },
+    {
+      "action": "set",
+      "confidence": 0,
+      "heard": "ఉల్లిపాయలు 20 కిలోలు",
+      "itemId": null,
+      "qty": 20,
+      "unit": "kg",
+    },
+    {
+      "action": "set",
+      "confidence": 0,
+      "heard": "ఉల్లిపాయలు 30 కిలోలు",
+      "itemId": null,
+      "qty": 30,
+      "unit": "kg",
+    },
+  ],
+  "relativeToUsual": false,
+  "unmatched": [],
+}
+`;
