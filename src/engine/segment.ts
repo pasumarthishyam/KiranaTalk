@@ -23,10 +23,11 @@ import {
   isEachWord,
   isFiller,
   isPerWord,
+  isPriceOneWord,
   isRateWord,
   isTotalWord,
 } from "./order-words";
-import { digitValue, findQuantityPhrases, type QuantityPhrase } from "./parse-quantity";
+import { digitValue, findQuantityPhrases, numberValue, unitOf, type QuantityPhrase } from "./parse-quantity";
 import type { CatalogueItem, LineAction, SaidPrice, Unit } from "./types";
 
 export interface SegmentLine {
@@ -174,14 +175,18 @@ export function segmentOrder(
     total: phrase.total,
   }));
   const multiplied = orderMode ? multiply(tokens, phrases, pairs, elements) : new Set<number>();
+  const perUnit = orderMode
+    ? unitPricesAfterQuantity(tokens, phrases, pairs, elements, isWord, inPrice, multiplied)
+    : { prices: [], used: new Set<number>() };
+  const consumed = new Set([...multiplied, ...perUnit.used]);
   const bare = orderMode
-    ? barePrices(tokens, phrases, pairs, elements, isWord, inPrice, multiplied)
+    ? barePrices(tokens, phrases, pairs, elements, isWord, inPrice, consumed)
     : new Map<number, FoundPrice>();
-  prices.push(...bare.values());
+  prices.push(...perUnit.prices, ...bare.values());
   prices.sort((a, b) => a.start - b.start);
 
   const corrections = phrases.flatMap((phrase, index) =>
-    pairs.has(index) || bare.has(index) || multiplied.has(index)
+    pairs.has(index) || bare.has(index) || consumed.has(index)
       ? []
       : [{ phrase, gap: reading === "qty-first" ? index + 1 : index }],
   );
@@ -283,10 +288,7 @@ function barePrices(
   multiplied: ReadonlySet<number>,
 ): Map<number, FoundPrice> {
   const bare = new Map<number, FoundPrice>();
-  const correcting = tokens.some(
-    (token) => isCorrectionWord(token.key) || actionOf(token.key)?.action === "remove",
-  );
-  if (correcting) return bare;
+  if (isCorrecting(tokens)) return bare;
   phrases.forEach((phrase, index) => {
     const previous = phrases[index - 1];
     const key = tokens[phrase.start]?.key ?? "";
@@ -310,23 +312,104 @@ function barePrices(
       return;
     const between = range(previous.end, phrase.start);
     if (!between.every((i) => (i >= element.start && i < element.end) || !isWord(i))) return;
-    let next = phrase.end;
-    while (next < tokens.length && !isWord(next) && !inPrice.has(next)) next += 1;
-    const closes =
-      next === tokens.length || elements.some((other) => other.start === next && other.match.itemId !== null);
-    if (!closes) return;
-    const paise = saidPaise(value);
-    bare.set(index, {
-      start: phrase.start,
-      end: phrase.end,
-      paise,
-      price: { paise: paise ?? 0, basis: "unsaid", unit: null },
-      ofOne: false,
-      forward: false,
-      total: false,
-    });
+    if (!closesAt(phrase.end, tokens, elements, isWord, inPrice)) return;
+    bare.set(index, unmarkedPrice(phrase.start, phrase.end, value, null));
   });
   return bare;
+}
+
+/**
+ * "oil 10 packets packet 150", "toor dal 2 kg 1 kg 140", "rice 2 bag 1 bag 1450": after an item's own
+ * quantity, "[unit] N" or "[1] unit N" closing the segment is a price per that unit, not a new quantity.
+ * N is one digits-only number of at least 10, not followed by a unit. An item with no quantity of its
+ * own ("oil packet 150") and the correction forms ("sugar 2 kg 1 kg", "rice 2 kilo no 3 kilo") are
+ * read as before. Returns the prices and the phrase indices they used up.
+ */
+function unitPricesAfterQuantity(
+  tokens: readonly Token[],
+  phrases: readonly QuantityPhrase[],
+  pairs: ReadonlyMap<number, number>,
+  elements: readonly Element[],
+  isWord: (i: number) => boolean,
+  inPrice: ReadonlySet<number>,
+  multiplied: ReadonlySet<number>,
+): { prices: FoundPrice[]; used: Set<number> } {
+  const prices: FoundPrice[] = [];
+  const used = new Set<number>();
+  if (isCorrecting(tokens)) return { prices, used };
+  const free = (index: number): boolean => !pairs.has(index) && !multiplied.has(index) && !used.has(index);
+  phrases.forEach((phrase, index) => {
+    const previous = phrases[index - 1];
+    const pairedWith = pairs.get(index - 1);
+    const element = pairedWith === undefined ? undefined : elements[pairedWith];
+    if (!free(index) || !previous || !element || previous.qty === null || previous.unit === null) return;
+    const between = range(previous.end, phrase.start);
+    if (!between.every((i) => (i >= element.start && i < element.end) || !isWord(i))) return;
+    const keyAt = (i: number): string => tokens[i]?.key ?? "";
+    const unitFactor = (i: number): number | undefined => unitOf(keyAt(i), true)?.factor;
+    // "packet 150": the unit said first owns the number.
+    const unitFirst =
+      phrase.end - phrase.start === 2 &&
+      unitFactor(phrase.start) === 1 &&
+      DIGITS.test(keyAt(phrase.start + 1));
+    // "1 kg 140": one of the unit, then the number as a phrase of its own.
+    const next = phrases[index + 1];
+    const one = numberValue(keyAt(phrase.start)) === 1 || isPriceOneWord(keyAt(phrase.start));
+    const oneFirst =
+      !unitFirst &&
+      next !== undefined &&
+      free(index + 1) &&
+      phrase.end - phrase.start === 2 &&
+      one &&
+      unitFactor(phrase.start + 1) === 1 &&
+      next.start === phrase.end &&
+      next.end - next.start === 1 &&
+      next.unit === null &&
+      DIGITS.test(keyAt(next.start));
+    if (!unitFirst && !oneFirst) return;
+    const amountAt = unitFirst ? phrase.start + 1 : (next?.start ?? phrase.end);
+    const end = amountAt + 1;
+    const value = Number(keyAt(amountAt));
+    if (phrase.unit === null || value < MIN_BARE_PRICE || !closesAt(end, tokens, elements, isWord, inPrice))
+      return;
+    prices.push(unmarkedPrice(phrase.start, end, value, phrase.unit));
+    used.add(index);
+    if (oneFirst) used.add(index + 1);
+  });
+  return { prices, used };
+}
+
+/** True when the segment has a correction or remove word ("no", "kaadu", "nahi"). */
+const isCorrecting = (tokens: readonly Token[]): boolean =>
+  tokens.some((token) => isCorrectionWord(token.key) || actionOf(token.key)?.action === "remove");
+
+/** True when nothing but filler follows `at`, or the next words start a matched item. */
+function closesAt(
+  at: number,
+  tokens: readonly Token[],
+  elements: readonly Element[],
+  isWord: (i: number) => boolean,
+  inPrice: ReadonlySet<number>,
+): boolean {
+  let next = at;
+  while (next < tokens.length && !isWord(next) && !inPrice.has(next)) next += 1;
+  return (
+    next === tokens.length || elements.some((other) => other.start === next && other.match.itemId !== null)
+  );
+}
+
+/** A price read from a plain number with no currency word: per `unit` when one was said, else unsaid. */
+function unmarkedPrice(start: number, end: number, rupees: number, unit: Unit | null): FoundPrice {
+  const paise = saidPaise(rupees);
+  return {
+    start,
+    end,
+    paise,
+    price: { paise: paise ?? 0, basis: unit === null ? "unsaid" : "unit", unit },
+    ofOne: false,
+    forward: false,
+    total: false,
+  };
 }
 
 /**

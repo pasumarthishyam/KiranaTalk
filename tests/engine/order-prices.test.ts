@@ -464,3 +464,29 @@ describe("rules provider: prices, second review", () => {
     cases([["sugar ₹ 2 kg", [[ID.sugar, 2, "kg", "set", null]]]]);
   });
 });
+
+describe("rules provider: a unit and number after the item's own quantity is a price per unit", () => {
+  type Row = readonly [number | null, number | null, string | null, string, SaidPrice | null];
+  it.each([
+    ["oil 10 packets packet 150", [[ID.oil, 10, "packet", "set", perUnit(150, "packet")]]],
+    ["toor dal 2 kg 1 kg 140", [[ID.toorDal, 2, "kg", "set", perUnit(140, "kg")]]],
+    ["rice 2 bag 1 bag 1450", [[ID.rice, 2, "bag", "set", perUnit(1450, "bag")]]],
+    ["nune padi packetlu packet 150", [[ID.oil, 10, "packet", "set", perUnit(150, "packet")]]],
+    ["tel das packet ek packet 150", [[ID.oil, 10, "packet", "set", perUnit(150, "packet")]]],
+    [
+      "oil 10 packets packet 150 sugar 2 kg",
+      [
+        [ID.oil, 10, "packet", "set", perUnit(150, "packet")],
+        [ID.sugar, 2, "kg", "set", null],
+      ],
+    ],
+    // Read as before: no quantity of its own, a correction, a unit after the number, a small number.
+    ["oil packet 150", [[ID.oil, 150, "packet", "set", null]]],
+    ["sugar 2 kg 1 kg", [[ID.sugar, 1, "kg", "set", null]]],
+    ["toor dal 2 kg 1 kg 140 kg", [[ID.toorDal, 140, "kg", "set", null]]],
+    ["oil 10 packets packet 5", [[ID.oil, 5, "packet", "set", null]]],
+    ["rice 2 kilo no 3 kilo", [[ID.rice, 3, "kg", "set", null]]],
+  ] as const satisfies readonly (readonly [string, readonly Row[]])[])("%s", async (text, expected) => {
+    expect(brief(await extract(text))).toEqual(expected);
+  });
+});
