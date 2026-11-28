@@ -352,7 +352,7 @@ function Tile({ icon: Icon, label, onClick }: { icon: LucideIcon; label: string;
       className="flex min-h-[76px] cursor-pointer flex-col items-center justify-start gap-1.5 rounded-card border border-rule bg-card px-2 pt-3.5 pb-3 text-center shadow-card transition-[background-color,scale] duration-150 ease-pen hover:bg-paper active:scale-[0.98] active:bg-paper-deep"
     >
       <Icon size={24} strokeWidth={2} aria-hidden className="text-pen" />
-      <span className="text-body font-semibold leading-snug text-ink">{label}</span>
+      <span className="text-body font-semibold text-ink">{label}</span>
     </button>
   );
 }

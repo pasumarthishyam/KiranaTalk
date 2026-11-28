@@ -18,19 +18,19 @@ Hackathon theme: small business. The tool is voice-first: the primary input ever
 
 These come from the official Round 2 build requirements. Every item is a hard requirement.
 
-| # | Rule | How this build meets it |
-|---|------|-------------------------|
-| R1 | Public GitHub repo | Fresh public repo, created during the hackathon |
-| R2 | `docker-compose.yml` starts the app with one command | `docker compose up` builds and starts one service |
-| R3 | App is opened on a port in `docker-compose.yml`, and that port shows the app, not a default server page | `ports: - "3000:3000"`; `/` renders the Home screen |
-| R4 | App starts and shows its main screen with no secret keys; a feature that needs a key may show "key not set" | Section 5: full no-key mode with sample orders, typed lists and browser speech |
-| R5 | `.env.example` with placeholder values; app must start with no `.env` file | Every env var is optional and has a safe default |
-| R6 | Own code written during the hackathon, about 300 lines or more; a lightly edited template fails | No starter template beyond framework scaffolding; commit often across all days |
-| R7 | End users give input by voice | Mic and shared audio are the primary actions on Home and in onboarding |
-| R8 | Demo video on YouTube, public or unlisted, 3 minutes or less | Owner task, section 16 |
-| R9 | Pitch deck PDF, read as text only, at most 30 pages and 10 MB | Owner task, section 16 |
-| R10 | Live link is optional, a small bonus, must show the same prototype | Deploy the same container to a public HTTPS host |
-| R11 | One submission only; Round 3 continues the same idea | Run the fresh-clone test (section 14) before submitting |
+| #   | Rule                                                                                                        | How this build meets it                                                        |
+| --- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| R1  | Public GitHub repo                                                                                          | Fresh public repo, created during the hackathon                                |
+| R2  | `docker-compose.yml` starts the app with one command                                                        | `docker compose up` builds and starts one service                              |
+| R3  | App is opened on a port in `docker-compose.yml`, and that port shows the app, not a default server page     | `ports: - "3000:3000"`; `/` renders the Home screen                            |
+| R4  | App starts and shows its main screen with no secret keys; a feature that needs a key may show "key not set" | Section 5: full no-key mode with sample orders, typed lists and browser speech |
+| R5  | `.env.example` with placeholder values; app must start with no `.env` file                                  | Every env var is optional and has a safe default                               |
+| R6  | Own code written during the hackathon, about 300 lines or more; a lightly edited template fails             | No starter template beyond framework scaffolding; commit often across all days |
+| R7  | End users give input by voice                                                                               | Mic and shared audio are the primary actions on Home and in onboarding         |
+| R8  | Demo video on YouTube, public or unlisted, 3 minutes or less                                                | Owner task, section 16                                                         |
+| R9  | Pitch deck PDF, read as text only, at most 30 pages and 10 MB                                               | Owner task, section 16                                                         |
+| R10 | Live link is optional, a small bonus, must show the same prototype                                          | Deploy the same container to a public HTTPS host                               |
+| R11 | One submission only; Round 3 continues the same idea                                                        | Run the fresh-clone test (section 14) before submitting                        |
 
 Never commit real keys. Never commit real customers' voices, names or phone numbers (section 12).
 
@@ -70,16 +70,16 @@ Never commit real keys. Never commit real customers' voices, names or phone numb
 
 One container. Keep it boring so `docker compose up` cannot fail.
 
-| Layer | Choice | Notes |
-|-------|--------|-------|
-| App | Next.js (App Router) + TypeScript + Tailwind | Mobile-first UI and API routes in one service |
-| Data | SQLite file in a Docker volume, via Drizzle or Prisma | No external database, so the app starts with no keys. Migrate and seed automatically on start |
-| Files | Local disk under `DATA_DIR` (`/data` in the container) | Uploaded audio, converted audio |
-| Audio | `ffmpeg` installed in the image | Convert any input to 16 kHz mono WAV |
-| Speech | Provider interface: `sarvam`, `browser`, `fixture`, `none` | Section 7.2 |
-| Understanding | Provider interface: `claude`, `rules` | Section 7.3 and 7.4 |
-| Bill image | One React bill component, rendered to PNG in the browser | Section 10. No headless browser in the default image |
-| Tests | Vitest for the engine | Section 14 |
+| Layer         | Choice                                                     | Notes                                                                                         |
+| ------------- | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| App           | Next.js (App Router) + TypeScript + Tailwind               | Mobile-first UI and API routes in one service                                                 |
+| Data          | SQLite file in a Docker volume, via Drizzle or Prisma      | No external database, so the app starts with no keys. Migrate and seed automatically on start |
+| Files         | Local disk under `DATA_DIR` (`/data` in the container)     | Uploaded audio, converted audio                                                               |
+| Audio         | `ffmpeg` installed in the image                            | Convert any input to 16 kHz mono WAV                                                          |
+| Speech        | Provider interface: `sarvam`, `browser`, `fixture`, `none` | Section 7.2                                                                                   |
+| Understanding | Provider interface: `claude`, `rules`                      | Section 7.3 and 7.4                                                                           |
+| Bill image    | One React bill component, rendered to PNG in the browser   | Section 10. No headless browser in the default image                                          |
+| Tests         | Vitest for the engine                                      | Section 14                                                                                    |
 
 Mobile-first means: design for a 360 to 412 px wide Android screen first. Tap targets at least 48 px. Primary action anchored at the bottom, reachable with one thumb. On desktop, show the same layout centred with a max width of 480 px.
 
@@ -91,15 +91,15 @@ Do not use Supabase, Vercel-only features, or any hosted database. The owner's u
 
 With no `.env` and no keys, all of this must work:
 
-| Feature | With no keys |
-|---------|--------------|
-| Home screen | Loads with seeded demo shop, buyers and sample orders |
-| "Try a sample order" | Works. Sample audio plays and uses a stored transcript (`fixture` speech provider) and the `rules` understanding provider |
-| Pasted text list | Works through the `rules` provider |
-| In-app mic | Works through the browser's speech recognition (`browser` provider) in Chrome. If the browser has no speech recognition, show "Voice typing is not available in this browser" |
-| Uploaded audio file | Shows "Speech key not set. Add SARVAM_API_KEY to transcribe audio files." The rest of the screen stays usable |
-| Draft bill, rates, bill image, share | Work |
-| Claude understanding | Falls back to `rules` silently and shows a small "basic matching" label on the draft |
+| Feature                              | With no keys                                                                                                                                                                  |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Home screen                          | Loads with seeded demo shop, buyers and sample orders                                                                                                                         |
+| "Try a sample order"                 | Works. Sample audio plays and uses a stored transcript (`fixture` speech provider) and the `rules` understanding provider                                                     |
+| Pasted text list                     | Works through the `rules` provider                                                                                                                                            |
+| In-app mic                           | Works through the browser's speech recognition (`browser` provider) in Chrome. If the browser has no speech recognition, show "Voice typing is not available in this browser" |
+| Uploaded audio file                  | Shows "Speech key not set. Add SARVAM_API_KEY to transcribe audio files." The rest of the screen stays usable                                                                 |
+| Draft bill, rates, bill image, share | Work                                                                                                                                                                          |
+| Claude understanding                 | Falls back to `rules` silently and shows a small "basic matching" label on the draft                                                                                          |
 
 Show one quiet banner on Home when keys are missing: "Demo mode: sample orders, typed lists and mic work. Add keys for audio files and smarter matching." Never crash, never show a stack trace, never block the main screen.
 
@@ -157,8 +157,8 @@ Arithmetic is never done by a language model.
 
 ```ts
 interface SpeechProvider {
-  name: 'sarvam' | 'browser' | 'fixture' | 'none';
-  transcribe(wavPath: string, lang: 'te' | 'hi' | 'en'): Promise<{ text: string }>;
+  name: "sarvam" | "browser" | "fixture" | "none";
+  transcribe(wavPath: string, lang: "te" | "hi" | "en"): Promise<{ text: string }>;
 }
 ```
 
@@ -237,13 +237,13 @@ Steps: split on new lines and commas; pull out quantity and unit tokens (7.5); n
 
 Parse digits, decimals, and fractions (`1/2`, `1 1/2`, `½`, `¼`, `¾`). Word tables, in Latin and native script:
 
-| Value | Telugu | Hindi |
-|-------|--------|-------|
-| 0.25 | paavu, పావు | paav, पाव |
-| 0.5 | ara, అర | aadha, आधा |
-| 0.75 | muppaavu, ముప్పావు | pauna, पौना |
-| 1.5 | okatinnara, ఒకటిన్నర | dedh, डेढ़ |
-| 2.5 | rendunnara, రెండున్నర | dhai, ढाई |
+| Value   | Telugu                                                                | Hindi                                                    |
+| ------- | --------------------------------------------------------------------- | -------------------------------------------------------- |
+| 0.25    | paavu, పావు                                                            | paav, पाव                                                |
+| 0.5     | ara, అర                                                               | aadha, आधा                                               |
+| 0.75    | muppaavu, ముప్పావు                                                      | pauna, पौना                                              |
+| 1.5     | okatinnara, ఒకటిన్నర                                                    | dedh, डेढ़                                                 |
+| 2.5     | rendunnara, రెండున్నర                                                   | dhai, ढाई                                                |
 | 1 to 10 | okati, rendu, moodu, naalugu, aidu, aaru, edu, enimidi, tommidi, padi | ek, do, teen, chaar, paanch, chhah, saat, aath, nau, das |
 
 Units: `kg` (kilo, kilolu, కిలో, किलो), `g` (gram), `l` (litre), `packet`, `bag` (basta, బస్తా), `dozen`, `piece`. The owner will check these word lists with the retailer; keep them in one file, `src/engine/quantity-words.ts`.
@@ -281,7 +281,7 @@ Every screen works in all three languages. The primary action is always voice.
    3. "What do you sell most? Say each item with its rate." Hold-to-talk mic, sample phrase shown, repeatable. Parsed items appear as a list with unit and rate.
    4. Review: tap a line to fix by voice or keyboard. Items with no rate are marked. "Done" is always enabled.
    5. One "how to send an order" card.
-   A starter catalogue of about 120 common kirana items is preloaded (section 12), so spoken items match known names and he mostly adds rates.
+      A starter catalogue of about 120 common kirana items is preloaded (section 12), so spoken items match known names and he mostly adds rates.
 2. **Home**: big mic button "Say the order"; below it "Add voice note or recording" (file picker, accepts audio) and "Paste a list"; a "Try a sample order" card; then today's orders with status. Header: shop name, language switch, Rates.
 3. **Whose order?**: suggested buyer on top, recent buyers as large chips, "New buyer" by voice or typing. Can be skipped for a one-off buyer.
 4. **Draft bill**: lines with item, quantity, unit, rate, amount; total pinned at the bottom. Marks: changed (blue), unclear (amber, shows the heard words), rate missing or old (red outline on rate). Tap a line to edit; hold the mic to say a fix; "Add item" by voice. Primary button: "Share bill".
@@ -312,11 +312,11 @@ Content, top to bottom: shop name and phone; "Bill" with number and date; buyer 
 
 Column headings:
 
-| | Item | Quantity | Rate | Amount | Total |
-|---|------|----------|------|--------|-------|
-| te | వస్తువు | పరిమాణం | ధర | మొత్తం | మొత్తం బిల్లు |
-| hi | सामान | मात्रा | दर | रकम | कुल |
-| en | Item | Quantity | Rate | Amount | Total |
+|     | Item   | Quantity | Rate | Amount | Total     |
+| --- | ------ | -------- | ---- | ------ | --------- |
+| te  | వస్తువు | పరిమాణం    | ధర   | మొత్తం   | మొత్తం బిల్లు |
+| hi  | सामान  | मात्रा    | दर   | रकम    | कुल        |
+| en  | Item   | Quantity | Rate | Amount | Total     |
 
 Bundle Noto Sans Telugu and Noto Sans Devanagari as web fonts in the repo and load them with `@font-face`, so Telugu and Hindi render correctly on every device. Wait for fonts to load before rendering the PNG. Check conjunct rendering with "కంది పప్పు" and "चीनी".
 
@@ -441,16 +441,16 @@ Do not call a milestone done until its checks pass.
 
 ## 15. Milestones
 
-| # | When (IST) | Build | Done when |
-|---|------------|-------|-----------|
-| M0 | Sat 28 Nov, morning | Repo, Dockerfile, compose, schema, seed, Home screen | Fresh-clone steps 1 and 2 pass |
-| M1 | Sat 28 Nov, day | Engine: audio convert, providers, rules fallback, pricing, tests | `npm test` passes; sample orders produce expected lines |
-| M2 | Sat 28 Nov, night | Core flow: input, buyer pick, draft bill, edits, bill image, share | Fresh-clone steps 3 to 6 pass |
-| M3 | Sun 29 Nov, morning | Sarvam and Claude wired; voice fixes; rates by voice | Real Telugu voice note to correct draft with keys |
-| M4 | Sun 29 Nov, day | Voice onboarding, three languages, usual-list learning, stats | Owner sets up a shop by voice only |
-| M5 | Sun 29 Nov, evening | Deploy live link; retailer tries real orders; fix what breaks | Retailer shares one real bill made by the app |
-| M6 | Mon 30 Nov, by 2 pm | README, cleanup, final fresh-clone test on a second machine | Section 14 passes end to end |
-| M7 | Mon 30 Nov, by 6 pm | Owner: video, deck, submit | Submission verified |
+| #   | When (IST)          | Build                                                              | Done when                                               |
+| --- | ------------------- | ------------------------------------------------------------------ | ------------------------------------------------------- |
+| M0  | Sat 28 Nov, morning | Repo, Dockerfile, compose, schema, seed, Home screen               | Fresh-clone steps 1 and 2 pass                          |
+| M1  | Sat 28 Nov, day     | Engine: audio convert, providers, rules fallback, pricing, tests   | `npm test` passes; sample orders produce expected lines |
+| M2  | Sat 28 Nov, night   | Core flow: input, buyer pick, draft bill, edits, bill image, share | Fresh-clone steps 3 to 6 pass                           |
+| M3  | Sun 29 Nov, morning | Sarvam and Claude wired; voice fixes; rates by voice               | Real Telugu voice note to correct draft with keys       |
+| M4  | Sun 29 Nov, day     | Voice onboarding, three languages, usual-list learning, stats      | Owner sets up a shop by voice only                      |
+| M5  | Sun 29 Nov, evening | Deploy live link; retailer tries real orders; fix what breaks      | Retailer shares one real bill made by the app           |
+| M6  | Mon 30 Nov, by 2 pm | README, cleanup, final fresh-clone test on a second machine        | Section 14 passes end to end                            |
+| M7  | Mon 30 Nov, by 6 pm | Owner: video, deck, submit                                         | Submission verified                                     |
 
 Stretch items start only after M5.
 

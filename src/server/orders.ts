@@ -583,6 +583,8 @@ export function editLines(orderId: number, edits: LineEdit[], db: Db = getDb()):
 
       const entry = findLine(edit.lineId);
       const line = entry.line;
+      /** A new item or unit in this edit: the line's old rate no longer applies. */
+      let repriced = false;
       if (edit.itemId !== undefined && edit.itemId !== line.itemId) {
         const item = findItem(edit.itemId);
         pending.push({
@@ -594,6 +596,7 @@ export function editLines(orderId: number, edits: LineEdit[], db: Db = getDb()):
         if (line.itemId === null && edit.unit === undefined) line.unit = item.defaultUnit;
         line.itemId = item.id;
         rateTyped.delete(entry);
+        repriced = true;
         line.confidence = 1;
         line.flags = line.flags.filter((flag) => flag !== "unclear");
       }
@@ -606,10 +609,13 @@ export function editLines(orderId: number, edits: LineEdit[], db: Db = getDb()):
         pending.push({ entry, field: "unit", oldValue: line.unit, newValue: edit.unit });
         line.unit = edit.unit;
         rateTyped.delete(entry);
+        repriced = true;
         qtySet.add(entry);
       }
       // "Everyone" or "Only this buyer" is saved even when the rate typed is the one already shown.
-      const rateChanged = edit.ratePaise !== undefined && edit.ratePaise !== line.ratePaise;
+      // With a new item or unit, the same number is still a new rate (₹150 per bag after ₹150 per
+      // kg): it is recorded as one, so later re-pricing keeps it (`keepTypedRates`).
+      const rateChanged = edit.ratePaise !== undefined && (repriced || edit.ratePaise !== line.ratePaise);
       if (edit.ratePaise !== undefined && (rateChanged || edit.rateScope !== undefined)) {
         if (line.itemId === null)
           throw new AppError("INVALID_INPUT", "Pick the item before setting its rate.");

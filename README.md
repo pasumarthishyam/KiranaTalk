@@ -91,10 +91,13 @@ npm run eval        # accuracy table below
 
 <!-- results:start -->
 
-| Check                           | Result                              |
-| ------------------------------- | ----------------------------------- |
-| Unit and integration tests      | _filled in at the end of the build_ |
-| End-to-end smoke test (no keys) | _filled in at the end of the build_ |
+| Check                                                          | Result on 28 Nov 2026                                                        |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Unit and integration tests (`npm test`)                        | 488 passed, 27 files                                                         |
+| Lint, type check, formatting                                   | Clean                                                                        |
+| End-to-end smoke test, no keys (`npm run test:e2e`)            | 5 of 5 passed against a production build                                     |
+| Fresh clone, no `.env`, `docker compose up`                    | Healthy; `/` and `/api/health` answer; a sample order becomes a 14-line bill |
+| Design review ([docs/DESIGN_REVIEW.md](docs/DESIGN_REVIEW.md)) | Three passes from screenshots in three languages; 44 defects found, 44 fixed |
 
 <!-- results:end -->
 

@@ -106,10 +106,23 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Telugu and Devanagari need more vertical room than Latin. */
+  /*
+   * Telugu and Devanagari need more vertical room than Latin, for vowel signs above and conjuncts
+   * below. The text-caption and text-body utilities read their line height from these theme
+   * variables, so setting them per language keeps the taller line without overriding a component
+   * that asks for a specific `leading-*`.
+   */
   :lang(te),
   :lang(hi) {
     line-height: 1.6;
+    --text-caption--line-height: 1.6;
+    --text-body--line-height: 1.6;
+  }
+
+  /* English text inside a Telugu or Hindi page (the desktop note) goes back to the Latin values. */
+  :lang(en) {
+    --text-caption--line-height: 1.4;
+    --text-body--line-height: 1.5;
   }
 
   button,
@@ -132,18 +145,6 @@
       transition-duration: 1ms !important;
     }
   }
-}
-
-/*
- * The text-* utilities carry their own line heights (caption 1.4, body 1.5), which would override
- * the taller line Telugu and Devanagari need for vowel signs above and conjuncts below. Unlayered,
- * so it wins over the utilities layer: captions and body text in te and hi get at least 1.6.
- */
-.text-caption:lang(te),
-.text-caption:lang(hi),
-.text-body:lang(te),
-.text-body:lang(hi) {
-  line-height: 1.6;
 }
 
 /* Digits and amounts: Latin face with tabular figures so columns line up. */

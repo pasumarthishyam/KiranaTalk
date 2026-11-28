@@ -2,11 +2,15 @@
  * Screenshots of every screen and state, in Telugu, Hindi and English, for design review and the
  * README.
  *
- *   npx tsx scripts/screenshots.ts --out docs/design-review/pass-1/before [--base http://localhost:3000]
+ *   npm run screenshots -- --out docs/design-review/pass-1/before [--base http://localhost:3000]
  *     [--only te-360,en-1280]
  *
  * Needs a running app (`npm run dev` or `npm start`) with no API keys, so the demo shop and the
- * no-key path are what is captured. The demo shop is restored before each language and width so
+ * no-key path are what is captured, and Playwright's Chromium (`npx playwright install chromium`).
+ * It changes the app's data: do not point it at a shop in real use. `docs/design-review/` is
+ * git-ignored. `--only` takes `<lang>-<width>` labels: te, hi, en at 360, 390 or 1280.
+ *
+ * The demo shop is restored before each language and width so
  * bill numbers and data are the same on every run; at the end the demo is restored and the
  * language set back to Telugu. Phones are 360x800 and 390x844 at 2x with touch; desktop is
  * 1280x800 at 1x. Files are named `<lang>-<width>-<nn>-<screen>.png`; bill images are saved at full
@@ -30,7 +34,14 @@ const PHONES: Viewport[] = [
   { width: 390, height: 844, phone: true },
 ];
 const DESKTOP: Viewport = { width: 1280, height: 800, phone: false };
+const VIEWPORTS: Viewport[] = [...PHONES, DESKTOP];
 const LANGS: Lang[] = ["te", "hi", "en"];
+/** Every run's label, in the order they are captured. */
+const RUN_LABELS = LANGS.flatMap((lang) => VIEWPORTS.map((viewport) => runLabel(lang, viewport)));
+
+function runLabel(lang: Lang, viewport: Viewport): string {
+  return `${lang}-${viewport.width}`;
+}
 
 const MOBILE_UA =
   "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Mobile Safari/537.36";
@@ -68,6 +79,13 @@ const SHORT_ORDER = ["rice 2 bag", "oil 10 packet", "sugar 5 kg"].join("\n");
 const LONG_SAMPLE = "curry-point-voice-note";
 const DEMO_BUYER_ID = 1;
 
+/** The long sample's entry in the seed, for its title in each language. */
+function longSample(): (typeof samples)[number] {
+  const sample = samples.find((candidate) => candidate.id === LONG_SAMPLE);
+  if (!sample) throw new Error(`seed/samples/samples.json has no sample "${LONG_SAMPLE}"`);
+  return sample;
+}
+
 /** Item searches that find dals in each language. */
 const SEARCH: Record<Lang, string> = { te: "పప్పు", hi: "दाल", en: "dal" };
 /** Rate changes typed into "Say rate changes": one new rate and one said at its current value. */
@@ -81,6 +99,8 @@ interface Options {
   /** Runs to capture, like ["te-360", "en-1280"]; empty means all. */
   only: string[];
 }
+
+const USAGE = "Usage: --out <dir> [--base <url>] [--only te-360,en-1280]";
 
 function parseArgs(argv: string[]): Options {
   let out: string | null = null;
@@ -99,10 +119,14 @@ function parseArgs(argv: string[]): Options {
       only = value.split(",").map((part) => part.trim());
       i += 1;
     } else {
-      throw new Error(`Unknown argument "${arg}". Usage: --out <dir> [--base <url>] [--only te-360,en-1280]`);
+      throw new Error(`Unknown argument "${arg}". ${USAGE}`);
     }
   }
-  if (!out) throw new Error("Missing --out <dir>");
+  if (!out) throw new Error(`Missing --out <dir>. ${USAGE}`);
+  const unknown = only.filter((label) => !RUN_LABELS.includes(label));
+  if (unknown.length > 0) {
+    throw new Error(`Unknown --only label "${unknown.join(", ")}". Labels: ${RUN_LABELS.join(", ")}`);
+  }
   return { out: resolve(out), base, only };
 }
 
@@ -110,11 +134,9 @@ function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+/** A failure that names the step it happened in; nested steps keep the innermost name. */
 class StepError extends Error {
-  constructor(
-    readonly step: string,
-    cause: unknown,
-  ) {
+  constructor(step: string, cause: unknown) {
     super(`Step failed: ${step}\n${cause instanceof Error ? (cause.stack ?? cause.message) : String(cause)}`);
   }
 }
@@ -135,20 +157,33 @@ interface ApiEnvelope<T> {
 
 interface OrderBody {
   id: number;
-  lines: unknown[];
 }
 
+/** The app's JSON API, for setting up data faster and more reliably than clicking through it. */
 class Api {
   constructor(private readonly base: string) {}
 
   async call<T>(method: "GET" | "POST" | "PATCH", path: string, body?: unknown): Promise<T> {
-    const response = await fetch(`${this.base}${path}`, {
-      method,
-      headers: body === undefined ? undefined : { "content-type": "application/json" },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
-    const json = (await response.json()) as ApiEnvelope<T>;
-    if (!response.ok || !json.ok) throw new Error(`${method} ${path}: ${JSON.stringify(json)}`);
+    let response: Response;
+    try {
+      response = await fetch(`${this.base}${path}`, {
+        method,
+        headers: body === undefined ? undefined : { "content-type": "application/json" },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+    } catch (error) {
+      throw new Error(`Could not reach ${this.base} (is the app running?): ${String(error)}`);
+    }
+    const text = await response.text();
+    let json: ApiEnvelope<T> | null = null;
+    try {
+      json = JSON.parse(text) as ApiEnvelope<T>;
+    } catch {
+      // Not JSON (a proxy or a crash page): reported below with the raw text.
+    }
+    if (!response.ok || !json?.ok) {
+      throw new Error(`${method} ${path} answered ${response.status}: ${text.slice(0, 500)}`);
+    }
     return json.data;
   }
 
@@ -209,11 +244,16 @@ class Run {
     return join(this.opts.out, `${this.lang}-${this.viewport.width}-${slug}.png`);
   }
 
+  /** The next numbered file slug, so files sort in the order they were taken. */
+  private nextName(slug: string): string {
+    this.counter += 1;
+    return `${String(this.counter).padStart(2, "0")}-${slug}`;
+  }
+
   /** Waits for fonts and a quiet moment, then saves the viewport. */
   async shot(slug: string, settleMs = 350): Promise<void> {
-    this.counter += 1;
-    const name = `${String(this.counter).padStart(2, "0")}-${slug}`;
-    await step(`${this.lang}-${this.viewport.width} screenshot ${name}`, async () => {
+    const name = this.nextName(slug);
+    await step(`${runLabel(this.lang, this.viewport)} screenshot ${name}`, async () => {
       await this.page.evaluate(() => document.fonts.ready.then(() => undefined));
       if (settleMs > 0) await this.page.waitForTimeout(settleMs);
       await this.hideDevBadge();
@@ -223,8 +263,7 @@ class Run {
 
   /** Saves the viewport right now, with no waiting (animation frames). */
   async shotNow(slug: string): Promise<void> {
-    this.counter += 1;
-    const name = `${String(this.counter).padStart(2, "0")}-${slug}`;
+    const name = this.nextName(slug);
     await this.hideDevBadge();
     await this.page.screenshot({ path: this.fileName(name), animations: "allow" });
   }
@@ -264,10 +303,30 @@ class Run {
     await this.dialog().waitFor({ state: "detached", timeout: 10_000 });
   }
 
+  /** Opens the samples sheet and picks the long sample, by its title in this language. */
+  async pickLongSample(): Promise<void> {
+    await this.button("home.tileSample").click();
+    const sheet = this.dialog();
+    await sheet.waitFor();
+    await this.page.waitForTimeout(500);
+    await sheet
+      .getByRole("button", { name: new RegExp(`^${escapeRegExp(longSample().title[this.lang])}`) })
+      .first()
+      .click();
+  }
+
+  /** The bill image once it is drawn. */
+  async billImage(): Promise<Locator> {
+    const image = this.page.getByRole("img", {
+      name: new RegExp(`^${escapeRegExp(this.t("bill.title"))} KT-`),
+    });
+    await image.waitFor({ state: "visible", timeout: 60_000 });
+    return image;
+  }
+
   /** The bill `<img>` (a blob: URL) written to disk at its natural size. */
   async saveBillImage(slug: string): Promise<void> {
-    const image = this.page.getByRole("img", { name: new RegExp(`^${this.t("bill.title")} KT-`) });
-    await image.waitFor({ state: "visible", timeout: 60_000 });
+    const image = await this.billImage();
     const base64 = await image.evaluate(async (element) => {
       const blob = await fetch((element as HTMLImageElement).src).then((response) => response.blob());
       return new Promise<string>((done, fail) => {
@@ -277,10 +336,7 @@ class Run {
         reader.readAsDataURL(blob);
       });
     });
-    writeFileSync(
-      join(this.opts.out, `${this.lang}-${this.viewport.width}-${slug}.png`),
-      Buffer.from(base64, "base64"),
-    );
+    writeFileSync(this.fileName(slug), Buffer.from(base64, "base64"));
   }
 }
 
@@ -347,16 +403,7 @@ async function homeAndOrderFlow(run: Run, api: Api): Promise<void> {
   });
 
   await step("working panel", async () => {
-    await run.button("home.tileSample").click();
-    const sheet = run.dialog();
-    await sheet.waitFor();
-    await page.waitForTimeout(500);
-    const first = samples.find((sample) => sample.id === LONG_SAMPLE);
-    if (!first) throw new Error(`seed/samples/samples.json has no sample "${LONG_SAMPLE}"`);
-    await sheet
-      .getByRole("button", { name: new RegExp(`^${escapeRegExp(first.title[run.lang])}`) })
-      .first()
-      .click();
+    await run.pickLongSample();
     await page.waitForTimeout(250);
     await run.shotNow("working");
   });
@@ -703,16 +750,7 @@ async function unhappyPaths(run: Run, api: Api, browser: Browser): Promise<void>
   await step("network failure on home", async () => {
     await run.goto("/");
     await page.route("**/api/orders", (route) => route.abort("internetdisconnected"));
-    await run.button("home.tileSample").click();
-    const sheet = run.dialog();
-    await sheet.waitFor();
-    await page.waitForTimeout(500);
-    const first = samples.find((sample) => sample.id === LONG_SAMPLE);
-    if (!first) throw new Error(`seed/samples/samples.json has no sample "${LONG_SAMPLE}"`);
-    await sheet
-      .getByRole("button", { name: new RegExp(`^${escapeRegExp(first.title[run.lang])}`) })
-      .first()
-      .click();
+    await run.pickLongSample();
     await page.getByRole("button", { name: run.t("common.retry"), exact: true }).waitFor({ timeout: 20_000 });
     await run.shot("home-network-error");
     await page.unroute("**/api/orders");
@@ -809,9 +847,7 @@ async function desktopRun(run: Run, api: Api): Promise<void> {
   await step("desktop bill", async () => {
     const longId = await api.draftForBuyer({ sampleId: LONG_SAMPLE });
     await run.goto(`/orders/${longId}/bill`);
-    await page
-      .getByRole("img", { name: new RegExp(`^${run.t("bill.title")} KT-`) })
-      .waitFor({ timeout: 60_000 });
+    await run.billImage();
     await run.shot("bill");
   });
   await step("desktop rates", async () => {
@@ -840,8 +876,8 @@ async function main(): Promise<void> {
   let failed = false;
   try {
     for (const lang of LANGS) {
-      for (const viewport of [...PHONES, DESKTOP]) {
-        const label = `${lang}-${viewport.width}`;
+      for (const viewport of VIEWPORTS) {
+        const label = runLabel(lang, viewport);
         if (opts.only.length > 0 && !opts.only.includes(label)) continue;
         await step(`${label} restore demo`, async () => {
           await api.restoreDemo();
@@ -873,4 +909,8 @@ async function main(): Promise<void> {
   process.exit(failed ? 1 : 0);
 }
 
-void main();
+// Errors before the browser starts (bad arguments, no Chromium installed) end up here.
+main().catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : error);
+  process.exit(1);
+});

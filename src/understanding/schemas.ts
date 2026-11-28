@@ -23,7 +23,9 @@ import { rupeesToPaise } from "@/lib/money";
 const itemId = z
   .number()
   .nullable()
-  .describe("A catalogue id from the list, or null when no catalogue item clearly matches. Never invent an id.");
+  .describe(
+    "A catalogue id from the list, or null when no catalogue item clearly matches. Never invent an id.",
+  );
 const unit = z.enum(UNITS).nullable().describe("Unit as spoken, or null when none was said.");
 const heard = z.string().describe("The words exactly as heard or typed, in their original script.");
 const confidence = z.number().describe("How sure the match is, from 0 to 1.");
@@ -31,18 +33,27 @@ const confidence = z.number().describe("How sure the match is, from 0 to 1.");
 export const OrderOutputSchema = z.object({
   relative_to_usual: z
     .boolean()
-    .describe('True when the order is given as changes to the usual list, e.g. "same as last time, rice one".'),
+    .describe(
+      'True when the order is given as changes to the usual list, e.g. "same as last time, rice one".',
+    ),
   lines: z.array(
     z.object({
       item_id: itemId,
       heard,
-      qty: z.number().nullable().describe("Quantity as spoken (1.5 for one and a half), or null when none was said."),
+      qty: z
+        .number()
+        .nullable()
+        .describe("Quantity as spoken (1.5 for one and a half), or null when none was said."),
       unit,
       confidence,
-      action: z.enum(LINE_ACTIONS).describe("set: this quantity; add: on top of the usual; remove: leave it out."),
+      action: z
+        .enum(LINE_ACTIONS)
+        .describe("set: this quantity; add: on top of the usual; remove: leave it out."),
     }),
   ),
-  unmatched: z.array(z.string()).describe("Words that sounded like an item but matched nothing in the catalogue."),
+  unmatched: z
+    .array(z.string())
+    .describe("Words that sounded like an item but matched nothing in the catalogue."),
 });
 
 export const FIX_OPS = ["set_qty", "add", "remove", "set_rate"] as const;
@@ -55,7 +66,10 @@ export const FixOutputSchema = z.object({
       item_id: itemId,
       qty: z.number().nullable().describe("For set_qty and add: the new quantity as spoken. Otherwise null."),
       unit,
-      rate: z.number().nullable().describe("For set_rate only: the rate in rupees exactly as spoken. Otherwise null."),
+      rate: z
+        .number()
+        .nullable()
+        .describe("For set_rate only: the rate in rupees exactly as spoken. Otherwise null."),
       heard,
       confidence,
     }),
@@ -66,7 +80,10 @@ export const RatesOutputSchema = z.object({
   rates: z.array(
     z.object({
       item_id: itemId,
-      rate: z.number().nullable().describe("The rate in rupees exactly as spoken, per unit. Never calculated."),
+      rate: z
+        .number()
+        .nullable()
+        .describe("The rate in rupees exactly as spoken, per unit. Never calculated."),
       unit,
       heard,
     }),
@@ -76,7 +93,9 @@ export const RatesOutputSchema = z.object({
 export const CatalogueItemsOutputSchema = z.object({
   items: z.array(
     z.object({
-      item_id: itemId.describe("The starter-catalogue id when it is clearly the same item, else null for a new item."),
+      item_id: itemId.describe(
+        "The starter-catalogue id when it is clearly the same item, else null for a new item.",
+      ),
       name: z.string().describe("The item name as spoken, in its original script."),
       unit,
       rate: z.number().nullable().describe("The rate in rupees exactly as spoken, or null."),
@@ -148,7 +167,8 @@ export function toFixOps(output: FixOutput, catalogue: readonly CatalogueItem[])
     switch (fix.op) {
       case "set_qty": {
         const qty = positiveOrNull(fix.qty);
-        if (id !== null && qty !== null) ops.push({ op: "set_qty", itemId: id, qty, unit: fix.unit, heard: text });
+        if (id !== null && qty !== null)
+          ops.push({ op: "set_qty", itemId: id, qty, unit: fix.unit, heard: text });
         break;
       }
       case "add": {

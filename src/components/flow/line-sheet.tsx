@@ -10,6 +10,7 @@ import { useT } from "@/i18n/client";
 import { api } from "@/lib/api-client";
 import type { ItemDTO, LineEdit, OrderDTO, OrderLineDTO } from "@/lib/api-types";
 import { ItemPicker } from "./item-picker";
+import { convertQty } from "./unit-switch";
 
 export type LineTarget = { mode: "edit"; line: OrderLineDTO } | { mode: "add" };
 
@@ -35,16 +36,6 @@ const STEPS: Record<Unit, QtyStep> = {
   piece: 1000,
 };
 
-/** Grams per kilo: switching between the two keeps the weight, so 8 kg becomes 8000 g. */
-const GRAMS_PER_KG = 1000;
-
-/** The same amount in another unit where the two convert (kg and g); otherwise the same number. */
-function convertQty(qtyMilli: number, from: Unit, to: Unit): number {
-  if (from === "kg" && to === "g") return qtyMilli * GRAMS_PER_KG;
-  if (from === "g" && to === "kg") return Math.max(1, Math.round(qtyMilli / GRAMS_PER_KG));
-  return qtyMilli;
-}
-
 /**
  * Edits one draft line (or adds one): the item, the quantity and unit, the rate and who the rate
  * is for, or takes it off the bill. Done sends one edit; the server prices it and answers with the
@@ -68,11 +59,14 @@ export function LineSheet({ open, onOpenChange, target, order, onSaved }: LineSh
   const [showRateError, setShowRateError] = useState(false);
 
   const itemChanged = item !== null && item.id !== (line?.itemId ?? null);
-  const rateEntered = rateText.trim() !== "" && (itemChanged || rateText.trim() !== initialRate);
+  // In another item or unit the line's old rate no longer applies, so any rate typed is a new one
+  // (even the same number: ₹150 per g after ₹150 per kg).
+  const repriced = itemChanged || unit !== line?.unit;
+  const rateEntered = rateText.trim() !== "" && (repriced || rateText.trim() !== initialRate);
   const parsedRate = rateEntered ? parseRupees(rateText) : null;
   const ratePaise = parsedRate ?? null;
   const rateInvalid = rateEntered && ratePaise === null;
-  const rateChanged = ratePaise !== null && (itemChanged || ratePaise !== line?.ratePaise);
+  const rateChanged = ratePaise !== null && (repriced || ratePaise !== line?.ratePaise);
 
   const submit = async (edits: LineEdit[], kind: Pending) => {
     setPending(kind);
@@ -112,20 +106,25 @@ export function LineSheet({ open, onOpenChange, target, order, onSaved }: LineSh
     void submit([edit], "done");
   };
 
-  // A rate belongs to its unit: in another unit the field empties, and Done leaves pricing to the
-  // rate list for that unit instead of showing "₹150 / g".
+  // A rate belongs to its unit: in another unit the field empties (back on the line's own item and
+  // unit it shows the line's rate again), and Done leaves pricing to the rate list for that unit
+  // instead of showing "₹150 / g".
   const changeUnit = (next: Unit) => {
     if (next === unit) return;
     setQtyMilli((current) => convertQty(current, unit, next));
     setUnit(next);
-    if (!itemChanged) setRateText(next === line?.unit ? initialRate : "");
+    setRateText(!itemChanged && next === line?.unit ? initialRate : "");
     setShowRateError(false);
   };
 
   const pick = (picked: ItemDTO) => {
     setItem({ id: picked.id, name: picked.name });
-    setUnit(picked.defaultUnit);
-    if (picked.id !== line?.itemId) setRateText("");
+    // The line's own item again changes nothing (its unit and rate stay together); another item
+    // starts in its own unit with no rate typed.
+    if (picked.id !== line?.itemId) {
+      setUnit(picked.defaultUnit);
+      setRateText("");
+    }
     setView("details");
   };
 
@@ -228,11 +227,7 @@ export function LineSheet({ open, onOpenChange, target, order, onSaved }: LineSh
                   setShowRateError(false);
                 }}
                 error={showRateError && rateInvalid ? t("draft.rateInvalid") : undefined}
-                hint={
-                  (itemChanged || unit !== line?.unit) && rateText.trim() === ""
-                    ? t("draft.rateAuto")
-                    : undefined
-                }
+                hint={repriced && rateText.trim() === "" ? t("draft.rateAuto") : undefined}
               />
               {rateChanged && order.buyer ? (
                 <div className="flex flex-col gap-2">

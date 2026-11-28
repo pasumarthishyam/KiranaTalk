@@ -76,6 +76,31 @@ describe("editLines", () => {
     expect(correctionRows(order.id).filter((row) => row.field === "rate")).toHaveLength(2);
   });
 
+  it("keeps a rate typed with a new unit, even the old number, through later edits", async () => {
+    const created = await createOrder({ kind: "text", text: "Sugar 5 kg" }, db);
+    const sugarId = itemIdByName(db, "Sugar");
+    const sugar = lineFor(created.order, sugarId);
+    if (sugar.ratePaise === null) throw new Error("seeded Sugar has no rate");
+
+    const perBag = editLines(
+      created.order.id,
+      [{ op: "update", lineId: sugar.id, unit: "bag", ratePaise: sugar.ratePaise, rateScope: "shop" }],
+      db,
+    );
+    expect(lineFor(perBag, sugarId)).toMatchObject({ unit: "bag", ratePaise: sugar.ratePaise });
+    expect(correctionRows(created.order.id).map((row) => row.field)).toContain("rate");
+    // The shop rate stays per kg: a per-bag rate never replaces it.
+    expect(db.select().from(items).where(eq(items.id, sugarId)).get()?.defaultUnit).toBe("kg");
+
+    const later = editLines(created.order.id, [{ op: "update", lineId: sugar.id, qtyMilli: 2000 }], db);
+    expect(lineFor(later, sugarId)).toMatchObject({
+      unit: "bag",
+      qtyMilli: 2000,
+      ratePaise: sugar.ratePaise,
+    });
+    expectConsistent(later);
+  });
+
   it("adds and removes lines, marking a removed item not available", async () => {
     const { order } = await lakshmiOrder();
     const ghee = itemIdByName(db, "Ghee");

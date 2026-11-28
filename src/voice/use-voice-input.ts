@@ -170,5 +170,17 @@ export function useVoiceInput({ lang, mode, onResult }: UseVoiceInputOptions): V
     };
   }, []);
 
-  return { supported, insecureContext, state, level, seconds, interimText, error, start, stop, cancel, reset };
+  return {
+    supported,
+    insecureContext,
+    state,
+    level,
+    seconds,
+    interimText,
+    error,
+    start,
+    stop,
+    cancel,
+    reset,
+  };
 }

@@ -45,20 +45,37 @@ describe("toBillModel", () => {
     const m = toBillModel(sample(), shop, translator("hi"));
     expect(m.lines.map((l) => l.qtyText)).toEqual(["1½ किलो", "2 लीटर", "3 पीस"]);
     expect(m.lines[0]).toMatchObject({ rateText: "₹140", amountText: "₹210" });
-    expect(m.labels).toMatchObject({ title: "बिल", item: "सामान", quantity: "मात्रा", rate: "दर", amount: "रकम", total: "कुल" });
+    expect(m.labels).toMatchObject({
+      title: "बिल",
+      item: "सामान",
+      quantity: "मात्रा",
+      rate: "दर",
+      amount: "रकम",
+      total: "कुल",
+    });
     expect(m.date).toBe("28-11-2026");
   });
 
   it("formats an English bill", () => {
     const m = toBillModel(sample(), shop, translator("en"));
     expect(m.lines.map((l) => l.qtyText)).toEqual(["1½ kg", "2 L", "3 piece"]);
-    expect(m.labels).toMatchObject({ title: "Bill", item: "Item", quantity: "Quantity", rate: "Rate", amount: "Amount", total: "Total" });
+    expect(m.labels).toMatchObject({
+      title: "Bill",
+      item: "Item",
+      quantity: "Quantity",
+      rate: "Rate",
+      amount: "Amount",
+      total: "Total",
+    });
     expect(m.labels.notAvailable).toBe("Not available");
     expect(m.labels.footer).toBe("Made with Kirana Talk");
   });
 
   it("uses Western digits and Indian grouping in every language", () => {
-    const big = order({ lines: [line({ name: "Rice", qtyMilli: 25000, unit: "bag", ratePaise: 145000 })], totalPaise: 3625000 });
+    const big = order({
+      lines: [line({ name: "Rice", qtyMilli: 25000, unit: "bag", ratePaise: 145000 })],
+      totalPaise: 3625000,
+    });
     for (const lang of ["te", "hi", "en"] as const) {
       const m = toBillModel(big, shop, translator(lang));
       expect(m.totalText).toBe("₹36,250");
@@ -87,7 +104,12 @@ describe("toBillModel", () => {
     );
     expect(m.buyerName).toBeNull();
     expect(m.lines.map((l) => l.name)).toEqual(["first", "second"]);
-    expect(m.lines[1]).toEqual({ name: "second", qtyText: "¼ kg", rateText: BLANK_CELL, amountText: BLANK_CELL });
+    expect(m.lines[1]).toEqual({
+      name: "second",
+      qtyText: "¼ kg",
+      rateText: BLANK_CELL,
+      amountText: BLANK_CELL,
+    });
   });
 });
 

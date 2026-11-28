@@ -10,35 +10,35 @@ The outcome wanted: a mobile-first app that looks and feels finished, runs from 
 
 ## What research changed
 
-| Topic | Spec says | Finding | Plan |
-| --- | --- | --- | --- |
-| Speech model | Saaras v3 | Sarvam's docs now list `saaras:v4` as default and v3 as legacy | Use `saaras:v4`, model string in one constant |
-| Better hearing | Listen for the buyer's expected items | v4 has a `keyterms` field: up to 50 terms that bias recognition | Send the buyer's usual items (or the shop's top items) as `keyterms` |
-| Audio formats | Convert everything to WAV first | Sarvam accepts OGG, Opus, M4A, AMR, MP3, WebM directly; the 30-second limit still holds | Keep ffmpeg, mainly to measure length and split long audio |
-| Output mode | Native script | `codemix` writes English words (oil, sugar) in Latin and Telugu words in Telugu | Default `codemix`; compare with `transcribe` in the eval script |
-| Bill image | DOM to PNG with `html-to-image` | DOM-to-image libraries are fragile with web fonts | Draw the bill on a canvas with one `drawBill()` function. The same function can run on the server later for the WhatsApp bot |
-| Claude output | "Confirm the structured-output method" | Current method is `client.messages.parse` with `zodOutputFormat` | Use it; one zod schema is both the API contract and the type |
-| Deadline | 30 Nov, 11:59 pm | The public page says 29 Nov, but the owner confirmed 30 Nov, 11:59 pm from the dashboard | Target: submit by 6 pm on 30 Nov. The build is submittable from the end of step 3 |
-| Qualification | Not mentioned | Public write-ups say submissions must be dictated through Wispr Flow, signed in with the registered email | Owner confirms on the dashboard and keeps dictating prompts with Flow |
-| Judging criteria | Unknown | Still unpublished. The organisers' own words: "tools where voice is the main way in" | Build to the pass/fail rules plus the inferences in "Evaluator readiness" |
+| Topic            | Spec says                              | Finding                                                                                                   | Plan                                                                                                                         |
+| ---------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Speech model     | Saaras v3                              | Sarvam's docs now list `saaras:v4` as default and v3 as legacy                                            | Use `saaras:v4`, model string in one constant                                                                                |
+| Better hearing   | Listen for the buyer's expected items  | v4 has a `keyterms` field: up to 50 terms that bias recognition                                           | Send the buyer's usual items (or the shop's top items) as `keyterms`                                                         |
+| Audio formats    | Convert everything to WAV first        | Sarvam accepts OGG, Opus, M4A, AMR, MP3, WebM directly; the 30-second limit still holds                   | Keep ffmpeg, mainly to measure length and split long audio                                                                   |
+| Output mode      | Native script                          | `codemix` writes English words (oil, sugar) in Latin and Telugu words in Telugu                           | Default `codemix`; compare with `transcribe` in the eval script                                                              |
+| Bill image       | DOM to PNG with `html-to-image`        | DOM-to-image libraries are fragile with web fonts                                                         | Draw the bill on a canvas with one `drawBill()` function. The same function can run on the server later for the WhatsApp bot |
+| Claude output    | "Confirm the structured-output method" | Current method is `client.messages.parse` with `zodOutputFormat`                                          | Use it; one zod schema is both the API contract and the type                                                                 |
+| Deadline         | 30 Nov, 11:59 pm                       | The public page says 29 Nov, but the owner confirmed 30 Nov, 11:59 pm from the dashboard                  | Target: submit by 6 pm on 30 Nov. The build is submittable from the end of step 3                                            |
+| Qualification    | Not mentioned                          | Public write-ups say submissions must be dictated through Wispr Flow, signed in with the registered email | Owner confirms on the dashboard and keeps dictating prompts with Flow                                                        |
+| Judging criteria | Unknown                                | Still unpublished. The organisers' own words: "tools where voice is the main way in"                      | Build to the pass/fail rules plus the inferences in "Evaluator readiness"                                                    |
 
 ## Stack
 
 One container, one codebase, no hosted services. Every choice below is the plain, well-trodden option.
 
-| Layer | Choice | Why |
-| --- | --- | --- |
-| Framework | Next.js 16 (App Router), React 19, TypeScript strict | UI and API in one service; Home renders on the server, so the port shows real content even to a script |
-| Styling | Tailwind CSS v4 with design tokens in `@theme` | One token file drives every colour, size and radius |
-| UI parts | Own small component set; Radix primitives for dialogs, `vaul` for bottom sheets, `lucide-react` icons, `motion` for the few signature animations | A custom look, with accessibility handled by tested primitives. No template kit |
-| Data | SQLite file at `DATA_DIR`, Drizzle ORM, `better-sqlite3` | Starts with no keys; typed queries; migrations and seed run on first start |
-| Validation | zod at every API boundary and on model output | Typed errors, no unchecked input |
-| Speech | Provider interface: `sarvam`, `browser`, `fixture`, `none` | Spec 7.2 |
-| Understanding | Provider interface: `claude` (`@anthropic-ai/sdk`, default `claude-haiku-5-5`), `rules` | Spec 7.3 and 7.4. Any Claude error or timeout falls back to `rules` |
-| Audio | `ffmpeg` in the image; `ffmpeg-static` as a dev dependency | This PC has no ffmpeg installed; tests still run |
-| Fonts | Inter, Noto Sans Telugu, Noto Sans Devanagari as local woff2 via `next/font/local` | The build never calls Google Fonts |
-| Tests | Vitest for the engine; one Playwright smoke test for the no-key flow | Spec 14 |
-| Quality gates | ESLint, Prettier, `tsc --noEmit`, GitHub Actions (lint, types, tests, Docker build, smoke check) | A green check on the repo page |
+| Layer         | Choice                                                                                                                                           | Why                                                                                                    |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| Framework     | Next.js 16 (App Router), React 19, TypeScript strict                                                                                             | UI and API in one service; Home renders on the server, so the port shows real content even to a script |
+| Styling       | Tailwind CSS v4 with design tokens in `@theme`                                                                                                   | One token file drives every colour, size and radius                                                    |
+| UI parts      | Own small component set; Radix primitives for dialogs, `vaul` for bottom sheets, `lucide-react` icons, `motion` for the few signature animations | A custom look, with accessibility handled by tested primitives. No template kit                        |
+| Data          | SQLite file at `DATA_DIR`, Drizzle ORM, `better-sqlite3`                                                                                         | Starts with no keys; typed queries; migrations and seed run on first start                             |
+| Validation    | zod at every API boundary and on model output                                                                                                    | Typed errors, no unchecked input                                                                       |
+| Speech        | Provider interface: `sarvam`, `browser`, `fixture`, `none`                                                                                       | Spec 7.2                                                                                               |
+| Understanding | Provider interface: `claude` (`@anthropic-ai/sdk`, default `claude-haiku-5-5`), `rules`                                                          | Spec 7.3 and 7.4. Any Claude error or timeout falls back to `rules`                                    |
+| Audio         | `ffmpeg` in the image; `ffmpeg-static` as a dev dependency                                                                                       | This PC has no ffmpeg installed; tests still run                                                       |
+| Fonts         | Inter, Noto Sans Telugu, Noto Sans Devanagari as local woff2 via `next/font/local`                                                               | The build never calls Google Fonts                                                                     |
+| Tests         | Vitest for the engine; one Playwright smoke test for the no-key flow                                                                             | Spec 14                                                                                                |
+| Quality gates | ESLint, Prettier, `tsc --noEmit`, GitHub Actions (lint, types, tests, Docker build, smoke check)                                                 | A green check on the repo page                                                                         |
 
 Not used, on purpose: Supabase, hosted databases, Vercel-only features, a service worker, a state library, an i18n library, a UI template.
 
@@ -119,12 +119,12 @@ Each step ends with its check passing and a commit pushed. From the end of step 
 
 A background check of four technical risks was still running when this plan was written: the SQLite native module in the Next.js standalone build, canvas shaping of Telugu and Hindi, the rules for `navigator.share` with files, and the share-target manifest. Step 1 starts by applying its findings; the fallbacks are in the risks table.
 
-1. **Skeleton and Docker.** Next.js app, tokens and fonts, Drizzle schema, migrations, seed (demo shop, 120-item catalogue, three buyers, four sample orders), server-rendered Home, `/api/health`, `/api/status`, Dockerfile, compose, `.env.example`, CI. *Check: fresh-clone steps 1 and 2 (spec 14).*
-2. **Engine.** Quantity words, normalise and match, rules provider, reconcile, pricing, totals, buyer suggestion, audio probe and split, provider interfaces. *Check: `npm test` passes; the four samples give their expected lines.*
-3. **Core flow.** `POST /api/orders` for sample, text, browser-mic transcript and audio upload; Whose order; Draft bill with marks, edits, add and remove, rate edit with "only this buyer / everyone"; `drawBill` and the Bill screen with share and download; the bill-writing animation; demo banner and "key not set" states. *Check: fresh-clone steps 3 to 6. Tag `submittable-1`.*
-4. **Real models.** Sarvam provider with chunking and keyterms; Claude provider; `MediaRecorder` mic path; voice fix on a draft; rates by voice; Rates screen. *Check: a re-recorded Telugu voice note becomes a correct draft in under 30 seconds.*
-5. **Setup, languages, learning.** Voice onboarding, all three languages complete, usual-list learning and corrections on send, Buyers pages with "Repeat last order", Stats, `scripts/eval.ts`. *Check: a shop is set up by voice only; `/stats` shows real numbers.*
-6. **Live link and real use.** Deploy the same container with a persistent volume (Railway or Fly.io, owner's account), web manifest with icons and `share_target`, install on the retailer's phone, fix what breaks. *Check: the retailer shares one real bill.*
+1. **Skeleton and Docker.** Next.js app, tokens and fonts, Drizzle schema, migrations, seed (demo shop, 120-item catalogue, three buyers, four sample orders), server-rendered Home, `/api/health`, `/api/status`, Dockerfile, compose, `.env.example`, CI. _Check: fresh-clone steps 1 and 2 (spec 14)._
+2. **Engine.** Quantity words, normalise and match, rules provider, reconcile, pricing, totals, buyer suggestion, audio probe and split, provider interfaces. _Check: `npm test` passes; the four samples give their expected lines._
+3. **Core flow.** `POST /api/orders` for sample, text, browser-mic transcript and audio upload; Whose order; Draft bill with marks, edits, add and remove, rate edit with "only this buyer / everyone"; `drawBill` and the Bill screen with share and download; the bill-writing animation; demo banner and "key not set" states. _Check: fresh-clone steps 3 to 6. Tag `submittable-1`._
+4. **Real models.** Sarvam provider with chunking and keyterms; Claude provider; `MediaRecorder` mic path; voice fix on a draft; rates by voice; Rates screen. _Check: a re-recorded Telugu voice note becomes a correct draft in under 30 seconds._
+5. **Setup, languages, learning.** Voice onboarding, all three languages complete, usual-list learning and corrections on send, Buyers pages with "Repeat last order", Stats, `scripts/eval.ts`. _Check: a shop is set up by voice only; `/stats` shows real numbers._
+6. **Live link and real use.** Deploy the same container with a persistent volume (Railway or Fly.io, owner's account), web manifest with icons and `share_target`, install on the retailer's phone, fix what breaks. _Check: the retailer shares one real bill._
 7. **Polish and submit.** README with screenshots and results tables, `docs/ARCHITECTURE.md`, final fresh-clone test, a pass through every screen at 360 px and at desktop width in all three languages.
 
 Stretch only after step 6: packing tick-list, WhatsApp number channel.
@@ -149,11 +149,11 @@ Stretch only after step 6: packing tick-list, WhatsApp number channel.
 
 ## Risks and fallbacks
 
-| Risk | Fallback |
-| --- | --- |
+| Risk                                                           | Fallback                                                                                                 |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | Native SQLite module missing from the Next.js standalone build | Verified in step 1 inside Docker; if it fails, ship full production `node_modules` instead of standalone |
-| Canvas text shaping differs on some phone | Fonts are awaited with `document.fonts.load` before drawing; tested on the retailer's phone in step 6 |
-| Share target is flaky from WhatsApp | The file picker always works; the spec already treats share-in as a stretch |
-| Browser speech missing (non-Chrome) | Clear message; typed list and samples still work |
-| Sarvam or Claude slow or down | Timeouts, chunk retries once, fall back to rules, never lose the uploaded audio |
-| Time runs short | Steps 1 to 3 alone pass every pass/fail rule; later steps add depth in order of judge value |
+| Canvas text shaping differs on some phone                      | Fonts are awaited with `document.fonts.load` before drawing; tested on the retailer's phone in step 6    |
+| Share target is flaky from WhatsApp                            | The file picker always works; the spec already treats share-in as a stretch                              |
+| Browser speech missing (non-Chrome)                            | Clear message; typed list and samples still work                                                         |
+| Sarvam or Claude slow or down                                  | Timeouts, chunk retries once, fall back to rules, never lose the uploaded audio                          |
+| Time runs short                                                | Steps 1 to 3 alone pass every pass/fail rule; later steps add depth in order of judge value              |

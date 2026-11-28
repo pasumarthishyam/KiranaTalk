@@ -101,7 +101,10 @@ describe("planChunks", () => {
   });
 
   it("plans a 5-minute clip in order with no chunk over 28 s and no gaps", () => {
-    const silences = [{ start: 0, end: 1.2 }, ...Array.from({ length: 12 }, (_, i) => ({ start: i * 23 + 19, end: i * 23 + 19.8 }))];
+    const silences = [
+      { start: 0, end: 1.2 },
+      ...Array.from({ length: 12 }, (_, i) => ({ start: i * 23 + 19, end: i * 23 + 19.8 })),
+    ];
     const plan = planChunks(300, silences);
     expectValidPlan(plan, 300);
     expect(plan.every((chunk, i) => i === 0 || chunk.start > plan[i - 1]!.start)).toBe(true);
@@ -117,7 +120,9 @@ describe("planChunks", () => {
 describe("ffmpeg output parsing", () => {
   it("reads the duration header, or the last time= when the header is N/A", () => {
     expect(parseDurationSec("  Duration: 00:01:02.34, start: 0.000000")).toBeCloseTo(62.34);
-    expect(parseDurationSec("Duration: N/A\nsize=1 time=00:00:10.00\nsize=2 time=00:00:31.50 bitrate")).toBeCloseTo(31.5);
+    expect(
+      parseDurationSec("Duration: N/A\nsize=1 time=00:00:10.00\nsize=2 time=00:00:31.50 bitrate"),
+    ).toBeCloseTo(31.5);
     expect(parseDurationSec("nothing here")).toBeNull();
   });
 
@@ -210,7 +215,12 @@ describe("createAudioPipeline", () => {
     const normalise = calls.find((a) => a.includes("/uploads/call.m4a"))!;
     expect(normalise).toEqual(expect.arrayContaining(["-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le"]));
     const firstSplit = calls.find((a) => a.at(-1)?.endsWith("chunk-000.wav"))!;
-    expect(firstSplit.slice(firstSplit.indexOf("-ss"), firstSplit.indexOf("-ss") + 4)).toEqual(["-ss", "0.000", "-t", "20.500"]);
+    expect(firstSplit.slice(firstSplit.indexOf("-ss"), firstSplit.indexOf("-ss") + 4)).toEqual([
+      "-ss",
+      "0.000",
+      "-t",
+      "20.500",
+    ]);
     await prepared.cleanup();
   });
 

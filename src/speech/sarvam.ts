@@ -114,7 +114,12 @@ export function toAppError(error: unknown, processed: boolean): AppError {
     return new AppError("SPEECH_FAILED", "Speech-to-text failed unexpectedly.");
   }
   const { code, status, kind, message } = error;
-  if (code === "invalid_api_key_error" || code === "authentication_error" || status === 401 || status === 403) {
+  if (
+    code === "invalid_api_key_error" ||
+    code === "authentication_error" ||
+    status === 401 ||
+    status === 403
+  ) {
     return new AppError(
       "SPEECH_FAILED",
       `Sarvam rejected the API key (${code ?? `HTTP ${status}`}). Check SARVAM_API_KEY in .env.`,
@@ -127,13 +132,19 @@ export function toAppError(error: unknown, processed: boolean): AppError {
     );
   }
   if (code === "rate_limit_exceeded_error" || status === 429) {
-    return new AppError("SPEECH_FAILED", "Sarvam is receiving too many requests right now. Try again in a minute.");
+    return new AppError(
+      "SPEECH_FAILED",
+      "Sarvam is receiving too many requests right now. Try again in a minute.",
+    );
   }
   if (kind === "timeout") {
     return new AppError("SPEECH_FAILED", "Sarvam did not answer within 60 seconds. Try again.");
   }
   if (kind === "network") {
-    return new AppError("SPEECH_FAILED", "Could not reach Sarvam. Check the internet connection and try again.");
+    return new AppError(
+      "SPEECH_FAILED",
+      "Could not reach Sarvam. Check the internet connection and try again.",
+    );
   }
   if (status !== null && status >= 500) {
     return new AppError("SPEECH_FAILED", `Sarvam is having trouble (HTTP ${status}). Try again shortly.`);
@@ -160,7 +171,11 @@ export function createSarvamProvider(options: SarvamProviderOptions): SpeechProv
   const redact = (text: string): string =>
     options.apiKey ? text.split(options.apiKey).join("[redacted]") : text;
 
-  async function requestOnce(chunkPath: string, form: () => Promise<FormData>, stop: AbortSignal): Promise<string> {
+  async function requestOnce(
+    chunkPath: string,
+    form: () => Promise<FormData>,
+    stop: AbortSignal,
+  ): Promise<string> {
     const timeout = AbortSignal.timeout(timeoutMs);
     let response: Response;
     try {
@@ -171,9 +186,15 @@ export function createSarvamProvider(options: SarvamProviderOptions): SpeechProv
         signal: AbortSignal.any([timeout, stop]),
       });
     } catch (error) {
-      if (stop.aborted) throw new SarvamRequestError("aborted", null, null, "Stopped after another part failed.");
+      if (stop.aborted)
+        throw new SarvamRequestError("aborted", null, null, "Stopped after another part failed.");
       if (timeout.aborted) throw new SarvamRequestError("timeout", null, null, "Timed out.");
-      throw new SarvamRequestError("network", null, null, redact(error instanceof Error ? error.message : String(error)));
+      throw new SarvamRequestError(
+        "network",
+        null,
+        null,
+        redact(error instanceof Error ? error.message : String(error)),
+      );
     }
 
     let body: unknown = null;
@@ -192,12 +213,21 @@ export function createSarvamProvider(options: SarvamProviderOptions): SpeechProv
 
     const transcript = (body as { transcript?: unknown } | null)?.transcript;
     if (typeof transcript !== "string") {
-      throw new SarvamRequestError("bad_response", response.status, null, `no transcript in the answer for ${path.basename(chunkPath)}`);
+      throw new SarvamRequestError(
+        "bad_response",
+        response.status,
+        null,
+        `no transcript in the answer for ${path.basename(chunkPath)}`,
+      );
     }
     return transcript;
   }
 
-  async function transcribeChunk(chunkPath: string, opts: TranscribeOptions, stop: AbortSignal): Promise<string> {
+  async function transcribeChunk(
+    chunkPath: string,
+    opts: TranscribeOptions,
+    stop: AbortSignal,
+  ): Promise<string> {
     const keyterms = cleanKeyterms(opts.keyterms);
     const form = async () => {
       const bytes = await readFile(chunkPath);

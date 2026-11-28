@@ -90,7 +90,10 @@ function renderUsual(buyer: BuyerContext, catalogue: readonly CatalogueItem[]): 
   const names = new Map(catalogue.map((item) => [item.id, item.nameEn]));
   return [...buyer.usual]
     .sort((a, b) => a.itemId - b.itemId)
-    .map((u) => `${u.itemId} | ${names.get(u.itemId) ?? "?"} | usually ${qty(u.usualQtyMilli)} ${u.unit} | ordered ${u.timesOrdered} times`)
+    .map(
+      (u) =>
+        `${u.itemId} | ${names.get(u.itemId) ?? "?"} | usually ${qty(u.usualQtyMilli)} ${u.unit} | ordered ${u.timesOrdered} times`,
+    )
     .join("\n");
 }
 
@@ -102,7 +105,9 @@ function header(task: string, lang: Lang): string {
 export function buildOrderMessage(input: ExtractOrderInput): string {
   const parts = [header("extract_order", input.lang)];
   if (input.buyer) {
-    parts.push(`Buyer: ${input.buyer.name}\n<usual_list>\n${renderUsual(input.buyer, input.catalogue)}\n</usual_list>`);
+    parts.push(
+      `Buyer: ${input.buyer.name}\n<usual_list>\n${renderUsual(input.buyer, input.catalogue)}\n</usual_list>`,
+    );
   } else {
     parts.push("Buyer: not known yet");
   }
@@ -126,7 +131,9 @@ export function buildFixMessage(input: InterpretFixInput): string {
 
 /** User message for extract_rates. */
 export function buildRatesMessage(input: SpokenTextInput): string {
-  return [header("extract_rates", input.lang), `<rates_text>\n${input.text.trim()}\n</rates_text>`].join("\n\n");
+  return [header("extract_rates", input.lang), `<rates_text>\n${input.text.trim()}\n</rates_text>`].join(
+    "\n\n",
+  );
 }
 
 /** User message for extract_catalogue_items (onboarding). */

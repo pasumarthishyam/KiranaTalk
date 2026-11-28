@@ -29,7 +29,9 @@ function splitFamilies(list: string): string[] {
  * go after every primary so a fallback face (Arial) never wins a glyph a bundled face has.
  */
 export function billFontStack(families: BillFontFamilies): string {
-  const ordered = [families.latin, families.latinExt, families.telugu, families.devanagari].map(splitFamilies);
+  const ordered = [families.latin, families.latinExt, families.telugu, families.devanagari].map(
+    splitFamilies,
+  );
   const primaries = ordered.map((names) => names[0]).filter((name): name is string => Boolean(name));
   const fallbacks = ordered.flatMap((names) => names.slice(1));
   const seen = new Set<string>();

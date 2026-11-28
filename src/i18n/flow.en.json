@@ -41,7 +41,7 @@
   },
   "samples": {
     "title": "Sample orders",
-    "description": "Real orders from a kirana shop. Tap one to make its bill.",
+    "description": "Modelled on real orders to a kirana shop. Tap one to make its bill.",
     "kindVoiceNote": "Voice note",
     "kindCall": "Call",
     "kindText": "Typed list",

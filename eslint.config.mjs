@@ -19,12 +19,26 @@ export default defineConfig([
         "error",
         {
           patterns: [
-            { group: ["@/db/*", "@/server/*", "@/app/*", "@/components/*", "react", "next/*"], message: "src/engine must stay pure." },
-            { group: ["node:fs", "fs", "node:child_process", "better-sqlite3"], message: "src/engine must stay pure." },
+            {
+              group: ["@/db/*", "@/server/*", "@/app/*", "@/components/*", "react", "next/*"],
+              message: "src/engine must stay pure.",
+            },
+            {
+              group: ["node:fs", "fs", "node:child_process", "better-sqlite3"],
+              message: "src/engine must stay pure.",
+            },
           ],
         },
       ],
     },
   },
-  globalIgnores([".next/**", "node_modules/**", "drizzle/**", "data/**", "playwright-report/**", "test-results/**", "next-env.d.ts"]),
+  globalIgnores([
+    ".next/**",
+    "node_modules/**",
+    "drizzle/**",
+    "data/**",
+    "playwright-report/**",
+    "test-results/**",
+    "next-env.d.ts",
+  ]),
 ]);

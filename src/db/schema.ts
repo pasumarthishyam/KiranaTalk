@@ -33,7 +33,10 @@ export const items = sqliteTable(
     nameEn: text("name_en").notNull(),
     nameTe: text("name_te"),
     nameHi: text("name_hi"),
-    aliases: text("aliases", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+    aliases: text("aliases", { mode: "json" })
+      .$type<string[]>()
+      .notNull()
+      .default(sql`'[]'`),
     defaultUnit: text("default_unit").$type<Unit>().notNull(),
     ratePaise: integer("rate_paise"),
     rateUpdatedAt: integer("rate_updated_at"),
@@ -102,7 +105,10 @@ export const orders = sqliteTable(
     /** Milliseconds from input received to draft saved. */
     processingMs: integer("processing_ms").notNull().default(0),
     /** Item names the retailer marked "not available", printed on the bill. */
-    notAvailable: text("not_available", { mode: "json" }).$type<string[]>().notNull().default(sql`'[]'`),
+    notAvailable: text("not_available", { mode: "json" })
+      .$type<string[]>()
+      .notNull()
+      .default(sql`'[]'`),
     createdAt: integer("created_at").notNull().default(now),
     sentAt: integer("sent_at"),
   },
@@ -127,7 +133,10 @@ export const orderLines = sqliteTable(
     ratePaise: integer("rate_paise"),
     amountPaise: integer("amount_paise").notNull().default(0),
     confidence: real("confidence").notNull().default(1),
-    flags: text("flags", { mode: "json" }).$type<LineFlag[]>().notNull().default(sql`'[]'`),
+    flags: text("flags", { mode: "json" })
+      .$type<LineFlag[]>()
+      .notNull()
+      .default(sql`'[]'`),
     /** The buyer's usual quantity when the line was priced, for "usually 2". */
     usualQtyMilli: integer("usual_qty_milli"),
     position: integer("position").notNull(),

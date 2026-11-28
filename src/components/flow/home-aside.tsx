@@ -41,7 +41,7 @@ export function HomeAside({ status }: { status: StatusDTO }) {
   const en = translator("en");
   const steps = [t("home.asideStep1"), t("home.asideStep2"), t("home.asideStep3")];
   // The language button is drawn inside the sentence, so split the copy where {lang} goes.
-  const [switchBefore = "", switchAfter = ""] = en("home.asideSwitch", { lang: "\u0000" }).split("\u0000");
+  const [switchBefore = "", switchAfter = ""] = en("home.asideSwitch").split("{lang}");
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">

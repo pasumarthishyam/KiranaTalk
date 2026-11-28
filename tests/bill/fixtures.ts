@@ -10,10 +10,18 @@ export const fakeMeasure: Measure = (text, font) => {
 
 export const FONTS = { stack: "Inter, 'Noto Sans Telugu', 'Noto Sans Devanagari', sans-serif" };
 
-export const shop: ShopDTO = { id: 1, name: "Sri Lakshmi Kirana", phone: "98490 12345", language: "te", isDemo: true };
+export const shop: ShopDTO = {
+  id: 1,
+  name: "Sri Lakshmi Kirana",
+  phone: "98490 12345",
+  language: "te",
+  isDemo: true,
+};
 
 let nextId = 1;
-export function line(partial: Partial<OrderLineDTO> & Pick<OrderLineDTO, "name" | "qtyMilli" | "unit">): OrderLineDTO {
+export function line(
+  partial: Partial<OrderLineDTO> & Pick<OrderLineDTO, "name" | "qtyMilli" | "unit">,
+): OrderLineDTO {
   const id = nextId++;
   const ratePaise = partial.ratePaise === undefined ? 14000 : partial.ratePaise;
   return {

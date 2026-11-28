@@ -69,7 +69,11 @@ function audioForm(): FormData {
 async function bagLine(buyerId: number | null = null) {
   const sugarId = itemIdByName(db, "Sugar");
   const created = await createOrder({ kind: "text", text: "Rice 2", buyerId }, db);
-  const added = editLines(created.order.id, [{ op: "add", itemId: sugarId, qtyMilli: 1000, unit: "bag" }], db);
+  const added = editLines(
+    created.order.id,
+    [{ op: "add", itemId: sugarId, qtyMilli: 1000, unit: "bag" }],
+    db,
+  );
   const line = added.lines.find((candidate) => candidate.itemId === sugarId && candidate.unit === "bag");
   if (!line) throw new Error("no bag line");
   return { sugarId, orderId: created.order.id, line };
@@ -83,7 +87,11 @@ describe("an Everyone rate set in a unit other than the item's", () => {
     expect(before.ratePaise).not.toBeNull();
     expect(line.flags).toContain("rate_missing");
 
-    const edited = editLines(orderId, [{ op: "update", lineId: line.id, ratePaise: 200000, rateScope: "shop" }], db);
+    const edited = editLines(
+      orderId,
+      [{ op: "update", lineId: line.id, ratePaise: 200000, rateScope: "shop" }],
+      db,
+    );
     const after = itemRow(sugarId);
     expect(after.defaultUnit).toBe(before.defaultUnit);
     expect(after.ratePaise).toBe(before.ratePaise);
@@ -109,9 +117,17 @@ describe("an Everyone rate set in a unit other than the item's", () => {
     const sugarId = itemIdByName(db, "Sugar");
     const kg = lineFor(created.order, sugarId);
     editLines(created.order.id, [{ op: "update", lineId: kg.id, ratePaise: 4100, rateScope: "buyer" }], db);
-    const added = editLines(created.order.id, [{ op: "add", itemId: sugarId, qtyMilli: 1000, unit: "bag" }], db);
+    const added = editLines(
+      created.order.id,
+      [{ op: "add", itemId: sugarId, qtyMilli: 1000, unit: "bag" }],
+      db,
+    );
     const bag = added.lines.find((candidate) => candidate.unit === "bag");
-    editLines(created.order.id, [{ op: "update", lineId: bag?.id as number, ratePaise: 200000, rateScope: "shop" }], db);
+    editLines(
+      created.order.id,
+      [{ op: "update", lineId: bag?.id as number, ratePaise: 200000, rateScope: "shop" }],
+      db,
+    );
     expect(usualRow(db, lakshmi, sugarId)).toMatchObject({ unit: kg.unit, lastRatePaise: 4100 });
   });
 
@@ -119,7 +135,11 @@ describe("an Everyone rate set in a unit other than the item's", () => {
     const sugarId = itemIdByName(db, "Sugar");
     db.update(items).set({ ratePaise: null, rateUpdatedAt: null }).where(eq(items.id, sugarId)).run();
     const { orderId, line } = await bagLine();
-    const edited = editLines(orderId, [{ op: "update", lineId: line.id, ratePaise: 200000, rateScope: "shop" }], db);
+    const edited = editLines(
+      orderId,
+      [{ op: "update", lineId: line.id, ratePaise: 200000, rateScope: "shop" }],
+      db,
+    );
     expect(itemRow(sugarId)).toMatchObject({ defaultUnit: "bag", ratePaise: 200000 });
     expectConsistent(edited);
   });
@@ -169,11 +189,15 @@ describe("status", () => {
   it("only moves forward", async () => {
     const created = await createOrder({ kind: "text", text: "Sugar 5 kg" }, db);
     const id = created.order.id;
-    expect(() => setOrderStatus(id, "confirmed", db)).toThrow(expect.objectContaining({ code: "INVALID_INPUT" }));
+    expect(() => setOrderStatus(id, "confirmed", db)).toThrow(
+      expect.objectContaining({ code: "INVALID_INPUT" }),
+    );
     setOrderStatus(id, "sent", db);
     expect(() => setOrderStatus(id, "draft", db)).toThrow(expect.objectContaining({ code: "INVALID_INPUT" }));
     setOrderStatus(id, "packed", db);
-    expect(() => setOrderStatus(id, "confirmed", db)).toThrow(expect.objectContaining({ code: "INVALID_INPUT" }));
+    expect(() => setOrderStatus(id, "confirmed", db)).toThrow(
+      expect.objectContaining({ code: "INVALID_INPUT" }),
+    );
     expect(setOrderStatus(id, "packed", db).status).toBe("packed");
   });
 });
@@ -182,7 +206,8 @@ describe("uploads", () => {
   it("answers KEY_NOT_SET with HTTP 200 on every audio route when no key is set", async () => {
     const created = await createOrder({ kind: "text", text: "Rice 2" }, db);
     const id = String(created.order.id);
-    const post = (url: string) => new Request(`http://localhost${url}`, { method: "POST", body: audioForm() });
+    const post = (url: string) =>
+      new Request(`http://localhost${url}`, { method: "POST", body: audioForm() });
     const responses = [
       await postFix(post(`/api/orders/${id}/fix`), params(id)),
       await postRates(post("/api/rates/voice")),
@@ -198,7 +223,10 @@ describe("uploads", () => {
     useNoKeyProviders(fakeSpeech("Rice 2"));
     const request = new Request("http://localhost/api/orders", {
       method: "POST",
-      headers: { "content-type": "multipart/form-data; boundary=x", "content-length": String(30 * 1024 * 1024) },
+      headers: {
+        "content-type": "multipart/form-data; boundary=x",
+        "content-length": String(30 * 1024 * 1024),
+      },
       body: "--x--",
     });
     const response = await postOrder(request);
@@ -254,13 +282,20 @@ describe("errors", () => {
     const text = await response.text();
     expect(text).not.toContain("sk-ant");
     expect(text).not.toContain("orders.ts");
-    expect(JSON.parse(text)).toEqual({ ok: false, error: { code: "INTERNAL", message: "Something went wrong." } });
+    expect(JSON.parse(text)).toEqual({
+      ok: false,
+      error: { code: "INTERNAL", message: "Something went wrong." },
+    });
     expect(fail(new AppError("KEY_NOT_SET")).status).toBe(200);
   });
 
   it("answers INVALID_INPUT for broken JSON and oversized text", async () => {
     const broken = await postBuyer(
-      new Request("http://localhost/api/buyers", { method: "POST", body: "{", headers: { "content-type": "application/json" } }),
+      new Request("http://localhost/api/buyers", {
+        method: "POST",
+        body: "{",
+        headers: { "content-type": "application/json" },
+      }),
     );
     expect(broken.status).toBe(400);
     expect(await read(broken)).toMatchObject({ ok: false, error: { code: "INVALID_INPUT" } });
@@ -273,7 +308,10 @@ describe("errors", () => {
       }),
     );
     expect(huge.status).toBe(400);
-    expect(await read<OrderWithSuggestions>(huge)).toMatchObject({ ok: false, error: { code: "INVALID_INPUT" } });
+    expect(await read<OrderWithSuggestions>(huge)).toMatchObject({
+      ok: false,
+      error: { code: "INVALID_INPUT" },
+    });
   });
 });
 

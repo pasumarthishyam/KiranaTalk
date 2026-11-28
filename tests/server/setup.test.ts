@@ -2,6 +2,7 @@ import { count, eq, isNotNull } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Db } from "@/db/client";
 import { buyers, items, orders } from "@/db/schema";
+import { seedRateUpdatedAt } from "@/db/seed-data";
 import { listItems } from "@/server/catalogue";
 import { completeOnboarding, parseOnboardingItems, restoreDemo } from "@/server/onboarding";
 import { createOrder, editLines, setOrderStatus } from "@/server/orders";
@@ -67,6 +68,28 @@ describe("onboarding", () => {
     expect(total(items)).toBe(120);
     expect(total(orders)).toBe(0);
     expect(db.select().from(items).where(eq(items.id, 1)).get()?.nameEn).toBe("Rice");
+  });
+});
+
+describe("demo seed", () => {
+  it("dates a rate back only where rateAgeDays says so", () => {
+    const now = Date.UTC(2026, 10, 28);
+    const day = 24 * 60 * 60 * 1000;
+    expect(seedRateUpdatedAt({ rateRupees: 190, rateAgeDays: 5 }, now)).toBe(now - 5 * day);
+    expect(seedRateUpdatedAt({ rateRupees: 190 }, now)).toBe(now);
+    expect(seedRateUpdatedAt({ rateRupees: null, rateAgeDays: 5 }, now)).toBeNull();
+  });
+
+  it("flags groundnut oil as an old rate, and only it, without blocking Share", async () => {
+    const created = await createOrder({ kind: "text", text: "Groundnut oil 2 l\nSugar 5 kg" }, db);
+    expect(lineFor(created.order, itemIdByName(db, "Groundnut Oil")).flags).toContain("rate_old");
+    expect(lineFor(created.order, itemIdByName(db, "Sugar")).flags).not.toContain("rate_old");
+    expect(created.order.canShare).toBe(true);
+    expect(
+      listItems(undefined, db)
+        .filter((item) => item.rateOld)
+        .map((item) => item.nameEn),
+    ).toEqual(["Groundnut Oil"]);
   });
 });
 

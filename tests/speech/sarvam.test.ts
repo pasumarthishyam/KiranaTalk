@@ -5,7 +5,12 @@ import { AppError } from "@/lib/errors";
 import type { PreparedAudio, SpeechAudio } from "@/speech/audio";
 import { createFixtureProvider } from "@/speech/fixture";
 import { createNoneProvider, selectSpeechProvider } from "@/speech/index";
-import { cleanKeyterms, createSarvamProvider, joinTranscripts, type SarvamProviderOptions } from "@/speech/sarvam";
+import {
+  cleanKeyterms,
+  createSarvamProvider,
+  joinTranscripts,
+  type SarvamProviderOptions,
+} from "@/speech/sarvam";
 
 type FetchFn = typeof fetch;
 
@@ -151,13 +156,21 @@ describe("Sarvam retries", () => {
     const fetchMock = vi.fn<FetchFn>(async () => {
       throw new TypeError("fetch failed");
     });
-    await expectAppError(provider(fetchMock).transcribe("/x.wav", { lang: "te" }), "SPEECH_FAILED", /reach Sarvam/);
+    await expectAppError(
+      provider(fetchMock).transcribe("/x.wav", { lang: "te" }),
+      "SPEECH_FAILED",
+      /reach Sarvam/,
+    );
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it("retries once on 429 rate limit, then reports it", async () => {
     const fetchMock = vi.fn<FetchFn>(async () => sarvamError(429, "rate_limit_exceeded_error"));
-    await expectAppError(provider(fetchMock).transcribe("/x.wav", { lang: "te" }), "SPEECH_FAILED", /too many requests/);
+    await expectAppError(
+      provider(fetchMock).transcribe("/x.wav", { lang: "te" }),
+      "SPEECH_FAILED",
+      /too many requests/,
+    );
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
@@ -168,7 +181,10 @@ describe("Sarvam retries", () => {
       return ok("x");
     });
     const audio = fakeAudio(["/t/c0.wav", "/t/c1.wav", "/t/c2.wav", "/t/c3.wav", "/t/c4.wav", "/t/c5.wav"]);
-    await expectAppError(provider(fetchMock, { audio }).transcribe("/u.m4a", { lang: "te" }), "SPEECH_FAILED");
+    await expectAppError(
+      provider(fetchMock, { audio }).transcribe("/u.m4a", { lang: "te" }),
+      "SPEECH_FAILED",
+    );
     expect(fetchMock.mock.calls.length).toBeLessThan(6);
     expect(audio.cleaned).toBe(1);
   });
@@ -176,7 +192,9 @@ describe("Sarvam retries", () => {
 
 describe("Sarvam error mapping", () => {
   it("bad key => SPEECH_FAILED naming SARVAM_API_KEY, no retry", async () => {
-    const fetchMock = vi.fn<FetchFn>(async () => sarvamError(403, "invalid_api_key_error", "Invalid API key"));
+    const fetchMock = vi.fn<FetchFn>(async () =>
+      sarvamError(403, "invalid_api_key_error", "Invalid API key"),
+    );
     await expectAppError(
       provider(fetchMock).transcribe("/x.wav", { lang: "te" }),
       "SPEECH_FAILED",
@@ -187,7 +205,11 @@ describe("Sarvam error mapping", () => {
 
   it("authentication_error is treated as a bad key", async () => {
     const fetchMock = vi.fn<FetchFn>(async () => sarvamError(401, "authentication_error"));
-    await expectAppError(provider(fetchMock).transcribe("/x.wav", { lang: "te" }), "SPEECH_FAILED", /SARVAM_API_KEY/);
+    await expectAppError(
+      provider(fetchMock).transcribe("/x.wav", { lang: "te" }),
+      "SPEECH_FAILED",
+      /SARVAM_API_KEY/,
+    );
   });
 
   it("quota => SPEECH_FAILED naming the credits, no retry even though it is a 429", async () => {
@@ -202,7 +224,11 @@ describe("Sarvam error mapping", () => {
 
   it("5xx twice => SPEECH_FAILED with the status", async () => {
     const fetchMock = vi.fn<FetchFn>(async () => sarvamError(500, "internal_server_error"));
-    await expectAppError(provider(fetchMock).transcribe("/x.wav", { lang: "te" }), "SPEECH_FAILED", /HTTP 500/);
+    await expectAppError(
+      provider(fetchMock).transcribe("/x.wav", { lang: "te" }),
+      "SPEECH_FAILED",
+      /HTTP 500/,
+    );
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
@@ -225,14 +251,18 @@ describe("Sarvam error mapping", () => {
       sarvamError(400, "invalid_request_error", "Audio duration exceeds the maximum of 30 seconds"),
     );
     await expectAppError(
-      provider(fetchMock, { audio: fakeAudio(["/u/long.opus"], false) }).transcribe("/u/long.opus", { lang: "te" }),
+      provider(fetchMock, { audio: fakeAudio(["/u/long.opus"], false) }).transcribe("/u/long.opus", {
+        lang: "te",
+      }),
       "AUDIO_FAILED",
       /ffmpeg/,
     );
   });
 
   it("other 4xx => SPEECH_FAILED with Sarvam's message", async () => {
-    const fetchMock = vi.fn<FetchFn>(async () => sarvamError(400, "invalid_request_error", "Unsupported audio format"));
+    const fetchMock = vi.fn<FetchFn>(async () =>
+      sarvamError(400, "invalid_request_error", "Unsupported audio format"),
+    );
     await expectAppError(
       provider(fetchMock).transcribe("/x.wav", { lang: "te" }),
       "SPEECH_FAILED",
@@ -241,14 +271,20 @@ describe("Sarvam error mapping", () => {
   });
 
   it("never puts the API key into an error message, even when Sarvam echoes it", async () => {
-    const echo = vi.fn<FetchFn>(async () => sarvamError(400, "invalid_request_error", "bad header test-key here"));
-    const error = await provider(echo).transcribe("/x.wav", { lang: "te" }).catch((e: unknown) => e);
+    const echo = vi.fn<FetchFn>(async () =>
+      sarvamError(400, "invalid_request_error", "bad header test-key here"),
+    );
+    const error = await provider(echo)
+      .transcribe("/x.wav", { lang: "te" })
+      .catch((e: unknown) => e);
     expect(error).toBeInstanceOf(AppError);
     expect((error as AppError).message).not.toContain("test-key");
     const network = vi.fn<FetchFn>(async () => {
       throw new TypeError("connect failed for test-key");
     });
-    const failed = await provider(network).transcribe("/x.wav", { lang: "te" }).catch((e: unknown) => e);
+    const failed = await provider(network)
+      .transcribe("/x.wav", { lang: "te" })
+      .catch((e: unknown) => e);
     expect(JSON.stringify(failed) + String(failed)).not.toContain("test-key");
   });
 
@@ -276,7 +312,9 @@ describe("other speech providers", () => {
   it("fixture returns the stored transcript, KEY_NOT_SET for unknown audio", async () => {
     const fixture = createFixtureProvider((p) => (p.endsWith("sample-1.ogg") ? " Rice 2\nOil " : null));
     expect(fixture.name).toBe("fixture");
-    expect(await fixture.transcribe("/seed/samples/sample-1.ogg", { lang: "te" })).toEqual({ text: "Rice 2 Oil" });
+    expect(await fixture.transcribe("/seed/samples/sample-1.ogg", { lang: "te" })).toEqual({
+      text: "Rice 2 Oil",
+    });
     await expectAppError(fixture.transcribe("/uploads/other.ogg", { lang: "te" }), "KEY_NOT_SET");
   });
 

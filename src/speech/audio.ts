@@ -46,7 +46,10 @@ export function validateUpload(name: string, size: number, mimeType: string): st
     );
   }
   const mime = mimeType.trim().toLowerCase().split(";")[0]?.trim() ?? "";
-  if (!ALLOWED_MIME_EXACT.includes(mime) && !ALLOWED_MIME_PREFIXES.some((prefix) => mime.startsWith(prefix))) {
+  if (
+    !ALLOWED_MIME_EXACT.includes(mime) &&
+    !ALLOWED_MIME_PREFIXES.some((prefix) => mime.startsWith(prefix))
+  ) {
     throw new AppError("AUDIO_UNSUPPORTED", `"${mimeType}" is not an audio file.`);
   }
   if (!Number.isFinite(size) || size <= 0) {
@@ -246,7 +249,16 @@ const WAV_ARGS = ["-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le"];
 /** Converts any accepted upload to 16 kHz mono 16-bit WAV (spec 7.2). */
 export async function normaliseForSpeech(file: string, outDir: string, ff: Ffmpeg): Promise<string> {
   const out = path.join(outDir, "normalised.wav");
-  const result = await ff.run(ff.ffmpeg, ["-hide_banner", "-loglevel", "error", "-y", "-i", file, ...WAV_ARGS, out]);
+  const result = await ff.run(ff.ffmpeg, [
+    "-hide_banner",
+    "-loglevel",
+    "error",
+    "-y",
+    "-i",
+    file,
+    ...WAV_ARGS,
+    out,
+  ]);
   if (result.code !== 0) {
     throw new AppError("AUDIO_FAILED", "This recording could not be opened. Try sending it again.");
   }
@@ -254,7 +266,12 @@ export async function normaliseForSpeech(file: string, outDir: string, ff: Ffmpe
 }
 
 /** Writes one 16 kHz mono WAV per planned chunk, in order. */
-export async function splitAudio(file: string, plan: ChunkPlan[], outDir: string, ff: Ffmpeg): Promise<string[]> {
+export async function splitAudio(
+  file: string,
+  plan: ChunkPlan[],
+  outDir: string,
+  ff: Ffmpeg,
+): Promise<string[]> {
   const paths: string[] = [];
   for (const [index, chunk] of plan.entries()) {
     const out = path.join(outDir, `chunk-${String(index).padStart(3, "0")}.wav`);

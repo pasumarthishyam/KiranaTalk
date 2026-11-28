@@ -29,4 +29,11 @@ describe("countUpValue (draft arrival total)", () => {
   it("starts from zero rupees when no start is given", () => {
     expect(countUpValue(739150, 0)).toBe(50);
   });
+
+  it("never starts above the target, and handles totals under a rupee", () => {
+    expect(countUpValue(50000, 0, 90000)).toBe(50000);
+    expect(countUpValue(50000, 0.5, 90000)).toBe(50000);
+    expect(countUpValue(75, 0, 75)).toBe(75);
+    expect(countUpValue(0, 0.5, 0)).toBe(0);
+  });
 });
