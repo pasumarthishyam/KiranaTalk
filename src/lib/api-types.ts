@@ -8,6 +8,7 @@ import type {
   Lang,
   LineFlag,
   RateType,
+  SaidRead,
   SpeechProviderName,
   UnderstandingProviderName,
   Unit,
@@ -111,6 +112,8 @@ export interface BuyerSuggestionDTO extends BuyerRefDTO {
   usualCount: number;
   /** How many of this order's items are on the buyer's usual list: "matches 8 of 12 usual items". */
   matchedCount?: number;
+  /** The buyer's name is heard in the order but was not enough to put them on it by itself. */
+  mentioned?: boolean;
 }
 
 export interface UsualItemDTO {
@@ -204,6 +207,8 @@ export type LineEdit =
       unit?: Unit;
       ratePaise?: number | null;
       rateScope?: "buyer" | "shop";
+      /** Reads the price said in the order per unit or for the quantity said; only on a said-price line. */
+      saidRead?: SaidRead;
     }
   | { op: "add"; itemId: number; qtyMilli: number; unit?: Unit }
   | { op: "remove"; lineId: number; notAvailable?: boolean };

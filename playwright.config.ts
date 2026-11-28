@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 3100;
+/** E2E_PORT moves the test server when 3100 is taken (another checkout's server, say). */
+const PORT = Number(process.env.E2E_PORT ?? 3100);
 
 /**
  * End-to-end smoke test of the no-key path: the app as a judge sees it after `docker compose up`.

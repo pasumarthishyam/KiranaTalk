@@ -1,6 +1,14 @@
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { getDb, type Db } from "@/db/client";
-import { buyers, orderLines, orders, shops, type OrderRow, type OrderSource } from "@/db/schema";
+import {
+  buyers,
+  orderLines,
+  orders,
+  shops,
+  type BuyerSource,
+  type OrderRow,
+  type OrderSource,
+} from "@/db/schema";
 import { computeTotals } from "@/engine";
 import type { DraftLine, ExtractResult, SpeechProviderName, UnderstandingProviderName } from "@/engine/types";
 import type { OrderDTO, OrderSummaryDTO } from "@/lib/api-types";
@@ -14,6 +22,8 @@ import { getShop } from "./shop";
 
 export interface NewDraft {
   buyerId: number | null;
+  /** How the buyer got on the order; defaults to "picked" when there is a buyer. */
+  buyerSource?: BuyerSource | null;
   source: OrderSource;
   audioPath: string | null;
   transcript: string | null;
@@ -42,6 +52,7 @@ export function saveNewDraft(draft: NewDraft, db: Db = getDb()): number {
       .values({
         shopId: shop.id,
         buyerId: draft.buyerId,
+        buyerSource: draft.buyerId === null ? null : (draft.buyerSource ?? "picked"),
         billNo: seq.lastBillSeq,
         source: draft.source,
         audioPath: draft.audioPath,

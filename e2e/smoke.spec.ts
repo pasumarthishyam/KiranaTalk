@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import samples from "../seed/samples/samples.json";
+import buyers from "../seed/buyers.json";
 import shop from "../seed/shop.json";
 import flow from "../src/i18n/flow.te.json";
 import core from "../src/i18n/te.json";
@@ -34,6 +35,13 @@ async function openHome(page: Page) {
   await expect(page.getByRole("heading", { level: 1, name: shop.name })).toBeVisible({ timeout: 90_000 });
 }
 
+/** The seed buyer a sample belongs to, by its key in seed/buyers.json. */
+function seedBuyerName(key: string | null | undefined): string {
+  const buyer = buyers.find((candidate) => candidate.key === key);
+  if (!buyer) throw new Error(`seed/buyers.json has no buyer "${key}"`);
+  return buyer.name;
+}
+
 function draftLines(page: Page) {
   return page.getByRole("list", { name: flow.draft.linesLabel }).getByRole("listitem");
 }
@@ -54,14 +62,14 @@ test("sample order to a shared bill image in three taps", async ({ page }) => {
     .filter({ hasText: first.transcript.slice(0, 12) })
     .click();
 
-  // Tap 2: the suggested buyer.
-  await expect(page.getByRole("heading", { level: 1, name: flow.buyerPick.title })).toBeVisible({
-    timeout: 60_000,
-  });
-  await page.getByRole("region", { name: flow.buyerPick.suggested }).getByRole("button").click();
-
-  // The draft: priced lines and a total.
+  // The draft opens straight away, with the buyer named in the recording already on it.
   await expect(draftLines(page).first()).toBeVisible({ timeout: 60_000 });
+  await expect(
+    page.getByRole("heading", { level: 1, name: new RegExp(escapeRegExp(seedBuyerName(first.buyer))) }),
+  ).toBeVisible();
+  await expect(page.getByText(flow.buyerPick.fromOrder)).toBeVisible();
+
+  // Tap 2: check the list: priced lines and a total.
   expect(await draftLines(page).count()).toBeGreaterThanOrEqual(5);
   await expect(page.getByTestId("draft-total")).toHaveText(TOTAL);
 
@@ -79,20 +87,60 @@ test("sample order to a shared bill image in three taps", async ({ page }) => {
   expect((await download).suggestedFilename()).toMatch(/^KT-\d{4}\.png$/);
 });
 
-test("a pasted typed list becomes a priced draft", async ({ page }) => {
+test("a pasted typed list becomes a priced draft, and its buyer is one tap", async ({ page }) => {
   await openHome(page);
   await page.getByRole("button", { name: flow.home.tilePaste, exact: true }).click();
   const sheet = page.getByRole("dialog", { name: flow.home.pasteTitle });
   await sheet.getByRole("textbox", { name: flow.home.pasteLabel }).fill(TYPED_LIST);
   await sheet.getByRole("button", { name: flow.home.makeBill }).click();
 
-  await expect(page.getByRole("heading", { level: 1, name: flow.buyerPick.title })).toBeVisible({
-    timeout: 60_000,
-  });
-  await page.getByRole("button", { name: flow.buyerPick.skip }).click();
-
+  // The list comes first: no buyer screen, a neutral title, and the buyer offered on the draft.
   await expect(draftLines(page)).toHaveCount(9, { timeout: 60_000 });
   await expect(page.getByTestId("draft-total")).toHaveText(TOTAL);
+  await expect(page.getByRole("heading", { level: 1, name: flow.draft.chooseBuyer })).toBeVisible();
+
+  const whose = page.getByRole("group", { name: flow.buyerPick.title });
+  const lakshmi = seedBuyerName("lakshmi-curry-point");
+
+  // "Other" opens every buyer in a sheet.
+  await whose.getByRole("button", { name: flow.buyerPick.other }).click();
+  const buyerSheet = page.getByRole("dialog", { name: flow.buyerPick.title });
+  await expect(buyerSheet.getByRole("button", { name: flow.buyerPick.newBuyer })).toBeVisible();
+  await buyerSheet.getByRole("button", { name: core.common.close }).click();
+  await expect(buyerSheet).toBeHidden();
+
+  // The suggested buyer is one tap, in place: the header names them and their rates apply.
+  await whose.getByRole("button", { name: lakshmi }).click();
+  await expect(page.getByRole("heading", { level: 1, name: new RegExp(escapeRegExp(lakshmi)) })).toBeVisible({
+    timeout: 30_000,
+  });
+  await expect(page.getByRole("status").filter({ hasText: lakshmi })).toBeVisible();
+  await expect(page.getByRole("group", { name: flow.buyerPick.title })).toHaveCount(0);
+  await expect(draftLines(page)).toHaveCount(9);
+});
+
+test("a price said in a pasted order is the price on the bill", async ({ page }) => {
+  await openHome(page);
+  await page.getByRole("button", { name: flow.home.tilePaste, exact: true }).click();
+  const sheet = page.getByRole("dialog", { name: flow.home.pasteTitle });
+  await sheet.getByRole("textbox", { name: flow.home.pasteLabel }).fill("maida pindi 0.5 kg 80 rupees");
+  await sheet.getByRole("button", { name: flow.home.makeBill }).click();
+
+  // ₹80 for the half kilo, whatever the rate list says.
+  await expect(draftLines(page)).toHaveCount(1, { timeout: 60_000 });
+  await expect(page.getByTestId("draft-total")).toHaveText("₹80");
+  await expect(
+    draftLines(page).first().getByText(flow.draft.saidAmount.replace("{price}", "₹80")),
+  ).toBeVisible();
+
+  // A price check does not block sharing: the bill screen is reached and its image drawn.
+  await page.getByRole("button", { name: flow.draft.shareBill }).click();
+  await expect(page.getByRole("heading", { level: 1, name: core.bill.title, exact: true })).toBeVisible({
+    timeout: 60_000,
+  });
+  await expect(
+    page.getByRole("img", { name: new RegExp(`${escapeRegExp(core.bill.title)} KT-\\d{4}`) }),
+  ).toBeVisible({ timeout: 60_000 });
 });
 
 test("an audio file with no speech key says so and Home stays usable", async ({ page }) => {

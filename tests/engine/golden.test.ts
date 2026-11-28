@@ -13,7 +13,10 @@ import { CATALOGUE, CURRY_POINT, TIFFIN_CENTRE, ctx } from "./fixtures";
 const rules = createRulesProvider();
 
 const ORDERS: [text: string, lang: Lang][] = [
-  ["Rice 2\nOil\nBatani 6\nChinthapandu 1 1/2\nChana pow 1/2\nTasting 1kg\nYendi mirchi 1/4\nMenthi 1\nMilmaker 2", "en"],
+  [
+    "Rice 2\nOil\nBatani 6\nChinthapandu 1 1/2\nChana pow 1/2\nTasting 1kg\nYendi mirchi 1/4\nMenthi 1\nMilmaker 2",
+    "en",
+  ],
   ["rice 2 kilo, no, 3 kilo", "en"],
   ["rice 2 kilo no 3 kilo sugar 1 kilo", "en"],
   ["biyyam rendu kilolu kaadu moodu kilolu", "te"],

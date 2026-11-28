@@ -1,6 +1,6 @@
 import type { MessageKey, Translator } from "@/i18n";
 import type { OrderDTO, ShopDTO } from "@/lib/api-types";
-import { formatQty, formatRupees } from "@/lib/money";
+import { formatQty, formatRupees, lineAmountPaise } from "@/lib/money";
 
 /**
  * Everything the bill image shows, already turned into text. The layout and drawing steps never
@@ -68,10 +68,17 @@ export function toBillModel(order: OrderDTO, shop: ShopDTO, t: Translator): Bill
     .map((line): BillLine => {
       const unitKey: MessageKey = `units.${line.unit}`;
       const rate = line.ratePaise;
+      // A price said for the whole line ("3 packets ₹1,000") has a worked-out rate that may not
+      // multiply back (₹333.33 × 3); the buyer would read a sum that does not add up, so the rate
+      // cell is left blank unless it is exact (½ kg at ₹160 is ₹80).
+      const rateInexact =
+        rate !== null &&
+        line.saidPrice?.read === "line" &&
+        lineAmountPaise(line.qtyMilli, rate) !== line.amountPaise;
       return {
         name: line.name,
         qtyText: `${formatQty(line.qtyMilli)} ${t(unitKey)}`,
-        rateText: rate === null ? BLANK_CELL : formatRupees(rate),
+        rateText: rate === null || rateInexact ? BLANK_CELL : formatRupees(rate),
         amountText: rate === null ? BLANK_CELL : formatRupees(line.amountPaise),
       };
     });

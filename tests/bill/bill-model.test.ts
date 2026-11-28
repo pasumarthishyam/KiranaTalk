@@ -15,6 +15,34 @@ const sample = () =>
     notAvailable: ["Bournvita"],
   });
 
+describe("toBillModel with a price said in the order", () => {
+  const saidLine = (qtyMilli: number, unit: "kg" | "packet", paise: number, ratePaise: number) =>
+    line({
+      name: "Said",
+      qtyMilli,
+      unit,
+      ratePaise,
+      amountPaise: paise,
+      saidPrice: { paise, basis: "line", unit: null, read: "line", forQtyMilli: qtyMilli },
+    });
+
+  it("leaves the rate blank when the worked-out rate does not multiply back", () => {
+    // ₹1,000 for 3 packets: ₹333.33 × 3 would print ₹999.99 against an amount of ₹1,000.
+    const m = toBillModel(
+      order({ lines: [saidLine(3000, "packet", 100000, 33333)] }),
+      shop,
+      translator("en"),
+    );
+    expect(m.lines[0]).toMatchObject({ rateText: BLANK_CELL, amountText: "₹1,000" });
+  });
+
+  it("prints the rate when it is exact", () => {
+    // ₹80 for ½ kg is ₹160 a kg exactly.
+    const m = toBillModel(order({ lines: [saidLine(500, "kg", 8000, 16000)] }), shop, translator("en"));
+    expect(m.lines[0]).toMatchObject({ rateText: "₹160", amountText: "₹80" });
+  });
+});
+
 describe("toBillModel", () => {
   it("formats a Telugu bill", () => {
     const m = toBillModel(sample(), shop, translator("te"));

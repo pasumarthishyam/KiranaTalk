@@ -5,12 +5,33 @@ import { parseRupees, rateFieldText } from "@/components/shared/rupees";
 import { UnitPicker } from "@/components/shared/unit-picker";
 import { failureText } from "@/components/shared/voice";
 import { Banner, Button, NumberField, QtyStepper, Segmented, Sheet, type QtyStep } from "@/components/ui";
-import type { Unit } from "@/engine/types";
+import { flipSaidRead } from "@/engine/said-price";
+import type { DraftLine, SaidRead, Unit } from "@/engine/types";
 import { useT } from "@/i18n/client";
 import { api } from "@/lib/api-client";
 import type { ItemDTO, LineEdit, OrderDTO, OrderLineDTO } from "@/lib/api-types";
 import { ItemPicker } from "./item-picker";
+import { saidReadingText, type SaidReadingKeys } from "./text";
 import { convertQty } from "./unit-switch";
+
+const SAID_KEYS: SaidReadingKeys = { forQty: "draft.saidForQty", perUnit: "draft.saidPerUnit" };
+
+/** A draft line as the engine takes it, for working out a said price's other reading here. */
+function toDraftLine(line: OrderLineDTO): DraftLine {
+  return {
+    itemId: line.itemId,
+    heardText: line.heardText,
+    qtyMilli: line.qtyMilli,
+    unit: line.unit,
+    ratePaise: line.ratePaise,
+    amountPaise: line.amountPaise,
+    confidence: line.confidence,
+    flags: line.flags,
+    usualQtyMilli: line.usualQtyMilli,
+    position: line.position,
+    ...(line.saidPrice ? { saidPrice: line.saidPrice } : {}),
+  };
+}
 
 export type LineTarget = { mode: "edit"; line: OrderLineDTO } | { mode: "add" };
 
@@ -58,15 +79,46 @@ export function LineSheet({ open, onOpenChange, target, order, onSaved }: LineSh
   const [error, setError] = useState<string | null>(null);
   const [showRateError, setShowRateError] = useState(false);
 
+  // A price said in the order: how it is read can be switched here. An unknown line carrying one
+  // keeps it, in its own unit, when its item is chosen (the price was said for what he meant).
+  const said = line?.saidPrice ?? null;
+  const saidOnUnknown = said !== null && line?.itemId === null;
+  const [saidRead, setSaidRead] = useState(said?.read ?? null);
+  /** The rate the line has under a reading of its said price, worked out as the server does. */
+  const readingRate = (read: SaidRead | null): number | null => {
+    if (!line || !said || read === null || read === said.read) return line?.ratePaise ?? null;
+    return flipSaidRead(toDraftLine(line), read).ratePaise;
+  };
+  const shownRatePaise = readingRate(saidRead);
+  const shownRate = rateFieldText(shownRatePaise);
+
   const itemChanged = item !== null && item.id !== (line?.itemId ?? null);
+  /** Another item for a known line: its old rate (and said price) no longer apply. */
+  const itemReprices = itemChanged && !saidOnUnknown;
   // In another item or unit the line's old rate no longer applies, so any rate typed is a new one
   // (even the same number: ₹150 per g after ₹150 per kg).
-  const repriced = itemChanged || unit !== line?.unit;
-  const rateEntered = rateText.trim() !== "" && (repriced || rateText.trim() !== initialRate);
+  const repriced = itemReprices || unit !== line?.unit;
+  const rateEntered = rateText.trim() !== "" && (repriced || rateText.trim() !== shownRate);
   const parsedRate = rateEntered ? parseRupees(rateText) : null;
   const ratePaise = parsedRate ?? null;
   const rateInvalid = rateEntered && ratePaise === null;
-  const rateChanged = ratePaise !== null && (repriced || ratePaise !== line?.ratePaise);
+  const rateChanged = ratePaise !== null && (repriced || ratePaise !== shownRatePaise);
+
+  // The said price stays while the unit (and a known line's item) stays and no rate is typed; the
+  // server drops it otherwise.
+  const saidKept = said !== null && unit === line?.unit && !itemReprices && !rateChanged;
+  // Both readings mean the same when the price was said for exactly one of the line's own unit.
+  const readingsDiffer =
+    said !== null &&
+    line !== null &&
+    ((said.forQtyMilli ?? line.qtyMilli) !== 1000 || (said.unit ?? line.unit) !== line.unit);
+
+  const chooseRead = (read: SaidRead) => {
+    setSaidRead(read);
+    // The rate box shows what this reading makes the rate, so the two always agree.
+    setRateText(rateFieldText(readingRate(read)));
+    setShowRateError(false);
+  };
 
   const submit = async (edits: LineEdit[], kind: Pending) => {
     setPending(kind);
@@ -99,6 +151,7 @@ export function LineSheet({ open, onOpenChange, target, order, onSaved }: LineSh
       edit.ratePaise = ratePaise;
       edit.rateScope = order.buyer ? scope : "shop";
     }
+    if (saidKept && saidRead !== null && saidRead !== said.read) edit.saidRead = saidRead;
     if (Object.keys(edit).length === 2) {
       onOpenChange(false);
       return;
@@ -113,15 +166,17 @@ export function LineSheet({ open, onOpenChange, target, order, onSaved }: LineSh
     if (next === unit) return;
     setQtyMilli((current) => convertQty(current, unit, next));
     setUnit(next);
-    setRateText(!itemChanged && next === line?.unit ? initialRate : "");
+    // Back in the line's own unit, the rate of the reading chosen above.
+    setRateText(!itemReprices && next === line?.unit ? shownRate : "");
     setShowRateError(false);
   };
 
   const pick = (picked: ItemDTO) => {
     setItem({ id: picked.id, name: picked.name });
     // The line's own item again changes nothing (its unit and rate stay together); another item
-    // starts in its own unit with no rate typed.
-    if (picked.id !== line?.itemId) {
+    // starts in its own unit with no rate typed. An unknown line with a said price keeps its unit
+    // and price: the server keeps the price as long as no unit is sent.
+    if (picked.id !== line?.itemId && !saidOnUnknown) {
       setUnit(picked.defaultUnit);
       setRateText("");
     }
@@ -215,6 +270,21 @@ export function LineSheet({ open, onOpenChange, target, order, onSaved }: LineSh
             <UnitPicker label={t("draft.unit")} showLabel={false} value={unit} onChange={changeUnit} />
           </div>
 
+          {line && said && saidKept && readingsDiffer && saidRead !== null ? (
+            <div className="flex flex-col gap-2">
+              <p className="text-body font-medium text-ink">{t("draft.saidReading")}</p>
+              <Segmented
+                aria-label={t("draft.saidReading")}
+                value={saidRead}
+                onChange={chooseRead}
+                options={(["line", "unit"] as const).map((read) => ({
+                  value: read,
+                  label: saidReadingText(t, said, line, SAID_KEYS, read),
+                }))}
+              />
+            </div>
+          ) : null}
+
           {target.mode === "edit" ? (
             <div className="flex flex-col gap-3">
               <NumberField
@@ -227,7 +297,13 @@ export function LineSheet({ open, onOpenChange, target, order, onSaved }: LineSh
                   setShowRateError(false);
                 }}
                 error={showRateError && rateInvalid ? t("draft.rateInvalid") : undefined}
-                hint={repriced && rateText.trim() === "" ? t("draft.rateAuto") : undefined}
+                hint={
+                  saidKept && !rateEntered
+                    ? t("draft.rateSaid")
+                    : repriced && rateText.trim() === ""
+                      ? t("draft.rateAuto")
+                      : undefined
+                }
               />
               {rateChanged && order.buyer ? (
                 <div className="flex flex-col gap-2">

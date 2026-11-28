@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { ORDER_STATUSES } from "@/db/schema";
-import { LANGS, RATE_TYPES, UNITS, type Lang } from "@/engine/types";
+import { LANGS, RATE_TYPES, SAID_READS, UNITS, type Lang } from "@/engine/types";
 import { AppError } from "@/lib/errors";
 import { MAX_UPLOAD_BYTES, SPEECH_KEY_NOT_SET_MESSAGE } from "@/speech";
 import { readJson } from "./http";
@@ -29,6 +29,7 @@ export const lineEditSchema = z.discriminatedUnion("op", [
     unit: unitSchema.optional(),
     ratePaise: paise.nullable().optional(),
     rateScope: z.enum(["buyer", "shop"]).optional(),
+    saidRead: z.enum(SAID_READS).optional(),
   }),
   z.object({ op: z.literal("add"), itemId: id, qtyMilli, unit: unitSchema.optional() }),
   z.object({ op: z.literal("remove"), lineId: id, notAvailable: z.boolean().optional() }),

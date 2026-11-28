@@ -25,6 +25,20 @@ export function NewBuyerSheet({ open, onOpenChange, voiceMode, onAdd }: NewBuyer
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
+  // Every opening starts fresh. The sheet can stay mounted after a successful Add (the draft keeps
+  // it for the next time), and after success `saving` is left on so a page that navigates away
+  // cannot be added to twice; so the fields are reset when it opens rather than when it closes.
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) {
+      setName("");
+      setHearing(false);
+      setSaving(false);
+      setProblem(null);
+      setAnnouncement("");
+    }
+  }
 
   const voice = useVoiceInput({
     lang,

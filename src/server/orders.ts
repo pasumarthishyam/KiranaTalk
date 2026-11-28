@@ -6,6 +6,7 @@ import {
   items,
   orders,
   type CorrectionField,
+  type BuyerSource,
   type OrderLineRow,
   type OrderSource,
   type OrderStatus,
@@ -20,7 +21,9 @@ import {
   reviewLine,
   suggestBuyers,
 } from "@/engine";
+import { detectBuyer, mentionedBuyers, type BuyerNames } from "@/engine/detect-buyer";
 import { usualFor } from "@/engine/pricing";
+import { dropSaidPrice, flipSaidRead } from "@/engine/said-price";
 import type {
   BuyerContext,
   CatalogueItem,
@@ -62,6 +65,8 @@ export type VoiceInput = { transcript: string } | { filePath: string };
 
 const MAX_SUGGESTIONS = 6;
 const MAX_KEYTERMS = 50;
+/** Recent buyers' names added to the speech hints, so a name said in the order is spelt right. */
+const MAX_BUYER_KEYTERMS = 10;
 const STATUS_ORDER: OrderStatus[] = ["draft", "sent", "confirmed", "packed"];
 
 interface EngineOptions {
@@ -90,6 +95,19 @@ export function keytermsFor(buyerId: number | null, db: Db = getDb()): string[] 
     .filter((item): item is CatalogueItem => item !== undefined)
     .slice(0, MAX_KEYTERMS)
     .map((item) => lineName(item.id, item.nameEn, byId, lang));
+}
+
+/**
+ * Speech hints for a new order: the item hints, then the most recent buyers' names, since an order
+ * often starts with who it is for and a name spelt right can put the buyer on it. Items come first
+ * so the cap never drops them for names. A voice fix uses item hints only.
+ */
+export function orderKeyterms(buyerId: number | null, db: Db = getDb()): string[] {
+  const names = listBuyers(db)
+    .slice(0, MAX_BUYER_KEYTERMS)
+    .map((buyer) => buyer.name);
+  const items = keytermsFor(buyerId, db).slice(0, MAX_KEYTERMS - names.length);
+  return [...new Set([...items, ...names])];
 }
 
 /**
@@ -145,12 +163,14 @@ function itemIdsOf(lines: { itemId: number | null }[]): number[] {
 
 /**
  * "Whose order?": buyers whose usual list overlaps this order, best first, then recent buyers.
- * `preferred` (the order's buyer, or a sample's expected buyer) always comes first.
+ * `preferred` (the order's buyer, buyers named in the order, or a sample's expected buyer) always
+ * comes first, in its own order; `mentioned` marks the buyers named in the order.
  */
 export function buyerSuggestions(
   itemIds: number[],
-  preferred: number | null,
+  preferred: number[],
   db: Db = getDb(),
+  mentioned: ReadonlySet<number> = new Set(),
 ): BuyerSuggestionDTO[] {
   const contexts = allBuyerContexts(db);
   const byId = new Map(contexts.map((context) => [context.buyerId, context]));
@@ -162,7 +182,7 @@ export function buyerSuggestions(
   }
   const ranked = [...scores.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0]).map(([id]) => id);
   const recent = listBuyers(db).map((buyer) => buyer.id);
-  const ordered = [...(preferred === null ? [] : [preferred]), ...ranked, ...recent];
+  const ordered = [...preferred, ...ranked, ...recent];
   const seen = new Set<number>();
   const result: BuyerSuggestionDTO[] = [];
   for (const id of ordered) {
@@ -175,15 +195,32 @@ export function buyerSuggestions(
       score: scores.get(id) ?? 0,
       usualCount: context.usual.length,
       matchedCount: matched.get(id) ?? 0,
+      ...(mentioned.has(id) ? { mentioned: true } : {}),
     });
     if (result.length === MAX_SUGGESTIONS) break;
   }
   return result;
 }
 
-function withSuggestions(orderId: number, preferred: number | null, db: Db): OrderWithSuggestions {
-  const order = toOrderDTO(getOrderRow(orderId, db), db);
-  return { order, suggestions: buyerSuggestions(itemIdsOf(order.lines), order.buyer?.id ?? preferred, db) };
+/** Every buyer of the shop with the names to listen for. */
+function buyerNames(db: Db): BuyerNames[] {
+  return listBuyers(db).map((buyer) => ({ buyerId: buyer.id, names: [buyer.name] }));
+}
+
+/**
+ * The order with its buyer suggestions. With no buyer on it, buyers named in the transcript come
+ * first (a one-word name like "Ganesh" is never put on the order by itself, but is offered first),
+ * then `fallback` (a sample's expected buyer).
+ */
+function withSuggestions(orderId: number, fallback: number | null, db: Db): OrderWithSuggestions {
+  const row = getOrderRow(orderId, db);
+  const order = toOrderDTO(row, db);
+  const named = order.buyer === null && row.transcript ? mentionedBuyers(row.transcript, buyerNames(db)) : [];
+  const preferred = order.buyer ? [order.buyer.id] : [...named, ...(fallback === null ? [] : [fallback])];
+  return {
+    order,
+    suggestions: buyerSuggestions(itemIdsOf(order.lines), preferred, db, new Set(named)),
+  };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -192,9 +229,9 @@ function withSuggestions(orderId: number, preferred: number | null, db: Db): Ord
 export async function createOrder(input: CreateOrderInput, db: Db = getDb()): Promise<OrderWithSuggestions> {
   const started = Date.now();
   const shop = getShop(db);
-  const buyerId = input.kind === "sample" ? null : (input.buyerId ?? null);
+  let buyerId = input.kind === "sample" ? null : (input.buyerId ?? null);
   // Fail on an unknown buyer before spending a transcription on it.
-  const buyer = buyerId === null ? undefined : buyerContext(buyerId, db);
+  let buyer = buyerId === null ? undefined : buyerContext(buyerId, db);
 
   let transcript: string;
   let speechProvider: SpeechProviderName;
@@ -222,7 +259,7 @@ export async function createOrder(input: CreateOrderInput, db: Db = getDb()): Pr
     case "audio": {
       audioPath = input.filePath;
       source = input.source;
-      const heard = await transcribeFile(input.filePath, keytermsFor(buyerId, db), db);
+      const heard = await transcribeFile(input.filePath, orderKeyterms(buyerId, db), db);
       transcript = heard.text;
       speechProvider = heard.speechProvider;
       break;
@@ -231,6 +268,18 @@ export async function createOrder(input: CreateOrderInput, db: Db = getDb()): Pr
 
   transcript = transcript.trim();
   if (transcript === "") throw new AppError("NOTHING_HEARD", "Nothing was heard.");
+
+  // A buyer named in the order ("Lakshmi Curry Point nundi") is put on it before the first draft,
+  // so the usual list fills in "same as yesterday" and the buyer's own rates apply from the start.
+  let buyerSource: BuyerSource | null = buyerId === null ? null : "picked";
+  if (buyerId === null) {
+    const heardId = detectBuyer(transcript, buyerNames(db));
+    if (heardId !== null) {
+      buyerId = heardId;
+      buyer = buyerContext(heardId, db);
+      buyerSource = "heard";
+    }
+  }
 
   const options = engineOptions(db, buyerId);
   const { understanding } = getProviders();
@@ -248,6 +297,7 @@ export async function createOrder(input: CreateOrderInput, db: Db = getDb()): Pr
   const orderId = saveNewDraft(
     {
       buyerId,
+      buyerSource,
       source,
       audioPath,
       transcript,
@@ -302,7 +352,8 @@ function hasCorrections(orderId: number, db: Db): boolean {
 /**
  * Picks (or clears) the buyer. Before any correction the lines are rebuilt from the stored
  * extract against the buyer's usual list, so "Rice 2" gets its unit and "same as yesterday"
- * becomes the full list. After a correction the retailer's edits are kept and only re-priced.
+ * becomes the full list. After a correction the retailer's edits are kept and only re-priced; a
+ * "same as yesterday" order getting its first buyer still gains the usual items it lacks.
  */
 export function setOrderBuyer(orderId: number, target: BuyerTarget, db: Db = getDb()): OrderWithSuggestions {
   const row = getOrderRow(orderId, db);
@@ -319,23 +370,85 @@ export function setOrderBuyer(orderId: number, target: BuyerTarget, db: Db = get
       replaceLines(db, orderId, lines);
     } else {
       const before = readLineRows(db, orderId);
+      const sameAsUsual = row.extract?.relativeToUsual === true ? row.extract : null;
+      const history = sameAsUsual ? draftHistory(db, orderId) : null;
+      // "Same as usual": the previous buyer's usual list goes with them. A line came from it when
+      // its item is not one the order itself named; the retailer's lines (edited or added) stay.
+      const ownItems = new Set(sameAsUsual?.lines.map((line) => line.itemId) ?? []);
+      const remaining = before.filter(
+        (line) =>
+          !history || line.itemId === null || ownItems.has(line.itemId) || history.touched.has(line.id),
+      );
       const typedIds = typedRateLineIds(db, orderId);
-      lines = reviewQuantities(
+      const kept = reviewQuantities(
         keepTypedRates(
-          priceLines(before.map(rowToDraft), options),
-          before.map((line) => (typedIds.has(line.id) ? line.ratePaise : null)),
+          priceLines(remaining.map(rowToDraft), options),
+          remaining.map((line) => (typedIds.has(line.id) ? line.ratePaise : null)),
         ),
         options.buyer,
         [],
       );
-      syncLines(db, orderId, before, lines, idsAfterPricing(before, lines));
+      // Then the new buyer's usual items that are not on the draft yet are added after his lines.
+      const usual =
+        sameAsUsual && history && buyerId !== null
+          ? usualLinesToAdd(sameAsUsual, kept, history.goneItems, options)
+          : [];
+      lines = [...kept, ...usual];
+      syncLines(db, orderId, before, lines, [...idsAfterPricing(remaining, kept), ...usual.map(() => null)]);
     }
     db.update(orders)
-      .set({ buyerId, totalPaise: computeTotals(lines).totalPaise })
+      .set({
+        buyerId,
+        buyerSource: buyerId === null ? null : "picked",
+        totalPaise: computeTotals(lines).totalPaise,
+      })
       .where(eq(orders.id, orderId))
       .run();
   });
   return withSuggestions(orderId, null, db);
+}
+
+/**
+ * What the retailer did to a draft, from its corrections: the lines he touched (edited or added),
+ * and the items he took off it, removed or changed into another item (by English name, as
+ * corrections record them).
+ */
+function draftHistory(db: Db, orderId: number): { touched: Set<number>; goneItems: Set<string> } {
+  const rows = db
+    .select({ lineId: corrections.orderLineId, field: corrections.field, oldValue: corrections.oldValue })
+    .from(corrections)
+    .where(eq(corrections.orderId, orderId))
+    .all();
+  return {
+    touched: new Set(rows.map((row) => row.lineId).filter((id): id is number => id !== null)),
+    goneItems: new Set(
+      rows
+        .filter((row) => (row.field === "removed" || row.field === "item") && row.oldValue !== null)
+        .map((row) => row.oldValue as string),
+    ),
+  };
+}
+
+/**
+ * The lines of a "same as usual" draft built for the new buyer whose item is not on `kept` yet,
+ * numbered after the kept lines. An item the retailer took off this draft is not brought back.
+ */
+function usualLinesToAdd(
+  extract: ExtractResult,
+  kept: DraftLine[],
+  goneItems: ReadonlySet<string>,
+  options: EngineOptions,
+): DraftLine[] {
+  const onDraft = new Set(kept.map((line) => line.itemId).filter((id): id is number => id !== null));
+  const byId = catalogueMap(options.catalogue);
+  const last = kept.reduce((highest, line) => Math.max(highest, line.position), -1);
+  return draftFromExtract(extract, options)
+    .filter((line) => {
+      if (line.itemId === null || onDraft.has(line.itemId)) return false;
+      const name = byId.get(line.itemId)?.nameEn;
+      return name === undefined || !goneItems.has(name);
+    })
+    .map((line, index) => ({ ...line, position: last + 1 + index }));
 }
 
 /**
@@ -479,6 +592,21 @@ function keepTypedRates(priced: DraftLine[], typed: (number | null)[]): DraftLin
   });
 }
 
+/**
+ * The line without its said price, for an edit that replaces it (a typed rate, another unit or
+ * item). Its rate and `rate_check` go with it: both came from the said price. Pricing then takes
+ * the rate from the list, or from the rate typed.
+ */
+function forgetSaidPrice(line: DraftLine): DraftLine {
+  const dropped = dropSaidPrice(line);
+  return {
+    ...dropped,
+    ratePaise: null,
+    amountPaise: 0,
+    flags: dropped.flags.filter((flag) => flag !== "rate_check"),
+  };
+}
+
 function writeCorrections(
   db: Db,
   orderId: number,
@@ -582,6 +710,23 @@ export function editLines(orderId: number, edits: LineEdit[], db: Db = getDb()):
       }
 
       const entry = findLine(edit.lineId);
+      // A price said in the order belongs to its item and unit, and gives way to a rate typed by
+      // hand. It stays when only the quantity changes (pricing scales it), and when an unknown
+      // line that carried it gets its item without a unit change ("…80 rupees" with the item unheard).
+      const keepsUnit = edit.unit === undefined || edit.unit === entry.line.unit;
+      const newItem = edit.itemId !== undefined && edit.itemId !== entry.line.itemId;
+      /** The bill's rate before this edit, for the correction record when a said price is replaced. */
+      const rateBefore = entry.line.ratePaise;
+      const replacesSaid =
+        !keepsUnit || edit.ratePaise !== undefined || (newItem && entry.line.itemId !== null);
+      if (edit.saidRead !== undefined && replacesSaid) {
+        throw new AppError(
+          "INVALID_INPUT",
+          "Choose how the said price is read, or change the unit, rate or item, not both.",
+        );
+      }
+      const droppedSaid = entry.line.saidPrice !== undefined && replacesSaid;
+      if (droppedSaid) entry.line = forgetSaidPrice(entry.line);
       const line = entry.line;
       /** A new item or unit in this edit: the line's old rate no longer applies. */
       let repriced = false;
@@ -593,7 +738,8 @@ export function editLines(orderId: number, edits: LineEdit[], db: Db = getDb()):
           oldValue: itemLabel(line.itemId, line.heardText, byId),
           newValue: item.nameEn,
         });
-        if (line.itemId === null && edit.unit === undefined) line.unit = item.defaultUnit;
+        // An unknown line takes the item's own unit, unless its said price fixes the unit.
+        if (line.itemId === null && edit.unit === undefined && !line.saidPrice) line.unit = item.defaultUnit;
         line.itemId = item.id;
         rateTyped.delete(entry);
         repriced = true;
@@ -616,7 +762,12 @@ export function editLines(orderId: number, edits: LineEdit[], db: Db = getDb()):
       // With a new item or unit, the same number is still a new rate (₹150 per bag after ₹150 per
       // kg): it is recorded as one, so later re-pricing keeps it (`keepTypedRates`).
       const rateChanged = edit.ratePaise !== undefined && (repriced || edit.ratePaise !== line.ratePaise);
-      if (edit.ratePaise !== undefined && (rateChanged || edit.rateScope !== undefined)) {
+      if (droppedSaid && edit.ratePaise === null && edit.rateScope === undefined) {
+        // A blank rate on a said-price line: the said price goes and the rate list prices the line.
+        // It is a change to the bill, but nothing to save in a rate list.
+        pending.push({ entry, field: "rate", oldValue: text(rateBefore), newValue: null });
+        rateTyped.delete(entry);
+      } else if (edit.ratePaise !== undefined && (rateChanged || edit.rateScope !== undefined)) {
         if (line.itemId === null)
           throw new AppError("INVALID_INPUT", "Pick the item before setting its rate.");
         const scope = edit.rateScope ?? (row.buyerId === null ? "shop" : "buyer");
@@ -626,13 +777,30 @@ export function editLines(orderId: number, edits: LineEdit[], db: Db = getDb()):
           pending.push({
             entry,
             field: "rate",
-            oldValue: text(line.ratePaise),
+            oldValue: text(rateBefore),
             newValue: text(edit.ratePaise),
           });
         }
         line.ratePaise = edit.ratePaise;
         if (edit.ratePaise === null) rateTyped.delete(entry);
         else rateTyped.add(entry);
+      }
+      // "₹80 for 0.5 kg" or "₹80 per kg": the retailer says how the said price is meant. It stays a
+      // price for this bill only, so no rate list is written.
+      if (edit.saidRead !== undefined) {
+        if (!entry.line.saidPrice)
+          throw new AppError("INVALID_INPUT", "This line has no price said in the order.");
+        // The reading it already has changes nothing, so it records nothing either.
+        if (edit.saidRead !== entry.line.saidPrice.read) {
+          const flipped = flipSaidRead(entry.line, edit.saidRead);
+          pending.push({
+            entry,
+            field: "rate",
+            oldValue: text(rateBefore),
+            newValue: text(flipped.ratePaise),
+          });
+          entry.line = flipped;
+        }
       }
     }
 
@@ -849,9 +1017,17 @@ export function setOrderStatus(orderId: number, status: OrderStatus, db: Db = ge
     if (row.buyerId !== null) {
       const usual = buyerContext(row.buyerId, db).usual;
       const byId = catalogueMap(loadCatalogue(db));
+      // A doubtful said price (`rate_check`) does not teach a rate: the buyer's row keeps its rate
+      // and its date, as `learnFromOrder` keeps the rate.
+      const doubtful = new Set(
+        lines.filter((line) => line.flags.includes("rate_check")).map((line) => line.itemId),
+      );
       for (const update of learnFromOrder(lines, usual)) {
-        const lastRatePaise = ownRate(update, usual, byId);
-        const lastRateAt = lastRatePaise === null ? null : now;
+        const before = usual.find((row) => row.itemId === update.itemId);
+        const kept = doubtful.has(update.itemId);
+        const lastRatePaise = kept ? update.lastRatePaise : ownRate(update, usual, byId);
+        const lastRateAt =
+          lastRatePaise === null ? null : kept && before?.unit === update.unit ? before.lastRateAt : now;
         const values = {
           usualQtyMilli: update.usualQtyMilli,
           unit: update.unit,

@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 /**
  * The installed app's share target (spec 8, "Sharing in"). A shared voice note or call recording,
- * or a shared typed list, becomes a draft and the phone lands on "Whose order?". Every failure
+ * or a shared typed list, becomes a draft and the phone lands on its list. Every failure
  * lands on Home with the error code instead, so sharing never ends on an error page.
  */
 
@@ -71,7 +71,7 @@ export async function POST(request: Request): Promise<Response> {
   try {
     const form = await request.formData();
     const orderId = await orderFromShare(form);
-    return redirect(`/orders/${orderId}/buyer?new=1`);
+    return redirect(`/orders/${orderId}?new=1`);
   } catch (error) {
     const code: ErrorCode = isAppError(error) ? error.code : "INTERNAL";
     if (!isAppError(error)) console.error("[share] could not make an order from a share", error);

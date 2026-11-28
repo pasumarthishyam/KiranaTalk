@@ -124,9 +124,8 @@ export function HomeCapture({
       }
       setStep(3);
       const { order } = result.data;
-      later(240, () =>
-        router.push(order.buyer ? `/orders/${order.id}?new=1` : `/orders/${order.id}/buyer?new=1`),
-      );
+      // The list always comes first; the buyer, when not heard in the order, is picked on the draft.
+      later(240, () => router.push(`/orders/${order.id}?new=1`));
     },
     [later, router, t],
   );

@@ -3,9 +3,10 @@
 import { Clock } from "lucide-react";
 import { Chip } from "@/components/ui";
 import { useT } from "@/i18n/client";
+import { formatRupees } from "@/lib/money";
 
 /**
- * The desktop note beside a draft: how to read it, with the five line marks drawn as they appear
+ * The desktop note beside a draft: how to read it, with the line marks drawn as they appear
  * on the rows, so a judge on a laptop can read the bill without a guide.
  */
 export function DraftAside() {
@@ -17,6 +18,16 @@ export function DraftAside() {
       ),
       text: t("draft.asideUnclear"),
     },
+    {
+      // The same yellow row, with a caption under the line instead of the heard words.
+      mark: (
+        <span className="block rounded-sm border border-marker-deep bg-marker px-2 py-0.5 text-caption font-medium text-marker-ink">
+          {t("draft.checkPricePerUnit", { price: formatRupees(8000), unit: t("units.kg") })}
+        </span>
+      ),
+      text: t("draft.asideRateCheck"),
+    },
+    { mark: <Chip tone="changed">{t("draft.saidTag")}</Chip>, text: t("draft.asideSaid") },
     { mark: <Chip tone="changed">{t("draft.usually", { qty: "5" })}</Chip>, text: t("draft.asideChanged") },
     { mark: <Chip>{t("draft.usualQty")}</Chip>, text: t("draft.asideUsualQty") },
     { mark: <Chip tone="rate">{t("draft.rateMissing")}</Chip>, text: t("draft.asideRateMissing") },

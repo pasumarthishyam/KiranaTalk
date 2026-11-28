@@ -21,6 +21,7 @@ export default async function DraftPage({ params, searchParams }: DraftPageProps
     <DraftBill
       key={loaded.order.id}
       initialOrder={loaded.order}
+      initialSuggestions={loaded.suggestions}
       captureMode={voiceModeFor(status.speech)}
       arrive={query.new === "1"}
     />

@@ -408,27 +408,45 @@ async function homeAndOrderFlow(run: Run, api: Api): Promise<void> {
     await run.shotNow("working");
   });
 
-  await step("whose order", async () => {
-    await run.heading(run.t("buyerPick.title")).waitFor({ timeout: 60_000 });
-    await page.waitForLoadState("networkidle");
-    await run.shot("buyer-pick");
+  // The spoken sample names its buyer, so the draft opens with the buyer already on it.
+  await step("draft from sample", async () => {
+    await page.getByRole("list", { name: run.t("draft.linesLabel") }).waitFor({ timeout: 60_000 });
+    await page.waitForURL((url) => !url.search.includes("new=1"), { timeout: 20_000 });
+    await run.shot("draft-sample");
+  });
+
+  await step("buyer sheet", async () => {
+    // The strip's "Change" (its accessible name also names the buyer).
+    await page
+      .getByRole("button")
+      .filter({ hasText: run.t("buyerPick.change") })
+      .click();
+    await run.dialog().waitFor();
+    await run.shot("buyer-sheet", 600);
   });
 
   await step("new buyer sheet", async () => {
-    await page.getByRole("button", { name: run.t("buyerPick.newBuyer"), exact: true }).click();
-    await run.dialog().waitFor();
+    await run
+      .dialog()
+      .getByRole("button", { name: run.t("buyerPick.newBuyer"), exact: true })
+      .click();
+    // The buyer sheet closes before "New buyer" opens, so only one dialog is left to capture.
+    await page.getByRole("dialog", { name: run.t("buyerPick.title") }).waitFor({ state: "detached" });
+    await page.getByRole("dialog", { name: run.t("buyers.newBuyer") }).waitFor();
     await run.shot("new-buyer-sheet", 600);
     await run.closeSheet();
   });
 
-  await step("pick suggested buyer", async () => {
-    await page
-      .getByRole("region", { name: run.t("buyerPick.suggested") })
-      .getByRole("button")
-      .click();
-    await page.getByRole("list", { name: run.t("draft.linesLabel") }).waitFor({ timeout: 60_000 });
-    await page.waitForURL((url) => !url.search.includes("new=1"), { timeout: 20_000 });
-    await run.shot("draft-sample");
+  // A typed list names no buyer: the draft offers the best match as one tap.
+  await step("draft with buyer suggestion", async () => {
+    const id = await api.createOrder({ text: TYPED_LIST });
+    await run.goto(`/orders/${id}`);
+    const whose = page.getByRole("group", { name: run.t("buyerPick.title") });
+    await whose.waitFor();
+    await run.shot("draft-suggest-buyer");
+    await whose.getByRole("button").first().click();
+    await page.getByRole("group", { name: run.t("buyerPick.title") }).waitFor({ state: "detached" });
+    await run.shot("draft-buyer-picked", 300);
   });
 
   await step("home with orders", async () => {
@@ -807,10 +825,14 @@ async function firstRun(run: Run, api: Api): Promise<void> {
     await run.goto("/stats");
     await run.shot("first-run-stats");
   });
-  await step("first run whose order", async () => {
+  await step("first run draft with no buyers", async () => {
     const id = await api.createOrder({ text: SHORT_ORDER });
-    await run.goto(`/orders/${id}/buyer`);
-    await run.shot("first-run-buyer-pick");
+    await run.goto(`/orders/${id}`);
+    await run.shot("first-run-draft-no-buyer");
+    await run.button("buyerPick.addBuyer").click();
+    await run.dialog().waitFor();
+    await run.shot("first-run-buyer-sheet", 600);
+    await run.closeSheet();
   });
   await step("first run restore demo", async () => {
     await api.restoreDemo();

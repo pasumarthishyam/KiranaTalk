@@ -63,6 +63,23 @@ describe("learnFromOrder", () => {
       { itemId: ID.toorDal, usualQtyMilli: 5000, unit: "kg", lastRatePaise: null, timesOrdered: 5 },
     ]);
   });
+
+  it("keeps the last rate when the bill's rate is a doubtful said price", () => {
+    const said = { paise: 8000, basis: "unsaid", unit: null, read: "line", forQtyMilli: 500 } as const;
+    const doubtful: DraftLine = {
+      ...line(ID.oil, 500, 16000),
+      unit: "packet",
+      saidPrice: said,
+      flags: ["rate_check"],
+    };
+    const plain: DraftLine = { ...line(ID.rice, 500, 16000), saidPrice: said };
+    const updates = learnFromOrder([doubtful, plain], CURRY_POINT.usual);
+    // Oil keeps her ₹130 a packet; quantity and count are still learned.
+    expect(updates).toEqual([
+      { itemId: ID.oil, usualQtyMilli: 500, unit: "packet", lastRatePaise: 13000, timesOrdered: 5 },
+      { itemId: ID.rice, usualQtyMilli: 500, unit: "kg", lastRatePaise: 16000, timesOrdered: 5 },
+    ]);
+  });
 });
 
 describe("displayName", () => {
