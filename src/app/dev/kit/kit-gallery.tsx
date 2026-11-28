@@ -27,9 +27,12 @@ import {
   Button,
   Card,
   Chip,
+  DotField,
   EmptyState,
   Header,
   IconButton,
+  Kolam,
+  ListeningStrip,
   ListRow,
   MicButton,
   NumberField,
@@ -50,8 +53,10 @@ import {
   type QtyStep,
   type StepState,
 } from "@/components/ui";
+import { HomeDemo } from "@/components/flow/home-demo";
 import type { Lang } from "@/engine/types";
 import { LANG_NAMES } from "@/i18n";
+import { I18nProvider } from "@/i18n/client";
 import { formatQty, formatRupees } from "@/lib/money";
 import { useVoiceInput, type VoiceMode, type VoiceResult } from "@/voice/use-voice-input";
 
@@ -197,8 +202,16 @@ function MicSection({ lang }: { lang: Lang }) {
   const labels = MIC_LABELS[lang];
   return (
     <Section title="MicButton" note="tap to cycle">
-      <Card className="flex flex-col items-center px-4 pt-2 pb-6" lang={lang}>
+      <Card className="relative flex flex-col items-center px-4 pt-2 pb-6" lang={lang}>
+        <DotField
+          mode={mic.state === "listening" ? "listening" : mic.state === "idle" ? "idle" : "rest"}
+          level={mic.level}
+          centerY={88}
+          className="absolute inset-x-0 top-0 h-52 w-full"
+        />
         <MicButton
+          className="relative"
+          hint
           state={mic.state}
           level={mic.level}
           seconds={mic.seconds}
@@ -208,6 +221,9 @@ function MicSection({ lang }: { lang: Lang }) {
         <p className="mt-3 text-caption text-ink-mute">
           Simulated level <span className="num">{mic.level.toFixed(2)}</span>
         </p>
+        {mic.state === "listening" ? (
+          <ListeningStrip label={labels.listening} level={mic.level} className="mt-3 w-full text-left" />
+        ) : null}
       </Card>
       <Card className="mt-3 divide-y divide-rule" lang={lang}>
         {(["idle", "listening", "working", "disabled"] as const).map((state) => (
@@ -439,6 +455,24 @@ function KitGallery() {
 
       <MicSection lang={lang} />
 
+      <Section title="HomeDemo · Kolam · stamp" note="loops">
+        <div className="flex flex-col gap-3">
+          {/* In the gallery's own language, not the shop's. */}
+          <I18nProvider lang={lang}>
+            <div lang={lang}>
+              <HomeDemo />
+            </div>
+          </I18nProvider>
+          <Card padded className="flex items-center justify-between gap-4">
+            <Kolam />
+            <Kolam drawing={false} size={48} />
+            <span className="num -rotate-[8deg] rounded-[6px] border-2 border-stamp px-2.5 py-1 text-caption font-bold text-stamp motion-safe:animate-stamp">
+              KT-0042
+            </span>
+          </Card>
+        </div>
+      </Section>
+
       <Section title="ProgressSteps" note="cycles">
         <Card padded lang={lang} className="flex flex-col gap-6">
           <ProgressSteps
@@ -555,6 +589,14 @@ function KitGallery() {
           <Banner tone="info">Demo mode: sample orders, typed lists and mic work.</Banner>
           <Banner tone="warning" action={{ label: "Fix", onClick: () => toast.show("Opening rates") }}>
             <span lang="te">2 సరుకులకు ధర లేదు.</span>
+          </Banner>
+          <Banner
+            tone="warning"
+            action={{ label: "Try again", onClick: () => toast.show("Listening") }}
+            onClose={() => toast.show("Closed")}
+            closeLabel="Close"
+          >
+            No change understood in “<span lang="te">చిన్నపప్పు కాదు అది శనగపప్పు</span>”. Say it again.
           </Banner>
           <Banner
             tone="error"

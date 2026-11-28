@@ -1,6 +1,6 @@
 # Design system and screens: "Bill book"
 
-Kirana Talk looks like the thing it replaces: an Indian bill book. Paper, blue ballpoint ink, a red stamped serial number, a yellow highlighter. The retailer already trusts that object; the app borrows its calm and its clarity.
+Kirana Talk looks like the thing it replaces: an Indian bill book, bound like a red cloth ledger (bahi-khata). Paper, blue ballpoint ink, a red stamped serial number, a yellow highlighter, gold rule lines. The retailer already trusts that object; the app borrows its calm and its clarity. The Indian character comes from the shopkeeper's own things (the ledger's gold rules, a rubber stamp, the dots and single line of a muggu or kolam), never from festival decoration or religious symbols.
 
 This file is the reference for anyone building or reviewing a screen. Tokens live in `src/app/globals.css`; components live in `src/components/ui`.
 
@@ -12,6 +12,8 @@ This file is the reference for anyone building or reviewing a screen. Tokens liv
 4. **One thumb, one glance.** The primary action sits at the bottom. A tap target is at least 48 px. A screen answers one question.
 5. **No dead ends.** Listening, working, nothing heard, key not set, offline and empty all have a designed state with a next step.
 6. **His language.** Telugu, Hindi or English everywhere, including the bill. Digits are always Western (0 to 9), set in tabular figures.
+7. **Show, don't tell.** A first-time user should understand what to do without reading: the mic invites a tap, and a looping example shows spoken words becoming a bill line.
+8. **Motion is light.** Only movement and fade (transform and opacity), one small canvas, no image or animation files. Everything that loops is still under `prefers-reduced-motion`.
 
 ## Tokens
 
@@ -26,6 +28,9 @@ This file is the reference for anyone building or reviewing a screen. Tokens liv
 | Bill number, rate problems, recording  | `stamp`, `stamp-deep`, `stamp-wash`          | `#C22F2F` family                |
 | Unclear lines                          | `marker`, `marker-deep`, `marker-ink`        | `#FFF1BF` family                |
 | Share only                             | `send`, `send-deep`, `send-wash`, `send-ink` | `#128C4B` family                |
+| Ledger rules, dots, small marks        | `gold`, `gold-soft`, `gold-wash`             | `#C8901A` family                |
+
+Gold is decoration only (rules, dots, the section diamond). It is never text: gold on paper is under 3:1.
 
 Type: `text-caption` 13 px, `text-body` 16 px, `text-item` 17 px, `text-title` 20 px, `text-total` 28 px. Weights 400, 500, 600, 700. Latin and digits are Inter; Telugu is Noto Sans Telugu; Hindi is Noto Sans Devanagari. Amounts, quantities, bill numbers and times use the `num` utility. Telugu and Hindi captions and body text get a line height of at least 1.6 (the `text-*` utilities alone would set 1.4 and 1.5, too tight for vowel signs and conjuncts).
 
@@ -34,6 +39,30 @@ The hero mic shows its running clock only while listening, in place of the capti
 Space on an 8 px rhythm: 16 px screen gutters, 12 px between cards, 24 px between sections. Radii: 12 px controls, 14 px cards, 22 px sheets, 6 px for chips and the rate pill (they read as small stamped tags, the same on every screen), full for the mic. Elevation is a hairline plus `shadow-card`; only sheets and toasts float. Headers and bottom bars are opaque (header on `paper`, bottom bar on `card`): content never shows through them.
 
 Colour is never the only signal: every mark also has words or an icon.
+
+## Ledger motifs
+
+- **Double rule.** Every header is closed below by a double gold rule (`border-double`, 3 px) instead of a grey hairline. There is no band or stitching across the top of the screen: it was tried and read as a stray red dashed line.
+- **Section diamond.** Each `SectionLabel` starts with a 6 px gold diamond, the unit of an ikat border.
+- **Page tab.** The open tab in the tab bar has a short ink bar on its top edge.
+- **Kolam.** `Kolam` (`src/components/ui/kolam.tsx`) is four gold dots and one unbroken ink line through four petals. It draws itself as the working mark.
+- **Closed total.** The total on a draft sits on a double gold rule, the way a column is closed in a ledger.
+- **The bill image.** The PNG keeps its printed bill-book head (blue double rule) and has a short gold rule above the footer.
+- **Stamp.** The bill number, tilted 8 degrees in a red outline, thumps down once when a bill is sent (`animate-stamp`).
+
+## Motion
+
+| Where               | What moves                                                                                                                                                                                                                                      | Token or file                                                     |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| Idle mic            | One ring leaves the mic every 5 s                                                                                                                                                                                                               | `animate-mic-invite`                                              |
+| Behind the hero mic | A fan of dots, ink near the mic fading to gold; a ripple travels out with each ring; while listening the dots turn red and swell with the voice                                                                                                 | `DotField`, `src/components/ui/dot-field.tsx`                     |
+| First-time hint     | A finger comes in and presses the mic once per ring, until the day's first order                                                                                                                                                                | `animate-tap-hint`, `MicButton` `hint`                            |
+| Home demo           | Spoken words appear one by one, then the bill line they become; three examples turn over every 5 s                                                                                                                                              | `HomeDemo`, `animate-word-in`, `animate-line-in`                  |
+| Listening           | A live wave: a bar enters at the right every 75 ms, as tall as the voice at that moment, and scrolls left; in silence a row of small dots keeps moving. Above it "Listening" with a blinking red light. Ripples leave the mic one after another | `ListeningStrip`, `VoiceWave`, `src/components/ui/voice-wave.tsx` |
+| Working             | The kolam line draws itself, holds, lifts                                                                                                                                                                                                       | `animate-kolam`                                                   |
+| Sent                | The stamp comes down with a little overshoot (`ease-thump`), the only overshoot in the app                                                                                                                                                      | `animate-stamp`                                                   |
+
+The mic itself is lit from above (`mic-face`, `mic-face-live`): a three-stop ink gradient, a top highlight and a soft drop shadow in its own colour. The dot field draws at 30 frames a second on one canvas and stops drawing when nothing moves.
 
 ## Line marks on a draft bill
 
@@ -53,7 +82,7 @@ On wide screens the app is a 480 px column centred on `paper-deep` with a hairli
 
 Sheet titles, like header titles, wrap to balanced lines, so a buyer's name is not split with one word left alone.
 
-A banner's action sits under its text, lined up with it, never beside it: beside it, the text was squeezed into a column three or four lines tall.
+A banner's action sits under its text, lined up with it, never beside it: beside it, the text was squeezed into a column three or four lines tall. A notice about something that just happened (a spoken fix that was not understood, an order that failed) has a cross at its top right; the one in the draft's bottom bar also leaves by itself after 10 seconds.
 
 ## Screens
 
@@ -63,15 +92,16 @@ Top to bottom:
 
 1. Header: shop name (title weight 600, at most two balanced lines) on the left; a language button on the right: a white bordered pill (40 px inside a 48 px target) with a globe, the current language name and a chevron, so it reads as a picker even to someone who cannot read the name. It opens a sheet with three large options: తెలుగు, हिन्दी, English.
 2. Demo banner, only when a key is missing: one quiet `pen-wash` strip with the demo sentence.
-3. Hero: the 96 px mic, centred, with "Say the order" beneath it in title size and "Tap and speak" as a caption.
-4. Three equal tiles in a row (icon above a short label, 76 px tall, white, hairline): "Voice note", "Paste a list", "Sample order".
-5. Section label "Today's orders", then a ruled white list. Row: buyer name (or "No buyer yet"), a caption "9 items · ₹2,750", the status chip and the time on the right. Empty: a small empty state, "No orders yet today", with a "Try a sample order" action.
-6. Tab bar.
+3. Hero: the 96 px mic, centred on its dot field, with "Say the order" beneath it in title size and "Tap and speak" as a caption. The dots stop above the label, so the words sit on clean paper.
+4. Until the day's first order: the demo card "Say it like this", a spoken phrase in pen blue and, under a dashed gold rule, the bill line it becomes. The tap-hint finger shows on the mic for the same period.
+5. Three equal tiles in a row (icon in a pen-wash circle above a short label, at least 88 px tall, white, hairline): "Voice note", "Paste a list", "Sample order".
+6. Section label "Today's orders", then a ruled white list. Row: buyer name (or "No buyer yet"), a caption "9 items · ₹2,750", the status chip and the time on the right. Empty: a small empty state, "No orders yet today", with a "Try a sample order" action.
+7. Tab bar.
 
 States:
 
-- **Listening.** The mic turns stamp red with a level ring and a timer. The tiles and list give way to a white "heard so far" card where the interim words appear in item size. Below it a ghost "Cancel". Tapping the mic stops.
-- **Working.** A full-height paper panel replaces the content: the heard words at the top (for a sample, its transcript), then three steps (Listening, Finding items, Pricing) ticking off. Minimum display time 900 ms so it never flashes.
+- **Listening.** The mic turns stamp red with a level ring and a timer, and the dots behind it turn red and ripple without a pause. The tiles and list give way to a white "heard so far" card: "Listening" with a blinking light, the live wave, then the interim words in item size (or, when the audio is sent for transcription, the line saying it is recording). The screen is never still while the mic is open. Below it a ghost "Cancel". Tapping the mic stops.
+- **Working.** A full-height paper panel replaces the content: the heard words at the top (for a sample, its transcript), then the kolam drawing itself beside "Writing the bill", then three steps (Listening, Finding items, Pricing) ticking off. Minimum display time 900 ms so it never flashes.
 - **Voice note.** The tile opens the system file picker (`accept="audio/*"` plus the extensions in spec 7.2). With no speech key the answer is the "Speech key not set" message in an inline banner under the tiles, with a "Type instead" action that opens the paste sheet; nothing else changes.
 - **Network failure.** Making a bill or loading a list that fails offline shows "No internet" in an inline error banner with "Try again".
 - **Paste a list.** A sheet with a large textarea (placeholder: a three-line example), "Paste" from clipboard when the browser allows, and a primary "Make bill".
@@ -100,15 +130,15 @@ Tapping a row opens the line sheet, titled "Change this line" (the item's name i
 
 Bottom bar, white with a top hairline: a row with "Total" and the amount in total size; then the compact mic and a green "Share bill" button filling the rest. If a line still blocks sharing, the button stays tappable: it scrolls to the first problem line and shows a toast ("Add the missing rates first").
 
-Voice fix: tapping the compact mic expands the bottom bar to show the words being heard. On stop the fix is applied, changed rows flash `pen-wash` once, and a toast says how many lines changed.
+Voice fix: tapping the compact mic expands the bottom bar to show the live wave and the words being heard. On stop the fix is applied, changed rows flash `pen-wash` once, and a toast says how many lines changed.
 
 Arrival: the first time a new draft opens, lines write themselves in one at a time (90 ms apart) and the total counts up while they do (at least 600 ms), starting from the first line's amount and keeping its paise from the first frame, so it never sits at ₹0 beside priced lines and never changes width at the end.
 
-A sent order is read-only: the bottom bar shows the next status action ("Mark confirmed", then "Mark packed") as the primary button and "View bill" under it.
+A sent order is read-only: the bottom bar shows one status action, "Mark packed", as the primary button (there is no separate "Mark confirmed" step: it was a tap that told the retailer nothing) and "View bill" under it.
 
 ### Bill `/orders/[id]/bill`
 
-Header: back, "Bill", the bill number. The bill image sits on `paper-deep` like a slip on a counter, with a soft card shadow, scaled to the column width. Bottom bar: a large green "Share" with a share icon and a secondary "Download". After a successful share the order becomes Sent and the screen shows a small confirmation ("Sent" with a tick, the buyer name) with "New order" and "Mark confirmed". After a download, a toast offers "Mark as sent".
+Header: back, "Bill", the bill number. The bill image sits on `paper-deep` like a slip on a counter, with a soft card shadow, scaled to the column width. Bottom bar: a large green "Share" with a share icon and a secondary "Download". After a successful share the order becomes Sent and the screen shows a small confirmation ("Sent" with a tick, the buyer name, and the bill number stamped at the right) with "Mark packed" and "New order". After a download, a toast offers "Mark as sent".
 
 ### Buyers `/buyers` and `/buyers/[id]`
 
@@ -117,6 +147,8 @@ List: name, caption "15 usual items · last order 2 days ago". Header action: "N
 Buyer page: name as the title. Two actions at the top, stacked full width: primary "Repeat last order" and secondary "New order" with a mic icon (starts a voice order already assigned to this buyer). "Usual list": ruled rows of item, usual quantity and unit, with a blue chip when the buyer has a special rate. "Past bills": rows of bill number, date, total and status.
 
 ### Rates `/rates`
+
+Header action: "New item", which opens a sheet: the compact mic to say the name, the name in a text field, the seven units ("Sold by"), the rate field, then "Add". A name the shop already has (in any language) is refused under the field as it is typed. The new item appears in the list at once, with any search or filter cleared so it is in view. When a search finds nothing, the empty state's first action is "Add “…” as a new item", which opens the same sheet with the name filled in.
 
 A sticky search field. Filter chips: All, Needs rate, Old. A ruled list: item name, unit in caption size, the rate on the right (`num`); a missing rate is a red outlined "Rate?" pill and an old changing rate has the clock mark. Tapping a row opens a sheet: rate field ("₹ 150 / kg", the same suffix as the line sheet and onboarding review; "per kg" is only the caption under an item name), "Fixed" or "Changing" switch, "Save". A bottom bar holds the compact mic and "Say rate changes" with the example "pappu 150, oil 135". After speaking, a sheet lists what changed ("Toor dal ₹140 → ₹150"); a rate said at its current value is listed apart under "Same as before" and not counted as a change.
 

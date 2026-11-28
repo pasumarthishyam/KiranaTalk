@@ -75,6 +75,9 @@ export const BILL_COLOURS = {
   muted: "#5E6370",
   ruleFine: "#9AA7CC",
   ruleHeavy: "#1F3FA6",
+  /** The short rule above the footer: a ledger's gold. Never text. */
+  gold: "#C8901A",
+  goldSoft: "#E6CF96",
 } as const;
 
 export const BILL_WIDTH = 1080;
@@ -635,7 +638,7 @@ export function layoutBill(model: BillModel, measure: Measure, fonts: BillFonts)
 
   // Footer.
   y += 36;
-  rule("footerRule", y, BILL_COLOURS.ruleFine, 1, CENTRE - 60, CENTRE + 60);
+  rule("footerRule", y, BILL_COLOURS.goldSoft, 2, CENTRE - 60, CENTRE + 60);
   y += 14;
   const footerLh = lineHeight("footer");
   text(
