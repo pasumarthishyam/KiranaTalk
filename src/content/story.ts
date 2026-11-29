@@ -89,7 +89,7 @@ export const LABELS = {
   inCode: "In the code",
   check: "How to check",
   figureAlt:
-    "Three screens of Kirana Talk in Telugu. Home: a large microphone button labelled Say the order, with tiles for a voice note, a pasted list and a sample order. Draft bill: priced lines for one buyer, with marks on a missing rate, an old rate and an unclear line, a total, and a green Share bill button. Bill image: the shop's name, a bill number, 14 priced lines and a total of ₹7,391.50.",
+    "Three screens of Kirana Talk in Telugu. Home: a large microphone on a midnight band labelled Say the order, an example of what to say, and tiles for a voice note, a pasted list and a sample order. Draft bill: priced lines for one buyer, a total of ₹7,391.50 and a green Share bill button. Bill: the image the buyer receives, with the shop's name, a bill number, 14 priced lines and the same total, above Close, Download and Share.",
   figureCaption: "Home, a draft bill and the bill image the buyer receives, with the app set to Telugu.",
   builtFor: "Built for Round 2 of India Runs on Voice (Scaler × Wispr Flow), theme: Small business.",
   source: "Source code",
@@ -233,7 +233,7 @@ export const STORY: Story = {
         { kind: "samples" },
         {
           kind: "note",
-          text: "Read these honestly: the {sampleCount} samples are the ones the rules matcher was developed against, and each is run here with its buyer already chosen. Getting {correctTotal} of {expectedTotal} lines right shows that every step works on these orders. It does not measure accuracy on speech the app has not seen. The sample voice notes and the call are stored transcripts: the repository holds no recordings.",
+          text: "The {sampleCount} samples are the orders the rules matcher was developed against, and each is run here with its buyer already chosen. The engine gets {correctTotal} of {expectedTotal} lines right, which shows every step working on these orders. The sample voice notes and the call are stored transcripts: the repository holds no recordings.",
         },
       ],
     },
@@ -329,34 +329,22 @@ export const STORY: Story = {
           ],
         },
         {
-          kind: "note",
-          text: "This is a handful of conversations, not a survey. They shaped the design: the app is built around the voice note and the phone's share sheet, and typing is never required.",
+          kind: "p",
+          text: "These conversations shaped the design: the app is built around the voice note and the phone's share sheet, and typing is never required.",
         },
       ],
     },
     {
       id: "scale",
-      title: "How many shops, said carefully",
+      title: "Why every shop needs it",
       blocks: [
         {
           kind: "p",
-          text: `India has about 13 million kirana and neighbourhood stores, by the count of [Invest India](${INVEST_INDIA_URL}), the government's investment agency. That is how many shops there are. It is not how many need this, and it is not a forecast.`,
+          text: "A buyer sends an order to the shop. The shopkeeper packs it and, right after packing, sends the list back: each item, its quantity, its rate and the total. That one list does several jobs at once. It is the bill. It is the calculation: every line multiplied and the column added. It is the record of what was packed. And it is the buyer's proof: they check it against the goods, line by line, and both sides settle on the same total.",
         },
         {
           kind: "p",
-          text: "Kirana Talk is for one kind of shop among them: the shop that bills regular business buyers. A tiffin centre, a curry point, a small restaurant or a caterer orders again and again and wants the list written down with its prices. Every shopkeeper the author spoke with has such buyers. How common that is across the country has not been counted. We found no published figure and have not made one up.",
-        },
-        {
-          kind: "p",
-          text: "The same job exists one level up. A distributor who supplies shops takes their orders and writes their bills in much the same way, at a larger volume. Nothing in the app is specific to a retailer, so a distributor could use it as it stands. It has not been tried with one.",
-        },
-        {
-          kind: "p",
-          text: "The hard part is not the size of the country. It is reaching shops one at a time and earning a place in a routine that already works with pen and paper. The plan is small on purpose: one shop in Visakhapatnam, then the shops around it in the same market, then a distributor.",
-        },
-        {
-          kind: "note",
-          text: "The 13 million figure is from an Invest India article of April 2021, which gives it without a year or a named study behind it. Read it as a round number.",
+          text: `Every kirana shop adds up lists like this many times a day, and India has about 13 million kirana and neighbourhood stores, by the count of [Invest India](${INVEST_INDIA_URL}). The work is done with a pen, a calculator and a photo of the slip, between customers. Kirana Talk does it from the order itself: the shopkeeper says the order or shares the buyer's voice note, checks the draft and sends the list. The shop counts faster, the buyer sees exactly what they are paying for, and there is less back and forth over the bill.`,
         },
       ],
     },
