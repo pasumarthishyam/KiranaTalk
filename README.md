@@ -100,6 +100,18 @@ Before building, the author went to kirana shops and asked the people who run th
 
 This is a handful of conversations, not a survey. They shaped the design: the app is built around the voice note and the phone's share sheet, and typing is never required.
 
+## How many shops, said carefully
+
+India has about 13 million kirana and neighbourhood stores, by the count of [Invest India](https://www.investindia.gov.in/team-india-blogs/modernization-kirana-stores-india), the government's investment agency. That is how many shops there are. It is not how many need this, and it is not a forecast.
+
+Kirana Talk is for one kind of shop among them: the shop that bills regular business buyers. A tiffin centre, a curry point, a small restaurant or a caterer orders again and again and wants the list written down with its prices. The shops the author visited are run by two or three people at most. For each such order one of them writes every item with its price (the MRP on packed goods, the shop's rate on loose ones), works out every line on a calculator, adds the column, goes over it a second time, and hands the list over. Every shopkeeper the author spoke with has such buyers. How common that is across the country has not been counted. We found no published figure and have not made one up.
+
+The same job exists one level up. A distributor who supplies shops takes their orders and writes their bills in much the same way, at a larger volume. Nothing in the app is specific to a retailer, so a distributor could use it as it stands. It has not been tried with one.
+
+The hard part is not the size of the country. It is reaching shops one at a time and earning a place in a routine that already works with pen and paper. The plan is small on purpose: one shop in Visakhapatnam, then the shops around it in the same market, then a distributor.
+
+The 13 million figure is from an Invest India article of April 2021, which gives it without a year or a named study behind it. Read it as a round number.
+
 ## Run it
 
 ```bash
@@ -170,7 +182,7 @@ npm run eval        # accuracy table below
 
 | Check                                                          | Result on 29 Nov 2026                                                                                  |
 | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Unit and integration tests (`npm test`)                        | 962 passed, 40 files                                                                                   |
+| Unit and integration tests (`npm test`)                        | 964 passed, 40 files                                                                                   |
 | Lint, type check, formatting                                   | Clean                                                                                                  |
 | End-to-end tests, no keys (`npm run test:e2e`)                 | 15 of 15 passed against a production build                                                             |
 | A deployment read with no JavaScript (`npm run check:live`)    | Home and About arrive whole under six client names, in the production build and in the Docker image    |

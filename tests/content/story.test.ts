@@ -11,6 +11,7 @@ import {
 import { factsOf, llmsIndex, storyMarkdown } from "@/content/markdown";
 import {
   FEATURED_SAMPLE,
+  INVEST_INDIA_URL,
   REPO_URL,
   SAMPLE_NOTES,
   STORY,
@@ -183,6 +184,29 @@ describe("the story", () => {
     const next = STORY.sections.find((section) => section.id === "next");
     expect(limits?.blocks.flatMap(texts).join(" ")).toContain("has not been measured");
     expect(next?.blocks.flatMap(texts).join(" ")).toContain("Nothing in this section is built yet.");
+  });
+
+  it("gives the number of shops with its source and claims no market size", () => {
+    const scale = STORY.sections.find((section) => section.id === "scale");
+    const text = scale?.blocks.flatMap(texts).join(" ") ?? "";
+    // One outside figure, linked to where it comes from.
+    expect(text).toContain(`[Invest India](${INVEST_INDIA_URL})`);
+    expect(text).toContain("about 13 million");
+    // And said for what it is: a count of shops, not of customers.
+    expect(text).toContain("It is not how many need this, and it is not a forecast.");
+    expect(text).toContain("We found no published figure and have not made one up.");
+    // No other count, share or currency figure rides along with it.
+    const numbers = text.replace(INVEST_INDIA_URL, "").match(/\d+(?:[.,]\d+)*/g) ?? [];
+    expect(numbers).toEqual(["13", "13", "2021"]);
+    expect(text).not.toMatch(/₹|\$|crore|billion|market size/i);
+    expect(text).not.toMatch(/\bTAM\b/);
+  });
+
+  it("says the same about the shops in the README", () => {
+    const readme = fs.readFileSync(path.join(root, "README.md"), "utf8");
+    expect(readme).toContain(`[Invest India](${INVEST_INDIA_URL})`);
+    expect(readme).toContain("It is not how many need this, and it is not a forecast.");
+    expect(readme).toContain("We found no published figure and have not made one up.");
   });
 });
 

@@ -94,6 +94,7 @@ test("the About page, its Markdown twin and the JSON agree on the worked bill", 
   expect(aboutText).toContain(`${api.data.facts.correctTotal} of ${api.data.facts.expectedTotal} lines`);
   for (const heading of [
     "One order, three languages",
+    "How many shops, said carefully",
     "Why a transcript is not enough",
     "Check it yourself",
     "Limits, stated plainly",

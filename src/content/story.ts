@@ -17,6 +17,13 @@
 
 export const REPO_URL = "https://github.com/pasumarthishyam/KiranaTalk";
 
+/**
+ * The one outside figure the story quotes. Checked on 29 Nov 2026: the article (Invest India, 1 April
+ * 2021) reads "consists of ~13 million Kirana and neighborhood stores".
+ */
+export const INVEST_INDIA_URL =
+  "https://www.investindia.gov.in/team-india-blogs/modernization-kirana-stores-india";
+
 export type Block =
   | { kind: "p"; text: string }
   | { kind: "list"; items: string[]; ordered?: boolean }
@@ -184,14 +191,15 @@ export const STORY: Story = {
           items: [
             "Listen to the recording and write down each item and quantity.",
             'Recall what this buyer usually takes when they say "the usual" or leave a quantity out.',
-            "Look up the rate for each item. Some buyers have their own rate.",
-            "Multiply every line and add the column.",
+            "Write the price beside each item: the MRP on packed goods, the shop's own rate on loose ones. Some buyers have their own rate.",
+            "Work out every line on a calculator and add the column.",
+            "Go over it a second time, because a slip in one line makes the total wrong.",
             "Photograph the slip and send it on WhatsApp.",
           ],
         },
         {
           kind: "p",
-          text: "Shops do this for their regular buyers, not for walk-in customers, and regular buyers are the ones with long lists. The retailer this was built with, in Visakhapatnam, gets 10 to 15 such orders a day. The writing is done by him, his wife or his mother.",
+          text: "Shops do this for their regular buyers, not for walk-in customers, and regular buyers are the ones with long lists. The shops the author visited are run by two or three people at most, who do this between customers, for every such buyer, every time one orders. The retailer this was built with, in Visakhapatnam, gets 10 to 15 such orders a day. The writing is done by him, his wife or his mother.",
         },
       ],
     },
@@ -323,6 +331,32 @@ export const STORY: Story = {
         {
           kind: "note",
           text: "This is a handful of conversations, not a survey. They shaped the design: the app is built around the voice note and the phone's share sheet, and typing is never required.",
+        },
+      ],
+    },
+    {
+      id: "scale",
+      title: "How many shops, said carefully",
+      blocks: [
+        {
+          kind: "p",
+          text: `India has about 13 million kirana and neighbourhood stores, by the count of [Invest India](${INVEST_INDIA_URL}), the government's investment agency. That is how many shops there are. It is not how many need this, and it is not a forecast.`,
+        },
+        {
+          kind: "p",
+          text: "Kirana Talk is for one kind of shop among them: the shop that bills regular business buyers. A tiffin centre, a curry point, a small restaurant or a caterer orders again and again and wants the list written down with its prices. Every shopkeeper the author spoke with has such buyers. How common that is across the country has not been counted. We found no published figure and have not made one up.",
+        },
+        {
+          kind: "p",
+          text: "The same job exists one level up. A distributor who supplies shops takes their orders and writes their bills in much the same way, at a larger volume. Nothing in the app is specific to a retailer, so a distributor could use it as it stands. It has not been tried with one.",
+        },
+        {
+          kind: "p",
+          text: "The hard part is not the size of the country. It is reaching shops one at a time and earning a place in a routine that already works with pen and paper. The plan is small on purpose: one shop in Visakhapatnam, then the shops around it in the same market, then a distributor.",
+        },
+        {
+          kind: "note",
+          text: "The 13 million figure is from an Invest India article of April 2021, which gives it without a year or a named study behind it. Read it as a round number.",
         },
       ],
     },

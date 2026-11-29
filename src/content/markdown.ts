@@ -12,6 +12,7 @@ import {
 } from "./describe";
 import {
   FEATURED_SAMPLE,
+  INVEST_INDIA_URL,
   LABELS,
   REPO_URL,
   SAMPLE_NOTES,
@@ -231,6 +232,7 @@ export function llmsIndex(story: Story, showcase: Showcase, origin: string, runn
     `- Runs with no API keys: ${facts.buyerCount} demo buyers, ${facts.catalogueCount} catalogue items, ${facts.sampleCount} sample orders.`,
     `- With keys: Sarvam Saaras v4 for speech, Claude for understanding; each falls back to a no-key path.`,
     `- Arithmetic is done in code in integer paise. A language model never computes a rate, an amount or a total.`,
+    `- Scale, said carefully: India has about 13 million kirana and neighbourhood stores ([Invest India](${INVEST_INDIA_URL}), 2021). How many of them bill regular business buyers has not been counted, and no figure is claimed here.`,
     `- Not built yet: the WhatsApp number that returns a bill for a forwarded voice note.`,
     `- Not measured yet: accuracy on speech outside the ${facts.sampleCount} sample orders, which are stored transcripts, not recordings.`,
     "",
