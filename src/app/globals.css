@@ -74,6 +74,11 @@
   --color-send-deep: #0c6b38;
   --color-send-wash: #e3f3e8;
   --color-send-ink: #0c5a30;
+  /* Clay: the desktop wall around the app column, where the muggulu is drawn (`desk-wall`). */
+  --color-clay: #ecd3bf;
+  --color-clay-light: #f6e5d7;
+  --color-clay-deep: #e2c1a8;
+
   /* The dot-matrix voice wave on Home: quiet dots; its core is diya. */
   --color-dot-off: #e8e5dd;
 
@@ -332,111 +337,32 @@
 }
 
 /*
- * The desktop wall the app column hangs on (lg+ only; phones never see it). Light and Indian, so the
- * midnight column stands out on it. `data-desk` picks one of five walls; `::before` and `::after`
- * carry the pattern and any trim, painted under the column and the note.
+ * The desktop wall the app column hangs on (lg+ only; phones never see it): a muggulu, the rice-flour
+ * kolam drawn on a shop's washed doorstep every morning, on light clay. Light, so the midnight column
+ * stands out on it, and lit a little behind the column. The kolam (`public/desk/muggulu.svg`) is one
+ * unbroken line: four-petal muggus joined tip to tip round their dots, with a loop at each crossing.
+ * It is painted on `::before`, under the column and the notes.
  */
 @utility desk-wall {
   position: relative;
   isolation: isolate;
+  background-color: var(--color-clay);
+  background-image: radial-gradient(
+    1000px 760px at 50% 28%,
+    var(--color-clay-light) 0%,
+    var(--color-clay) 62%,
+    var(--color-clay-deep) 100%
+  );
   background-attachment: fixed;
 
-  &::before,
-  &::after {
+  &::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
     pointer-events: none;
-  }
-
-  /* Chandan: sandalwood, a diya's warm glow behind the column, and a fine grid of muggu dots. */
-  &[data-desk="chandan"] {
-    background-color: #f3e7d0;
-    background-image:
-      radial-gradient(820px 640px at 50% 26%, rgb(255 160 60 / 0.36), rgb(255 160 60 / 0) 70%),
-      linear-gradient(180deg, #f9f1e2 0%, #eedfc2 100%);
-  }
-  &[data-desk="chandan"]::before {
-    background-image: radial-gradient(circle, rgb(170 124 50 / 0.45) 1.3px, transparent 1.9px);
-    background-size: 26px 26px;
-    mask-image: radial-gradient(ellipse 70% 80% at 50% 36%, transparent 25%, #000 80%);
-  }
-
-  /* Muggulu: a rice-flour kolam drawn on a washed clay doorstep. */
-  &[data-desk="muggulu"] {
-    background-color: #ecd3bf;
-    background-image: radial-gradient(1000px 760px at 50% 28%, #f6e5d7 0%, #ecd3bf 62%, #e2c1a8 100%);
-  }
-  &[data-desk="muggulu"]::before {
     background: url("/desk/muggulu.svg") center top / 132px 132px;
     opacity: 0.75;
-  }
-
-  /* Neel: a Jodhpur-blue wall in an indigo dabu block print. */
-  &[data-desk="neel"] {
-    background-color: #d8e3ef;
-    background-image: radial-gradient(1000px 760px at 50% 26%, #ebf1f8 0%, #d8e3ef 62%, #c8d7e9 100%);
-  }
-  &[data-desk="neel"]::before {
-    background: url("/desk/neel.svg") center top / 92px 92px;
-    opacity: 0.7;
-  }
-
-  /*
-   * Bahi-khata: the page of a shop's red ledger. Ruled lines, a double red rule at the head and in
-   * the margin, and the red cloth binding stitched along the left edge.
-   */
-  &[data-desk="bahi"] {
-    background-color: #f7efdc;
-    background-image:
-      linear-gradient(rgb(194 47 47 / 0.5), rgb(194 47 47 / 0.5)),
-      linear-gradient(rgb(194 47 47 / 0.5), rgb(194 47 47 / 0.5)),
-      repeating-linear-gradient(180deg, transparent 0 31px, rgb(38 53 122 / 0.12) 31px 32px);
-    background-size:
-      100% 1.5px,
-      100% 1.5px,
-      auto;
-    background-position:
-      0 18px,
-      0 23px,
-      0 0;
-    background-repeat: no-repeat, no-repeat, repeat;
-    background-attachment: scroll;
-  }
-  &[data-desk="bahi"]::before {
-    right: auto;
-    left: 104px;
-    width: 6px;
-    border-inline: 1.5px solid rgb(194 47 47 / 0.5);
-  }
-  &[data-desk="bahi"]::after {
-    right: auto;
-    width: 28px;
-    background:
-      repeating-linear-gradient(180deg, rgb(246 235 211 / 0.75) 0 9px, transparent 9px 18px) 13px 0 / 2px 100%
-        no-repeat,
-      #9c2424;
-    box-shadow: inset -4px 0 8px rgb(0 0 0 / 0.28);
-  }
-
-  /* Gulabi: a pink-city wall with a jaali screen, and a marigold and mango-leaf toran over the door. */
-  &[data-desk="gulabi"] {
-    background-color: #f1d2c5;
-    background-image: radial-gradient(1000px 760px at 50% 28%, #f9e6dd 0%, #f1d2c5 62%, #e8bfae 100%);
-  }
-  /* The column and the notes start below the toran, so it hangs whole above them. */
-  &[data-desk="gulabi"] {
-    padding-top: 76px;
-  }
-  &[data-desk="gulabi"]::before {
-    background: url("/desk/jaali.svg") center top / 56px 56px;
-  }
-  &[data-desk="gulabi"]::after {
-    bottom: auto;
-    height: 64px;
-    background: url("/desk/toran.svg") center top / 72px 60px repeat-x;
-    filter: drop-shadow(0 4px 3px rgb(110 40 20 / 0.2));
   }
 }
 

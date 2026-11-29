@@ -88,15 +88,9 @@ export interface AppShellProps {
 }
 
 /**
- * The wall the app column hangs on at desktop width (`desk-wall` in globals.css). One name for every
- * screen and the About page.
- */
-export const DESK_WALL = "chandan";
-
-/**
  * The page frame. Phones: a full-width paper column with a sticky header, scrolling content and an
- * optional sticky action bar. Desktop (lg+): the same column, at most 480 px, hangs on a light wall
- * with a fine brass edge and a soft shadow. Paper cards sit beside it: the `intro` to its left and
+ * optional sticky action bar. Desktop (lg+): the same column, at most 480 px, hangs on a light clay
+ * wall drawn with a muggulu (`desk-wall`), with a fine brass edge and a soft shadow. Paper cards sit beside it: the `intro` to its left and
  * the `aside` to its right (both on the right, stacked, between lg and xl).
  */
 export function AppShell({
@@ -112,7 +106,6 @@ export function AppShell({
   return (
     <div
       lang={lang}
-      data-desk={DESK_WALL}
       className={cx(
         // Below xl the column moves left so the notes keep a readable width; from xl it is centred.
         "min-h-dvh bg-paper text-ink lg:desk-wall lg:grid lg:grid-cols-[minmax(0,1fr)_480px_minmax(320px,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-10 lg:gap-y-6 lg:px-8 lg:py-8 xl:grid-cols-[minmax(0,1fr)_480px_minmax(0,1fr)] xl:grid-rows-none",
