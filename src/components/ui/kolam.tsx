@@ -53,7 +53,7 @@ export function Kolam({ size = 72, drawing = true, className }: KolamProps) {
       ))}
       <path
         d={LINE}
-        className="stroke-pen-ring"
+        className="stroke-pen-ring on-night:stroke-white/15"
         strokeWidth={3}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -62,7 +62,7 @@ export function Kolam({ size = 72, drawing = true, className }: KolamProps) {
         d={LINE}
         pathLength={1}
         strokeDasharray={1}
-        className={cx("stroke-pen", drawing && "motion-safe:animate-kolam")}
+        className={cx("stroke-pen on-night:stroke-diya-glow", drawing && "motion-safe:animate-kolam")}
         strokeWidth={3}
         strokeLinecap="round"
         strokeLinejoin="round"

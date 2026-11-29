@@ -21,7 +21,7 @@ export {
 export { Card, Rule, SectionLabel, type CardProps, type RuleProps, type SectionLabelProps } from "./card";
 export { Chip, StatusChip, type ChipProps, type ChipTone, type StatusChipProps } from "./chip";
 export { cx } from "./cx";
-export { DotField, type DotFieldMode, type DotFieldProps } from "./dot-field";
+export { DotField, type DotFieldMode, type DotFieldProps, type DotFieldTone } from "./dot-field";
 export {
   EmptyState,
   Skeleton,
@@ -49,6 +49,7 @@ export { Spinner, type SpinnerProps } from "./spinner";
 export { ListeningStrip, VoiceWave, type ListeningStripProps, type VoiceWaveProps } from "./voice-wave";
 export {
   ToastProvider,
+  toastOffsetAbove,
   useToast,
   type ToastApi,
   type ToastOptions,

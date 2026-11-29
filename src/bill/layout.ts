@@ -66,18 +66,23 @@ export interface BillLayout {
   commands: DrawCommand[];
 }
 
+/**
+ * The bill's colours: the app's "Raat + Diya" palette on paper. Shop name, total and the heavy
+ * rules in midnight-indigo ink (the app's pen), thin rules warm like a ledger's, the bill number
+ * stamp red. The bill stays paper so it prints and reads on any phone.
+ */
 export const BILL_COLOURS = {
-  margin: "#FAF6EC",
+  margin: "#F7F4EC",
   paper: "#FFFFFF",
-  ink: "#16233F",
-  blue: "#1F3FA6",
+  ink: "#121833",
+  blue: "#26357A",
   stamp: "#C22F2F",
-  muted: "#5E6370",
-  ruleFine: "#9AA7CC",
-  ruleHeavy: "#1F3FA6",
-  /** The short rule above the footer: a ledger's gold. Never text. */
-  gold: "#C8901A",
-  goldSoft: "#E6CF96",
+  muted: "#5E6273",
+  ruleFine: "#C9BFA5",
+  ruleHeavy: "#26357A",
+  /** The short rule above the footer: brass, as on the app's night bars. Never text. */
+  gold: "#B8893A",
+  goldSoft: "#E3CB94",
 } as const;
 
 export const BILL_WIDTH = 1080;

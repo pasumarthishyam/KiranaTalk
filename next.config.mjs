@@ -7,6 +7,8 @@ const nextConfig = {
   // Every client gets <title> and the description inside <head>, never streamed in after the
   // body: a crawler or an AI agent that reads the page without running JavaScript sees them.
   htmlLimitedBots: /.*/,
+  // Dev only: let phones reach `next dev` through an ngrok HTTPS tunnel (mic and share need HTTPS).
+  allowedDevOrigins: ["*.ngrok-free.app", "*.ngrok-free.dev", "*.ngrok.app"],
 };
 
 export default nextConfig;

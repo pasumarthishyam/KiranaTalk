@@ -85,6 +85,10 @@ test("sample order to a shared bill image in three taps", async ({ page }) => {
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: flow.billScreen.download }).click();
   expect((await download).suggestedFilename()).toMatch(/^KT-\d{4}\.png$/);
+
+  // Close leaves the bill for the next order: back on Home, where the mic is.
+  await page.getByRole("link", { name: core.common.close, exact: true }).click();
+  await expect(page).toHaveURL(/\/$/);
 });
 
 test("a pasted typed list becomes a priced draft, and its buyer is one tap", async ({ page }) => {

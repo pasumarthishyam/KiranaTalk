@@ -16,7 +16,7 @@ export function BackLink({ href, label }: BackLinkProps) {
     <Link
       href={href}
       aria-label={label}
-      className="inline-flex size-12 shrink-0 items-center justify-center rounded-control text-ink-soft transition-[background-color,color,scale] duration-150 ease-pen hover:bg-paper-deep active:scale-[0.96] active:bg-rule"
+      className="inline-flex size-12 shrink-0 items-center justify-center rounded-control text-ink-soft transition-[background-color,color,scale] duration-150 ease-pen hover:bg-paper-deep active:scale-[0.96] active:bg-rule on-night:text-night-ink on-night:hover:bg-white/[0.08] on-night:active:bg-white/[0.12]"
     >
       <ArrowLeft size={22} strokeWidth={2.1} aria-hidden />
     </Link>

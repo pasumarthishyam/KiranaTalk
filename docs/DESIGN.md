@@ -1,6 +1,8 @@
-# Design system and screens: "Bill book"
+# Design system and screens: "Bill book", palette "Raat + Diya"
 
-Kirana Talk looks like the thing it replaces: an Indian bill book, bound like a red cloth ledger (bahi-khata). Paper, blue ballpoint ink, a red stamped serial number, a yellow highlighter, gold rule lines. The retailer already trusts that object; the app borrows its calm and its clarity. The Indian character comes from the shopkeeper's own things (the ledger's gold rules, a rubber stamp, the dots and single line of a muggu or kolam), never from festival decoration or religious symbols.
+Kirana Talk looks like the thing it replaces: an Indian bill book, bound like a red cloth ledger (bahi-khata). Paper, midnight-indigo ink, a red stamped serial number, a yellow highlighter, brass rule lines. The retailer already trusts that object; the app borrows its calm and its clarity. The Indian character comes from the shopkeeper's own things (the ledger's rules, a rubber stamp, the dots and single line of a muggu or kolam) and from the light of a diya, never from religious symbols.
+
+The palette is "Raat + Diya", a festival night (chosen by the owner on 29 Nov 2026 over "Neel + Genda", indigo and marigold). Midnight bars frame every screen: the header on top, and on the four main screens the tab bar at the bottom. On night, text is ivory, trim is brass, and light is diya orange. Home's mic sits in a midnight band with lamp-light dots; on a laptop the whole page around the app is a night sky. The working surface stays paper, so lists, forms and the bill read in daylight.
 
 This file is the reference for anyone building or reviewing a screen. Tokens live in `src/app/globals.css`; components live in `src/components/ui`.
 
@@ -17,26 +19,31 @@ This file is the reference for anyone building or reviewing a screen. Tokens liv
 
 ## Tokens
 
-| Role                                   | Token (Tailwind class stem)                  | Value                           |
-| -------------------------------------- | -------------------------------------------- | ------------------------------- |
-| Page behind the sheet (desktop)        | `paper-deep`                                 | `#F1EBDB`                       |
-| App background                         | `paper`                                      | `#FAF6EC`                       |
-| Cards, lists, bottom bar               | `card`                                       | `#FFFFFF`                       |
-| Hairlines                              | `rule`, `rule-strong`                        | `#E5DFD0`, `#C9C2AE`            |
-| Text                                   | `ink`, `ink-soft`, `ink-mute`                | `#16233F`, `#414B60`, `#5E6370` |
-| Primary actions, mic, links, "changed" | `pen`, `pen-deep`, `pen-wash`, `pen-ring`    | `#1F3FA6` family                |
-| Bill number, rate problems, recording  | `stamp`, `stamp-deep`, `stamp-wash`          | `#C22F2F` family                |
-| Unclear lines                          | `marker`, `marker-deep`, `marker-ink`        | `#FFF1BF` family                |
-| Share only                             | `send`, `send-deep`, `send-wash`, `send-ink` | `#128C4B` family                |
-| Ledger rules, dots, small marks        | `gold`, `gold-soft`, `gold-wash`             | `#C8901A` family                |
+| Role                                                       | Token (Tailwind class stem)                                 | Value                              |
+| ---------------------------------------------------------- | ----------------------------------------------------------- | ---------------------------------- |
+| Night: header, tab bar, Home's band, desktop page          | `night`, `night-raised`, `night-glow`                       | `#0E1430`, `#182150`, `#26326C`    |
+| Text on night                                              | `night-ink`, `night-mute`                                   | `#F6EBD3` (ivory), `#A9A7B8`       |
+| Diya light: the wave's core, dots on night, the mic's glow | `diya`, `diya-glow`                                         | `#FF8A1F`, `#FFB347`               |
+| App background                                             | `paper`, `paper-deep`                                       | `#F7F4EC`, `#EEE8DA`               |
+| Cards, lists, bottom bar                                   | `card`                                                      | `#FFFFFF`                          |
+| Hairlines                                                  | `rule`, `rule-strong`                                       | `#E6E0D1`, `#C9C2AE`               |
+| Text                                                       | `ink`, `ink-soft`, `ink-mute`                               | `#121833`, `#3B4158`, `#5E6273`    |
+| Primary actions, mic, links, "changed"                     | `pen`, `pen-deep`, `pen-wash`, `pen-ring`                   | `#26357A` family (midnight indigo) |
+| Bill number, rate problems, recording                      | `stamp`, `stamp-deep`, `stamp-wash`; on night `stamp-night` | `#C22F2F` family; `#FF9A75`        |
+| Unclear lines                                              | `marker`, `marker-deep`, `marker-ink`                       | `#FFF1BF` family                   |
+| WhatsApp only: Share, the voice-note tile                  | `send`, `send-deep`, `send-wash`, `send-ink`                | `#128C4B` family                   |
+| Home guide's dot-matrix wave                               | `dot-off` (with `pen` lit and `diya` core)                  | `#E8E5DD`                          |
+| Brass: rules, dots, small marks, night trim                | `gold`, `gold-soft`, `gold-wash`, `brass-light`             | `#C9A052` family, `#E0B867`        |
 
-Gold is decoration only (rules, dots, the section diamond). It is never text: gold on paper is under 3:1.
+Brass on paper is decoration only (rules, dots, the section diamond), never text: it is under 3:1 there. On night, `brass-light` is readable and marks the active tab, the step numbers and header actions.
+
+**Night surfaces.** An element with `data-surface="night"` (the header, the tab bar, Home's band, the working panel's band, the onboarding welcome, the desktop side note) is night; anything inside it can style itself with the `on-night:` variant (`on-night:text-night-ink`). Kit parts that sit on night already do: the back arrow, ghost and icon buttons (ivory, brass text), the language pill (brass outline on a faint white fill), the bill number (`stamp-night`), the mic (a lamp glow instead of a shadow, a brass halo, a vermilion one while listening), progress steps (brass ticks), the kolam (a diya-orange line). Utilities: `night-band` (a lit centre fading to midnight), `night-sky` (the desktop page), shadows `shadow-over-night` (a card floating over a band's edge), `shadow-column-night`, `shadow-mic-night`. The phone's status bar is `night` too (`themeColor`).
 
 Type: `text-caption` 13 px, `text-body` 16 px, `text-item` 17 px, `text-title` 20 px, `text-total` 28 px. Weights 400, 500, 600, 700. Latin and digits are Inter; Telugu is Noto Sans Telugu; Hindi is Noto Sans Devanagari. Amounts, quantities, bill numbers and times use the `num` utility. Telugu and Hindi captions and body text get a line height of at least 1.6 (the `text-*` utilities alone would set 1.4 and 1.5, too tight for vowel signs and conjuncts).
 
 The hero mic shows its running clock only while listening, in place of the caption under it; it reserves no empty row at rest.
 
-Space on an 8 px rhythm: 16 px screen gutters, 12 px between cards, 24 px between sections. Radii: 12 px controls, 14 px cards, 22 px sheets, 6 px for chips and the rate pill (they read as small stamped tags, the same on every screen), full for the mic. Elevation is a hairline plus `shadow-card`; only sheets and toasts float. Headers and bottom bars are opaque (header on `paper`, bottom bar on `card`): content never shows through them.
+Space on an 8 px rhythm: 16 px screen gutters, 12 px between cards, 24 px between sections. Radii: 12 px controls, 14 px cards, 22 px sheets, 6 px for chips and the rate pill (they read as small stamped tags, the same on every screen), full for the mic. Elevation is a hairline plus `shadow-card`; only sheets, toasts and the card over Home's band float. Headers and bottom bars are opaque (header and tab bar on `night` with a brass edge, action bars on `card`): content never shows through them.
 
 Colour is never the only signal: every mark also has words or an icon.
 
@@ -60,7 +67,7 @@ Colour is never the only signal: every mark also has words or an icon.
 | Home demo           | Spoken words appear one by one, then the bill line they become; three examples turn over every 5 s                                                                                                                                              | `HomeDemo`, `animate-word-in`, `animate-line-in`                  |
 | Listening           | A live wave: a bar enters at the right every 75 ms, as tall as the voice at that moment, and scrolls left; in silence a row of small dots keeps moving. Above it "Listening" with a blinking red light. Ripples leave the mic one after another | `ListeningStrip`, `VoiceWave`, `src/components/ui/voice-wave.tsx` |
 | Working             | The kolam line draws itself, holds, lifts                                                                                                                                                                                                       | `animate-kolam`                                                   |
-| Going to a screen   | A pen bar fades in on the tapped tab (top edge) or row (left edge) after 100 ms and stays until the screen arrives                                                                                                                              | `LinkPending`, `src/components/ui/link-pending.tsx`               |
+| Going to a screen   | A bar fades in on the tapped tab (brass, top edge) or row (pen ink, left edge) after 100 ms and stays until the screen arrives                                                                                                                  | `LinkPending`, `src/components/ui/link-pending.tsx`               |
 | Sent                | The stamp comes down with a little overshoot (`ease-thump`), the only overshoot in the app                                                                                                                                                      | `animate-stamp`                                                   |
 
 The mic itself is lit from above (`mic-face`, `mic-face-live`): a three-stop ink gradient, a top highlight and a soft drop shadow in its own colour. The dot field draws at 30 frames a second on one canvas and stops drawing when nothing moves.
@@ -94,19 +101,19 @@ A banner's action sits under its text, lined up with it, never beside it: beside
 
 Top to bottom:
 
-1. Header: shop name (title weight 600, at most two balanced lines) on the left; a language button on the right: a white bordered pill (40 px inside a 48 px target) with a globe, the current language name and a chevron, so it reads as a picker even to someone who cannot read the name. It opens a sheet with three large options: తెలుగు, हिन्दी, English.
-2. Demo banner, only when a key is missing: one quiet `pen-wash` strip with the demo sentence.
-3. Hero: the 96 px mic, centred on its dot field, with "Say the order" beneath it in title size and "Tap and speak" as a caption. The dots stop above the label, so the words sit on clean paper.
-4. Until the day's first order: the demo card "Say it like this", a spoken phrase in pen blue and, under a dashed gold rule, the bill line it becomes. The tap-hint finger shows on the mic for the same period.
-5. Three equal tiles in a row (icon in a pen-wash circle above a short label, at least 88 px tall, white, hairline): "Voice note", "Paste a list", "Sample order".
+1. Header (night): shop name in ivory (title weight 600, at most two balanced lines) on the left; a language button on the right: a pill outlined in brass on a faint white fill (40 px inside a 48 px target) with a brass globe, the current language name and a chevron, so it reads as a picker even to someone who cannot read the name. It opens a sheet with three large options: తెలుగు, हिन्दी, English.
+2. Hero, the night band: edge to edge under the header, a lit centre fading to midnight. The 96 px mic (midnight face, brass halo, a lamp glow under it) is centred on a field of lamp-light dots, warm amber by the mic fading to dim brass; every 5 s one ripple leaves it with a diya-orange ring. "Say the order" beneath it in ivory, "Tap and speak" in night-mute. The dots stop above the label. A voice problem (blocked, nothing heard) shows as a banner inside the band, under the caption.
+3. Floating over the band's bottom edge (it overlaps by 70 px, with a brass hairline and `shadow-over-night`), always, so anyone opening the app (a judge included) knows what to say after the tap: the demo card "Say it like this". At its left a dot-matrix voice wave: a square of 7 by 7 round dots, 38 by 38 px, quiet grey with lit dots in `pen` and one `diya` orange dot at the core. At rest it is a flat line through the orange core; while an example's words come in, the columns rise and fall around it, tallest in the middle and fading to the edges, stepped at about 12 frames a second like an LED display, then it settles back. Beside it the label, a spoken phrase in pen blue with a price in it ("కంది పప్పు 5 కిలోలు ₹150"), its words coming in one by one, and, under a dashed gold rule, the bill line it becomes. Every 4.5 s the next example plays in the next language (Telugu, Hindi, English, starting with the shop's); the bill line is in the language it was said in, as the bill would be. Nothing says "any language": the changing languages say it. Line heights are fixed so the card keeps one height in every language. With reduced motion the first example stays, still, and the wave rests. The tap-hint finger shows on the mic until the day's first order.
+4. Demo banner, only when a key is missing, sits under the floating card: one quiet `pen-wash` strip with the demo sentence.
+5. Three equal tiles in a row (icon in a pen-wash circle above a short label, at least 88 px tall, white, hairline): "Voice note", "Paste a list", "Sample order". The voice-note tile is WhatsApp's: a round chat bubble holding a voice wave, in a `send-wash` circle drawn in `send` green, with a green caption under the label ("WhatsApp", "వాట్సాప్ నుంచి", "व्हाट्सऐप से"), so a WhatsApp voice note (or any recording) reads as the thing to bring here. It is not WhatsApp's logo.
 6. Section label "Today's orders", then a ruled white list. Row: buyer name (or "No buyer yet"), a caption "9 items · ₹2,750", the status chip and the time on the right. Empty: a small empty state, "No orders yet today", with a "Try a sample order" action.
 7. Demo shop only: one white row, "New here? See what this app does", with an info tile and an arrow, leading to About. In a Telugu or Hindi shop the same words follow in English in caption size. A retailer's own shop does not show it.
-8. Tab bar.
+8. Tab bar (night): ivory icons and labels for the open tab with a short brass bar on its top edge, night-mute for the others. A tapped tab takes the same brass bar while its screen is on the way.
 
 States:
 
-- **Listening.** The mic turns stamp red with a level ring and a timer, and the dots behind it turn red and ripple without a pause. The tiles and list give way to a white "heard so far" card: "Listening" with a blinking light, the live wave, then the interim words in item size (or, when the audio is sent for transcription, the line saying it is recording). The screen is never still while the mic is open. Below it a ghost "Cancel". Tapping the mic stops.
-- **Working.** A full-height paper panel replaces the content: the heard words at the top (for a sample, its transcript), then the kolam drawing itself beside "Writing the bill", then three steps (Listening, Finding items, Pricing) ticking off. Minimum display time 900 ms so it never flashes.
+- **Listening.** The mic turns sindoor vermilion (`mic-face-live`) with a warm halo that breathes with the voice; the dots burn hotter (vermilion by the mic, diya orange, ember at the edge) and ripple without a pause. "Tap to stop" in ivory and the clock in `stamp-night` with a pulsing dot. The guide card gives way to a white "heard so far" card floating in the same place: "Listening" with a blinking light, the live wave, then the interim words in item size (or, when the audio is sent for transcription, the line saying it is recording). The screen is never still while the mic is open. Below it an outlined "Cancel" with a cross. Tapping the mic stops.
+- **Working.** Home's layout stays, so recording, working and the draft read as one scene: on the night band the kolam draws itself in diya orange among the resting lamp dots, "Writing the bill" in ivory under it, then three steps (Listening, Finding items, Pricing) ticking off with brass discs. The heard words (for a sample, its transcript) float in a card over the band's edge. Minimum display time 900 ms so it never flashes.
 - **Voice note.** The tile opens the system file picker (`accept="audio/*"` plus the extensions in spec 7.2). With no speech key the answer is the "Speech key not set" message in an inline banner under the tiles, with a "Type instead" action that opens the paste sheet; nothing else changes.
 - **Network failure.** Making a bill or loading a list that fails offline shows "No internet" in an inline error banner with "Try again".
 - **Paste a list.** A sheet with a large textarea (placeholder: a three-line example), "Paste" from clipboard when the browser allows, and a primary "Make bill".
@@ -157,7 +164,7 @@ A sent order is read-only: the bottom bar shows one status action, "Mark packed"
 
 ### Bill `/orders/[id]/bill`
 
-Header: back, "Bill", the bill number. The bill image sits on `paper-deep` like a slip on a counter, with a soft card shadow, scaled to the column width. Bottom bar: a large green "Share" with a share icon and a secondary "Download". After a successful share the order becomes Sent and the screen shows a small confirmation ("Sent" with a tick, the buyer name, and the bill number stamped at the right) with "Mark packed" and "New order". After a download, a toast offers "Mark as sent".
+Header: back, "Bill", the bill number. The bill image sits on `paper-deep` like a slip on a counter, with a soft card shadow, scaled to the column width. Bottom bar: one row, so more of the bill shows. The large button on the right, under the thumb, is always the next step; two tiles to its left (icon over a short label, as tall as the button, each as wide as its label between 64 and 104 px) are the other ways on. Before the bill goes out: "Close" and "Download" beside a green "Share". Close goes to Home, where the mic is, for the next order; the bill stays in today's orders. While the image is drawn, Share keeps its label with a spinner for its icon, so nothing moves when it is ready, and Download is in quiet ink; a tap on either says the image is being prepared. After a successful share the order becomes Sent and a small confirmation sits above the row ("Sent" with a tick, the buyer name, and the bill number stamped at the right); the row becomes "Share" (again) and "Mark packed" (then "Download" once packed) beside a pen-blue "Next order" with a mic icon, which goes to Home. After a download, a toast offers "Mark as sent". Toasts sit 8 px above the bar, measured, since its height changes with its state and the language. The bar clips sideways overflow so the stamp landing from 2.3 times its size never widens the page on a phone. At 360 px every label stays on one line in all three languages; the main button's padding is 12 px so "తర్వాతి ఆర్డర్" fits beside two tiles.
 
 ### Buyers `/buyers` and `/buyers/[id]`
 
@@ -181,7 +188,9 @@ Three metric cards: orders processed, median seconds from input to draft, share 
 
 ### Onboarding `/onboarding`
 
-Five steps with step dots at the top and "Skip" always available:
+Before anything changes, a welcome on the night: the whole screen down to the action bar is the night band, with the shop icon in a brass-ringed lamp glow among resting dots, "Set up your own shop" in ivory and one sentence on what setting up clears. "Continue" and "Cancel" sit in the white action bar.
+
+Then five steps with step dots at the top and "Skip" always available:
 
 1. Language: three large buttons.
 2. Shop name: the hero mic, the heard name in title size, "Say it again" and "Type instead".
@@ -193,7 +202,7 @@ Five steps with step dots at the top and "Skip" always available:
 
 A document, not a work screen: what the app does, who asked for it, one order worked into a bill, how it is built and what its limits are. It is for someone meeting the app for the first time (a judge, or an AI agent handed the live link) and is in English whatever the shop's language is; a Telugu or Hindi shop is told so in one line under the title.
 
-- **Sheet.** One paper sheet up to 860 px wide, centred on `paper-deep` on wide screens, full width on a phone. The usual header: back arrow to Home, the title, and "Open the app" from 640 px up.
+- **Sheet.** One paper sheet up to 860 px wide, centred on the night sky on wide screens like the app's column, full width on a phone. The usual night header: back arrow to Home, the title in ivory, and "Open the app" in brass from 640 px up.
 - **Lead.** A caption line, the tagline in total size, three short paragraphs (the last in ink, weight 500), four fact chips, then "Open the app" (primary) and "Read the source" (secondary), stacked on a phone.
 - **Sections.** Each title is in title size behind an 8 px gold diamond. Running text keeps to 68 characters a line. Asides sit behind a 2 px gold rule in caption size.
 - **The worked order.** Two cards: what the buyer sent (their words in their own script, then in English under a dashed rule) and the bill the engine drafts, a real table that closes on a double gold rule. A line the buyer named carries their words under it in pen blue; every other line came from the usual list. On wide screens the order stays in view beside the bill while the bill scrolls. Under them, three figures: cards side by side from 640 px up, rows of label and value on a phone.
@@ -204,7 +213,7 @@ A document, not a work screen: what the app does, who asked for it, one order wo
 
 No screen shows a route-level loading skeleton. Every page is sent whole, so a reader that does not run JavaScript (a crawler, a link preview, an AI agent) gets the screen and not a placeholder. Pages read a local SQLite file and answer at once; waiting states belong to actions (Listening, Working), not to navigation.
 
-A tap still answers at once on a slow connection. A tapped tab takes the page-tab mark (the pen bar on its top edge) while its screen is on the way, and a tapped row takes a pen bar down its left edge (`LinkPending`, `src/components/ui/link-pending.tsx`). The bar fades in after 100 ms, so a fast navigation shows nothing, and nothing changes size.
+A tap still answers at once on a slow connection. A tapped tab takes the page-tab mark (the brass bar on its top edge) while its screen is on the way, and a tapped row takes a bar in pen ink down its left edge (`LinkPending`, `src/components/ui/link-pending.tsx`). The bar fades in after 100 ms, so a fast navigation shows nothing, and nothing changes size.
 
 ## Copy
 

@@ -1,12 +1,13 @@
 "use client";
 
-import { AudioLines, ClipboardList, Inbox, Sparkles, type LucideIcon } from "lucide-react";
+import { ClipboardList, Inbox, Sparkles, X, type LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useId, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import {
   Banner,
   Button,
   Card,
+  cx,
   DotField,
   EmptyState,
   ListeningStrip,
@@ -26,6 +27,7 @@ import { HomeDemo } from "./home-demo";
 import { PasteSheet } from "./paste-sheet";
 import { SamplesSheet } from "./samples-sheet";
 import { useHydrated } from "./use-hydrated";
+import { VoiceNoteBubble } from "./voice-glyphs";
 import { WorkingPanel } from "./working-panel";
 
 interface HomeCaptureProps {
@@ -216,18 +218,24 @@ export function HomeCapture({
 
   return (
     <div className="flex flex-1 flex-col gap-6">
-      {demoMode && !capturing ? <Banner tone="info">{t("demo.banner")}</Banner> : null}
-
-      <div className="relative flex flex-col items-center text-center">
+      {/*
+       * Raat: the mic sits in a night band that runs edge to edge under the header, with lamp-light
+       * dots around it. Its bottom padding is where the card below floats over the band's edge.
+       */}
+      <div
+        data-surface="night"
+        className="night-band relative -mx-4 -mt-4 flex flex-col items-center px-4 pt-4 pb-[90px] text-center"
+      >
         {/*
          * The dots fan out from the mic's centre: 32 px of margin plus half of its 96 px, plus the
-         * 16 px the field reaches above the hero. It runs to the screen's edges, behind everything.
+         * 16 px of the band above the mic's box.
          */}
         <DotField
+          tone="night"
           mode={voice.state === "listening" ? "listening" : micState === "idle" ? "idle" : "rest"}
           level={voice.level}
           centerY={96}
-          className="absolute -inset-x-4 -top-4 h-56 w-[calc(100%+2rem)]"
+          className="absolute inset-x-0 top-0 h-56 w-full"
         />
         <MicButton
           size="hero"
@@ -240,75 +248,102 @@ export function HomeCapture({
           onPress={() => (voice.state === "listening" ? voice.stop() : voice.start())}
           labels={{ idle: t("home.sayOrder"), listening: t("voice.tapToStop"), working: t("voice.working") }}
         />
-        <p aria-hidden className="relative -mt-3 text-title font-semibold text-ink">
+        <p aria-hidden className="relative -mt-3 text-title font-semibold text-night-ink">
           {voice.state === "listening"
             ? t("voice.tapToStop")
             : voice.state === "working"
               ? t("voice.working")
               : t("home.sayOrder")}
         </p>
-        <p aria-hidden className="relative mt-1 min-h-6 text-caption text-ink-mute">
+        <p aria-hidden className="relative mt-1 min-h-6 text-caption text-night-mute">
           {voice.state === "listening" ? (
-            <span className="num inline-flex items-center gap-1.5 text-body font-semibold text-stamp">
-              <span className="size-2 rounded-full bg-stamp" />
+            <span className="num inline-flex items-center gap-1.5 text-body font-semibold text-stamp-night">
+              <span className="size-2 rounded-full bg-stamp-night motion-safe:animate-pulse" />
               {formatClock(voice.seconds)}
             </span>
           ) : (
             t(tapToSpeakKey(captureMode))
           )}
         </p>
+        {problem && !capturing ? (
+          <div className="relative mt-4 w-full text-left">
+            <Banner
+              tone="warning"
+              action={
+                problem === "nothing_heard"
+                  ? undefined
+                  : { label: t("voice.typeInstead"), onClick: openPaste }
+              }
+            >
+              {t(voiceErrorKey(problem, captureMode))}
+            </Banner>
+          </div>
+        ) : null}
       </div>
 
-      {problem && !capturing ? (
-        <Banner
-          tone="warning"
-          action={
-            problem === "nothing_heard" ? undefined : { label: t("voice.typeInstead"), onClick: openPaste }
-          }
-        >
-          {t(voiceErrorKey(problem, captureMode))}
-        </Banner>
-      ) : null}
+      {/*
+       * The card that floats over the band's edge: what is being heard while the mic is open,
+       * otherwise the guide, so whoever opens the app (a judge included) sees what to say.
+       */}
+      <div className="relative z-10 -mt-[94px]">
+        {capturing ? (
+          <section
+            aria-labelledby={`${ids}-heard`}
+            className="flex min-h-32 flex-col gap-3 rounded-card border border-gold/30 bg-card px-4 py-3 shadow-over-night"
+          >
+            <p id={`${ids}-heard`} className="text-caption font-semibold text-ink-mute">
+              {t("home.heardSoFar")}
+            </p>
+            {/* The live wave: proof that the mic is open and hearing, even before any word shows. */}
+            {voice.state === "listening" ? (
+              <ListeningStrip label={t("home.stepListening")} level={voice.level} />
+            ) : null}
+            <p
+              aria-live="polite"
+              className={voice.interimText ? "break-words text-item text-ink" : "text-body text-ink-mute"}
+            >
+              {voice.interimText ||
+                (captureMode === "record" ? t("home.recordingPlaceholder") : t("home.listeningPlaceholder"))}
+            </p>
+          </section>
+        ) : (
+          <HomeDemo />
+        )}
+      </div>
 
       {capturing ? (
-        <section className="flex flex-col gap-3" aria-labelledby={`${ids}-heard`}>
-          <div>
-            <SectionLabel>
-              <span id={`${ids}-heard`}>{t("home.heardSoFar")}</span>
-            </SectionLabel>
-            <Card padded className="flex min-h-32 flex-col gap-3">
-              {/* The live wave: proof that the mic is open and hearing, even before any word shows. */}
-              {voice.state === "listening" ? (
-                <ListeningStrip label={t("home.stepListening")} level={voice.level} />
-              ) : null}
-              <p
-                aria-live="polite"
-                className={voice.interimText ? "break-words text-item text-ink" : "text-body text-ink-mute"}
-              >
-                {voice.interimText ||
-                  (captureMode === "record"
-                    ? t("home.recordingPlaceholder")
-                    : t("home.listeningPlaceholder"))}
-              </p>
-            </Card>
-          </div>
-          <Button variant="ghost" fullWidth onClick={voice.cancel} disabled={voice.state === "working"}>
-            {t("common.cancel")}
-          </Button>
-        </section>
+        <Button
+          variant="secondary"
+          icon={X}
+          fullWidth
+          onClick={voice.cancel}
+          disabled={voice.state === "working"}
+        >
+          {t("common.cancel")}
+        </Button>
       ) : (
         <>
-          {/* Until the day's first order, show what speaking an order does. */}
-          {hasOrders ? null : <HomeDemo />}
+          {demoMode ? <Banner tone="info">{t("demo.banner")}</Banner> : null}
           <div className="flex flex-col gap-3">
             <div className="grid grid-cols-3 gap-3">
+              {/* WhatsApp's green and a chat bubble: forward a voice note (or a call recording) here. */}
               <Tile
-                icon={AudioLines}
+                icon={<VoiceNoteBubble />}
+                tone="send"
                 label={t("home.tileVoiceNote")}
+                caption={t("home.tileVoiceNoteFrom")}
                 onClick={() => fileInput.current?.click()}
               />
-              <Tile icon={ClipboardList} label={t("home.tilePaste")} onClick={openPaste} />
-              <Tile icon={Sparkles} label={t("home.tileSample")} onClick={() => setSheet("samples")} />
+              <Tile
+                icon={<TileIcon icon={ClipboardList} />}
+                label={t("home.tilePaste")}
+                onClick={openPaste}
+              />
+              <Tile
+                icon={<TileIcon icon={Sparkles} />}
+                label={t("home.tileSample")}
+                onClick={() => setSheet("samples")}
+              />
             </div>
             <input
               ref={fileInput}
@@ -373,17 +408,46 @@ export function HomeCapture({
   );
 }
 
-function Tile({ icon: Icon, label, onClick }: { icon: LucideIcon; label: string; onClick: () => void }) {
+function TileIcon({ icon: Icon }: { icon: LucideIcon }) {
+  return <Icon size={22} strokeWidth={2} aria-hidden />;
+}
+
+interface TileProps {
+  icon: ReactNode;
+  label: string;
+  /** A short second line under the label, e.g. where the voice note comes from. */
+  caption?: string;
+  /** pen: the app's blue. send: WhatsApp green, for the tile that takes WhatsApp voice notes. */
+  tone?: "pen" | "send";
+  onClick: () => void;
+}
+
+function Tile({ icon, label, caption, tone = "pen", onClick }: TileProps) {
+  // The caption describes the tile rather than joining its name, so the name stays the label.
+  const captionId = useId();
   return (
     <button
       type="button"
       onClick={onClick}
+      aria-describedby={caption ? captionId : undefined}
       className="flex min-h-[88px] cursor-pointer flex-col items-center justify-start gap-2 rounded-card border border-rule bg-card px-2 pt-3 pb-3 text-center shadow-card transition-[background-color,scale] duration-150 ease-pen hover:bg-paper active:scale-[0.98] active:bg-paper-deep"
     >
-      <span className="flex size-10 items-center justify-center rounded-full bg-pen-wash text-pen">
-        <Icon size={22} strokeWidth={2} aria-hidden />
+      <span
+        className={cx(
+          "flex size-10 items-center justify-center rounded-full",
+          tone === "send" ? "bg-send-wash text-send" : "bg-pen-wash text-pen",
+        )}
+      >
+        {icon}
       </span>
-      <span className="text-body font-semibold text-ink">{label}</span>
+      <span className="flex flex-col">
+        <span className="text-body font-semibold text-ink">{label}</span>
+        {caption ? (
+          <span id={captionId} aria-hidden className="text-caption font-semibold text-send-ink">
+            {caption}
+          </span>
+        ) : null}
+      </span>
     </button>
   );
 }

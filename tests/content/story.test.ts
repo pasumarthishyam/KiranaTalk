@@ -186,27 +186,33 @@ describe("the story", () => {
     expect(next?.blocks.flatMap(texts).join(" ")).toContain("Nothing in this section is built yet.");
   });
 
-  it("gives the number of shops with its source and claims no market size", () => {
+  it("says why a shop needs the list, in two short paragraphs", () => {
     const scale = STORY.sections.find((section) => section.id === "scale");
+    // Two paragraphs and nothing else: no aside, no caveat block.
+    expect(scale?.blocks.map((block) => block.kind)).toEqual(["p", "p"]);
     const text = scale?.blocks.flatMap(texts).join(" ") ?? "";
+    expect(text.split(/\s+/).length).toBeLessThanOrEqual(200);
+    // The jobs the one list does: bill, calculation, record and the buyer's proof.
+    for (const job of ["the bill", "the calculation", "the record of what was packed", "the buyer's proof"]) {
+      expect(text).toContain(job);
+    }
     // One outside figure, linked to where it comes from.
     expect(text).toContain(`[Invest India](${INVEST_INDIA_URL})`);
     expect(text).toContain("about 13 million");
-    // And said for what it is: a count of shops, not of customers.
-    expect(text).toContain("It is not how many need this, and it is not a forecast.");
-    expect(text).toContain("We found no published figure and have not made one up.");
     // No other count, share or currency figure rides along with it.
     const numbers = text.replace(INVEST_INDIA_URL, "").match(/\d+(?:[.,]\d+)*/g) ?? [];
-    expect(numbers).toEqual(["13", "13", "2021"]);
+    expect(numbers).toEqual(["13"]);
     expect(text).not.toMatch(/₹|\$|crore|billion|market size/i);
     expect(text).not.toMatch(/\bTAM\b/);
   });
 
   it("says the same about the shops in the README", () => {
     const readme = fs.readFileSync(path.join(root, "README.md"), "utf8");
-    expect(readme).toContain(`[Invest India](${INVEST_INDIA_URL})`);
-    expect(readme).toContain("It is not how many need this, and it is not a forecast.");
-    expect(readme).toContain("We found no published figure and have not made one up.");
+    const scale = STORY.sections.find((section) => section.id === "scale");
+    expect(readme).toContain(`## ${scale?.title}`);
+    for (const paragraph of scale?.blocks.flatMap(texts) ?? []) {
+      expect(readme).toContain(paragraph);
+    }
   });
 });
 

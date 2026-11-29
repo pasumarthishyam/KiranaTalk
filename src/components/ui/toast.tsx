@@ -50,6 +50,22 @@ export function toastDurationMs(options: Pick<ToastOptions, "tone" | "durationMs
   return options.action ? Math.max(base, TOAST_ACTION_MIN_MS) : base;
 }
 
+/**
+ * The `bottomOffset` that sets a toast `gap` px above a bottom bar of the measured height. The
+ * toast adds the safe-area inset itself, so when the bar's bottom padding is that inset (larger
+ * than the bar's base padding, `pb-safe`'s 1rem, which is `basePadding` px at the page's root
+ * font size) it is left out rather than counted twice.
+ */
+export function toastOffsetAbove(
+  barHeight: number,
+  barPaddingBottom: number,
+  gap = 8,
+  basePadding = 16,
+): number {
+  const inset = barPaddingBottom > basePadding + 0.5 ? barPaddingBottom : 0;
+  return Math.round(barHeight - inset + gap);
+}
+
 /** The clock a pausable timer runs on; the browser's in the app, a fake one in tests. */
 export interface TimerHost {
   setTimeout: (callback: () => void, ms: number) => number;

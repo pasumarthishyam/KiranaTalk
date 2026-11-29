@@ -189,7 +189,7 @@ Measured on the images (CSS px): the About row on Home is 96 px tall in Telugu w
 | P5-07 | About, steps             | en-360         | Low      | "1 1/2" breaks across two lines.                                                                                                                                                                                                                       | A no-break space keeps it together.                                                                                                              | Fixed  | te-360 round three  |
 | P5-08 | About, foot              | en-360         | Low      | The links at the foot are 20 px tall in a wrapped row.                                                                                                                                                                                                 | 44 px rows on touch screens.                                                                                                                     | Fixed  | en-360 round two    |
 | P5-09 | About, figures           | te-360         | Low      | With the timing figure gone, three cards share a 328 px row and "total, worked out in code" wraps to four lines.                                                                                                                                       | On a phone the figures are rows, label then value; three cards from 640 px up.                                                                   | Fixed  | te-360 round four   |
-| P5-10 | Every screen, navigation | te-360         | Medium   | With the loading skeleton removed, a tap on a tab or a row shows nothing until the next screen arrives; on a slow connection that is a second or more with no answer. Raised by the code review, then seen with the next screen held back two seconds. | A pen bar fades in on the tapped tab (top edge, the page-tab mark) or row (left edge) after 100 ms and stays until the screen arrives.           | Fixed  | te-360 round four   |
+| P5-10 | Every screen, navigation | te-360         | Medium   | With the loading skeleton removed, a tap on a tab or a row shows nothing until the next screen arrives; on a slow connection that is a second or more with no answer. Raised by the code review, then seen with the next screen held back two seconds. | A bar fades in on the tapped tab (top edge, the page-tab mark) or row (left edge) after 100 ms and stays until the screen arrives.               | Fixed  | te-360 round four   |
 
 Counts for pass 5:
 
@@ -201,6 +201,8 @@ Counts for pass 5:
 | **Total** | **10** | **10** | **0** |
 
 Not covered by this pass: a real phone, and the About page below its first screen in Telugu and Hindi shops (its body is the same English text in all three).
+
+After this pass the branch was merged with the "Raat + Diya" palette, and the screens it touches were captured again on the production build at phone width and at 1280 px: the About header on night with "Open the app" in brass, the About sheet on the night sky, the About link in brass on Home's desktop note, and the pending bar on a tapped tab in brass like the open tab's mark. Four images, no defect. The picture at the top of the About page was taken again in the new palette.
 
 Removed in this change: the route-level loading skeleton. No screenshot shows it any more because no page streams; see "About" in `docs/DESIGN.md`.
 

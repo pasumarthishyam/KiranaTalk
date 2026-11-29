@@ -280,13 +280,20 @@ function DraftScreen({ initialOrder, initialSuggestions, captureMode, arrive }: 
       onClick={() => setBuyerSheet("pick")}
       aria-haspopup="dialog"
       aria-label={order.buyer ? t("draft.changeBuyer", { name: order.buyer.name }) : t("draft.chooseBuyer")}
-      className="-mx-1 -my-2 inline-flex min-h-12 max-w-full cursor-pointer items-center gap-1.5 rounded-md px-1 text-left align-middle text-ink underline-offset-4 hover:underline"
+      className="-mx-1 -my-2 inline-flex min-h-12 max-w-full cursor-pointer items-center gap-1.5 rounded-md px-1 text-left align-middle text-ink underline-offset-4 hover:underline on-night:text-night-ink on-night:decoration-gold"
     >
       <span className="line-clamp-2 min-w-0 py-0.5 text-balance">
         {order.buyer?.name ?? t("draft.newBill")}
       </span>
       {/* With no buyer the strip under the header carries the buyer controls; the title stays neutral. */}
-      {order.buyer ? <Pencil size={16} strokeWidth={2.25} aria-hidden className="shrink-0 text-pen" /> : null}
+      {order.buyer ? (
+        <Pencil
+          size={16}
+          strokeWidth={2.25}
+          aria-hidden
+          className="shrink-0 text-pen on-night:text-brass-light"
+        />
+      ) : null}
     </button>
   ) : (
     (order.buyer?.name ?? t("home.noBuyerYet"))
