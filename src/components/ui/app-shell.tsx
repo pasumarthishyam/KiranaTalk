@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ReactNode, Ref } from "react";
 import { cx } from "./cx";
 
 export interface HeaderProps {
@@ -43,15 +43,18 @@ export function Header({ title, subtitle, leading, actions, className }: HeaderP
 export interface BottomBarProps {
   children: ReactNode;
   className?: string;
+  /** The bar's element, e.g. to measure it so toasts sit just above it. */
+  ref?: Ref<HTMLDivElement>;
 }
 
 /**
  * The sticky action bar at the bottom of a screen, within thumb reach: white with a top hairline
  * (DESIGN.md), opaque so rows never show through. Clears the phone's gesture bar. Stack several actions with a flex column in `children`.
  */
-export function BottomBar({ children, className }: BottomBarProps) {
+export function BottomBar({ children, className, ref }: BottomBarProps) {
   return (
     <div
+      ref={ref}
       className={cx(
         "sticky bottom-0 z-30 border-t border-rule bg-card px-4 pt-3 pb-safe lg:rounded-b-[13px]",
         className,

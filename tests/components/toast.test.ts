@@ -3,8 +3,30 @@ import {
   TOAST_ACTION_MIN_MS,
   createPausableTimer,
   toastDurationMs,
+  toastOffsetAbove,
   type TimerHost,
 } from "@/components/ui/toast";
+
+describe("toastOffsetAbove", () => {
+  it("sits 8 px above a bar on a phone with no gesture bar", () => {
+    expect(toastOffsetAbove(84, 16)).toBe(92);
+  });
+
+  it("leaves the safe-area inset out, since the toast adds it itself", () => {
+    // 84 px of bar plus an 18 px larger bottom padding: the inset is 34 px.
+    expect(toastOffsetAbove(102, 34)).toBe(76);
+  });
+
+  it("takes a custom gap and rounds sub-pixel heights", () => {
+    expect(toastOffsetAbove(140.4, 16, 12)).toBe(152);
+  });
+
+  it("does not mistake a larger text size's base padding for an inset", () => {
+    // Root font 20 px: pb-safe is 20 px with no gesture bar, and nothing is subtracted.
+    expect(toastOffsetAbove(88, 20, 8, 20)).toBe(96);
+    expect(toastOffsetAbove(88, 20, 8)).toBe(76);
+  });
+});
 
 /** A manual clock: `advance` runs whatever timers fall due. */
 function fakeHost() {

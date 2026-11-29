@@ -48,6 +48,7 @@ export { Spinner, type SpinnerProps } from "./spinner";
 export { ListeningStrip, VoiceWave, type ListeningStripProps, type VoiceWaveProps } from "./voice-wave";
 export {
   ToastProvider,
+  toastOffsetAbove,
   useToast,
   type ToastApi,
   type ToastOptions,

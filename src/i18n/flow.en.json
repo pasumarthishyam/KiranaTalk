@@ -155,7 +155,7 @@
     "preparing": "Preparing the bill image",
     "sentTo": "Sent to {name}",
     "sentNoBuyer": "Bill sent",
-    "newOrder": "New order",
+    "nextOrder": "Next order",
     "markAsSent": "Mark as sent",
     "downloaded": "Bill saved to the phone.",
     "notReadyTitle": "This bill is not ready",
