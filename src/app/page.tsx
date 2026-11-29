@@ -1,3 +1,4 @@
+import { AboutLink } from "@/components/about/about-link";
 import { HomeAside } from "@/components/flow/home-aside";
 import { HomeCapture } from "@/components/flow/home-capture";
 import { LanguageButton } from "@/components/flow/language-button";
@@ -48,6 +49,8 @@ export default async function HomePage({ searchParams }: HomePageProps) {
         samples={samples}
         hasOrders={orders.length > 0}
         sharedError={sharedErrorOf(shared)}
+        // Only the demo shop points at the About page: a retailer's own shop keeps Home to his work.
+        footer={status.shop.isDemo ? <AboutLink lang={lang} /> : null}
       >
         <TodayOrders orders={orders} lang={lang} />
       </HomeCapture>

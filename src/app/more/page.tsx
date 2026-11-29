@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { AudioLines, ChartColumn, Sparkles, Store } from "lucide-react";
+import { AudioLines, ChartColumn, Info, Sparkles, Store } from "lucide-react";
 import { TabBar } from "@/components/nav/tab-bar";
 import { AppShell, Card, Header, ListRow, SectionLabel } from "@/components/ui";
 import { HowToSendCard } from "@/components/manage/how-to-send-card";
@@ -79,6 +79,10 @@ export default function MorePage() {
       <section className="mt-6">
         <HowToSendCard />
       </section>
+
+      <Card className="mt-6">
+        <ListRow icon={Info} title={t("about.title")} subtitle={t("about.hint")} href="/about" lang={lang} />
+      </Card>
     </AppShell>
   );
 }

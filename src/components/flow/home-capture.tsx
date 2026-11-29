@@ -38,6 +38,8 @@ interface HomeCaptureProps {
   sharedError: ErrorCode | null;
   /** Today's orders, rendered on the server. */
   children: ReactNode;
+  /** Shown under today's orders while the screen is at rest, e.g. the demo shop's About link. */
+  footer?: ReactNode;
 }
 
 /** The Working panel stays at least this long, so it never flashes. */
@@ -68,6 +70,7 @@ export function HomeCapture({
   hasOrders,
   sharedError,
   children,
+  footer,
 }: HomeCaptureProps) {
   const t = useT();
   const lang = useLang();
@@ -349,6 +352,7 @@ export function HomeCapture({
               </Card>
             )}
           </section>
+          {footer}
         </>
       )}
 

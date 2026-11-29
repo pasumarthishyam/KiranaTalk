@@ -46,10 +46,17 @@ export function getShopLanguage(): Lang {
   }
 }
 
+/** Which speech and matching providers the keys in the environment switch on. Needs no database. */
+export function liveProviders(env: Env = getEnv()): Pick<StatusDTO, "speech" | "understanding"> {
+  return {
+    speech: env.sarvamApiKey ? "sarvam" : "browser",
+    understanding: env.anthropicApiKey ? "claude" : "rules",
+  };
+}
+
 /** Which providers are live. Drives the demo-mode banner and the mic's capture path. */
 export function getStatus(env: Env = getEnv(), db: Db = getDb()): StatusDTO {
-  const speech = env.sarvamApiKey ? "sarvam" : "browser";
-  const understanding = env.anthropicApiKey ? "claude" : "rules";
+  const { speech, understanding } = liveProviders(env);
   return {
     shop: toShopDTO(getShop(db)),
     speech,

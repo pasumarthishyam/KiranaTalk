@@ -2,6 +2,12 @@
   "app": {
     "name": "Kirana Talk"
   },
+  "about": {
+    "title": "About Kirana Talk",
+    "hint": "What it does, who it is for and how it works",
+    "homeLink": "New here? See what this app does",
+    "englishNote": "This page is in English."
+  },
   "common": {
     "back": "Back",
     "cancel": "Cancel",

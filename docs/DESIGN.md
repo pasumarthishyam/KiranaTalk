@@ -60,6 +60,7 @@ Colour is never the only signal: every mark also has words or an icon.
 | Home demo           | Spoken words appear one by one, then the bill line they become; three examples turn over every 5 s                                                                                                                                              | `HomeDemo`, `animate-word-in`, `animate-line-in`                  |
 | Listening           | A live wave: a bar enters at the right every 75 ms, as tall as the voice at that moment, and scrolls left; in silence a row of small dots keeps moving. Above it "Listening" with a blinking red light. Ripples leave the mic one after another | `ListeningStrip`, `VoiceWave`, `src/components/ui/voice-wave.tsx` |
 | Working             | The kolam line draws itself, holds, lifts                                                                                                                                                                                                       | `animate-kolam`                                                   |
+| Going to a screen   | A pen bar fades in on the tapped tab (top edge) or row (left edge) after 100 ms and stays until the screen arrives                                                                                                                              | `LinkPending`, `src/components/ui/link-pending.tsx`               |
 | Sent                | The stamp comes down with a little overshoot (`ease-thump`), the only overshoot in the app                                                                                                                                                      | `animate-stamp`                                                   |
 
 The mic itself is lit from above (`mic-face`, `mic-face-live`): a three-stop ink gradient, a top highlight and a soft drop shadow in its own colour. The dot field draws at 30 frames a second on one canvas and stops drawing when nothing moves.
@@ -99,7 +100,8 @@ Top to bottom:
 4. Until the day's first order: the demo card "Say it like this", a spoken phrase in pen blue and, under a dashed gold rule, the bill line it becomes. The tap-hint finger shows on the mic for the same period.
 5. Three equal tiles in a row (icon in a pen-wash circle above a short label, at least 88 px tall, white, hairline): "Voice note", "Paste a list", "Sample order".
 6. Section label "Today's orders", then a ruled white list. Row: buyer name (or "No buyer yet"), a caption "9 items · ₹2,750", the status chip and the time on the right. Empty: a small empty state, "No orders yet today", with a "Try a sample order" action.
-7. Tab bar.
+7. Demo shop only: one white row, "New here? See what this app does", with an info tile and an arrow, leading to About. In a Telugu or Hindi shop the same words follow in English in caption size. A retailer's own shop does not show it.
+8. Tab bar.
 
 States:
 
@@ -171,7 +173,7 @@ A sticky search field. Filter chips: All, Needs rate, Old. A ruled list: item na
 
 ### More `/more`
 
-A shop card (name, phone, language switch). Rows: "Numbers" (stats), "Set up my own shop" (starts onboarding), "Restore the demo shop". A status card: speech (Sarvam or browser), matching (Claude or basic), in plain words. A "How to send an order" card with three steps and icons: hold the voice note in WhatsApp, tap Share, choose Kirana Talk.
+A shop card (name, phone, language switch). Rows: "Numbers" (stats), "Set up my own shop" (starts onboarding), "Restore the demo shop". A status card: speech (Sarvam or browser), matching (Claude or basic), in plain words. A "How to send an order" card with three steps and icons: hold the voice note in WhatsApp, tap Share, choose Kirana Talk. Last, a single row, "About Kirana Talk".
 
 ### Numbers `/stats`
 
@@ -186,6 +188,23 @@ Five steps with step dots at the top and "Skip" always available:
 3. Items and rates: the question "What do you sell most? Say each item with its rate.", a card with the sample phrase, the hero mic. Parsed items appear as a list as soon as they are heard; he can speak more than once.
 4. Review: ruled list of item, unit and rate; missing rates marked; tap to fix; "Done" always enabled.
 5. How to send an order: the three-step card, then "Start".
+
+### About `/about`
+
+A document, not a work screen: what the app does, who asked for it, one order worked into a bill, how it is built and what its limits are. It is for someone meeting the app for the first time (a judge, or an AI agent handed the live link) and is in English whatever the shop's language is; a Telugu or Hindi shop is told so in one line under the title.
+
+- **Sheet.** One paper sheet up to 860 px wide, centred on `paper-deep` on wide screens, full width on a phone. The usual header: back arrow to Home, the title, and "Open the app" from 640 px up.
+- **Lead.** A caption line, the tagline in total size, three short paragraphs (the last in ink, weight 500), four fact chips, then "Open the app" (primary) and "Read the source" (secondary), stacked on a phone.
+- **Sections.** Each title is in title size behind an 8 px gold diamond. Running text keeps to 68 characters a line. Asides sit behind a 2 px gold rule in caption size.
+- **The worked order.** Two cards: what the buyer sent (their words in their own script, then in English under a dashed rule) and the bill the engine drafts, a real table that closes on a double gold rule. A line the buyer named carries their words under it in pen blue; every other line came from the usual list. On wide screens the order stays in view beside the bill while the bill scrolls. Under them, three figures: cards side by side from 640 px up, rows of label and value on a phone.
+- **One order, three languages.** A card of ruled rows, one per wording, each with a caption (the language and script) over the words in their own script. The card closes on a double gold rule with the bill every wording becomes and its total, shown once.
+- **Running on this server now.** A card of three plain lines: speech, matching, and where this page's own bills come from. It changes with the keys the server has.
+- **Lists of steps and claims.** White cards with ruled rows. A step has a pen-blue number disc; a file is shown as a small code tag linked to the source.
+- **Readable without scripts.** The whole page is server-rendered HTML: headings, lists and one table. The bill is computed on the server, not drawn in the browser.
+
+No screen shows a route-level loading skeleton. Every page is sent whole, so a reader that does not run JavaScript (a crawler, a link preview, an AI agent) gets the screen and not a placeholder. Pages read a local SQLite file and answer at once; waiting states belong to actions (Listening, Working), not to navigation.
+
+A tap still answers at once on a slow connection. A tapped tab takes the page-tab mark (the pen bar on its top edge) while its screen is on the way, and a tapped row takes a pen bar down its left edge (`LinkPending`, `src/components/ui/link-pending.tsx`). The bar fades in after 100 ms, so a fast navigation shows nothing, and nothing changes size.
 
 ## Copy
 

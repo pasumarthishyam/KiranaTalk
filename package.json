@@ -20,7 +20,8 @@
     "db:generate": "drizzle-kit generate",
     "eval": "tsx --env-file-if-exists=.env scripts/eval.ts",
     "screenshots": "tsx scripts/screenshots.ts",
-    "check:sarvam": "tsx --env-file-if-exists=.env scripts/check-sarvam.ts"
+    "check:sarvam": "tsx --env-file-if-exists=.env scripts/check-sarvam.ts",
+    "check:live": "tsx scripts/check-live.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { z } from "zod";
-import { LANGS, RATE_TYPES, UNITS, type CatalogueItem } from "@/engine/types";
-import { rupeesToPaise } from "@/lib/money";
+import { LANGS, RATE_TYPES, UNITS, type BuyerContext, type CatalogueItem } from "@/engine/types";
+import { qtyToMilli, rupeesToPaise } from "@/lib/money";
 
 /**
  * The seed files under `/seed` are plain JSON so the owner can proofread them.
@@ -134,5 +134,34 @@ export function seedCatalogueItems(seed: SeedItem[] = loadSeedCatalogue(), now =
     ratePaise: item.rateRupees === null ? null : rupeesToPaise(item.rateRupees),
     rateUpdatedAt: seedRateUpdatedAt(item, now),
     rateType: item.rateType,
+  }));
+}
+
+/**
+ * The seed buyers as the engine sees them, with ids 1..n in file order: each usual row as it stands
+ * after a few sent bills. For running the engine on the sample orders with no database (the
+ * accuracy script and the worked examples on the About page).
+ */
+export function seedBuyerContexts(
+  items: SeedItem[] = loadSeedCatalogue(),
+  buyers: SeedBuyer[] = loadSeedBuyers(),
+  now = 0,
+): BuyerContext[] {
+  const idByKey = new Map(items.map((item, index) => [item.key, index + 1]));
+  return buyers.map((buyer, index) => ({
+    buyerId: index + 1,
+    name: buyer.name,
+    usual: buyer.usual.map((row) => {
+      const itemId = idByKey.get(row.item);
+      if (itemId === undefined) throw new Error(`seed item "${row.item}" is not in catalogue.json`);
+      return {
+        itemId,
+        usualQtyMilli: qtyToMilli(row.qty),
+        unit: row.unit,
+        lastRatePaise: row.rateRupees === undefined ? null : rupeesToPaise(row.rateRupees),
+        lastRateAt: row.rateRupees === undefined ? null : now,
+        timesOrdered: 3,
+      };
+    }),
   }));
 }

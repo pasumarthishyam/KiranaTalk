@@ -12,6 +12,7 @@ services:
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
       - ANTHROPIC_MODEL=${ANTHROPIC_MODEL:-claude-haiku-5-5}
       - RATE_STALE_DAYS=${RATE_STALE_DAYS:-3}
+      - PUBLIC_BASE_URL=${PUBLIC_BASE_URL:-}
       - DATA_DIR=/data
     volumes:
       - kirana_data:/data

@@ -168,6 +168,42 @@ Counts for pass 4:
 
 Not covered by this pass: the "same as yesterday" highlighted strip, the buyer sheet in Hindi and English, and the new screens at 390 px.
 
+## Pass 5
+
+Date: 29 Nov 2026. A pass on the new About page (`/about`) and the three places that lead to it: the row under today's orders on the demo shop's Home, the desktop note beside Home, and the last row of More. It covers only those screens.
+
+How the images were made: with Playwright (Chromium), three rounds against `next dev` and a fourth against the production build, after two independent readers and a code reviewer had gone through the change. Each round captured the About page in viewport-sized slices at 360x800 and 390x844 (2x, touch) and 1280x900, and Home and More in Telugu, Hindi and English at the same three sizes. The images are not stored in the repo. The same script measured horizontal overflow (0 px on every screen and size) and every link or button under 44 px tall.
+
+Images reviewed by eye, 37: round one, the About page top to bottom at en-1280 and its lead, bill and figures at te-390; round two, the bill at en-1280, Home at te-390 and te-1280, More at te-390, then the lead, the order, the bill, the steps, the claims and the foot of the page at en-360, the header at hi-360 and Home at hi-360; round three, the steps at te-360 and the samples and steps at te-1280; round four, the new "One order, three languages" card and the "Running on this server now" card at te-360 and te-1280, the three figures at both sizes before and after P5-09, and a tab and a row caught mid-navigation with the next screen held back two seconds.
+
+Measured on the images (CSS px): the About row on Home is 96 px tall in Telugu with its English line under it; the bill table fits a 328 px card with four columns and no wrapping in the number cells; on a phone every link that stands alone (contents, file tags, foot links) sits in a row of at least 44 px. Links inside a sentence keep the height of their line.
+
+| ID    | Screen                   | Where          | Severity | Defect                                                                                                                                                                                                                                                 | Fix                                                                                                                                              | Status | Seen fixed in       |
+| ----- | ------------------------ | -------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------ | ------------------- |
+| P5-01 | About, the worked order  | en-1280        | Medium   | The order card ends after 480 px while the bill beside it runs 1,100 px, leaving a blank column the height of a screen.                                                                                                                                | The order card stays in view below the header while the bill scrolls. Bill rows are one line; a line the buyer named carries their words in pen. | Fixed  | en-1280 round two   |
+| P5-02 | About, header            | te-390, hi-360 | Medium   | An English page under a Telugu title and a Telugu "Open the app" button; at 360 px the button squeezes the title onto two lines, three with the Hindi note under it.                                                                                   | The title is in English. The button shows from 640 px up; on a phone the back arrow and the button under the lead do its job.                    | Fixed  | en-360 round two    |
+| P5-03 | About, steps and claims  | en-360, en-390 | Medium   | File links are 18 px tall and 6 px apart: too small to tap.                                                                                                                                                                                            | On touch screens each stands in a 44 px row and its tag is larger.                                                                               | Fixed  | te-360 round three  |
+| P5-04 | About, steps             | en-360         | Low      | A step's text hangs beside its number in a 250 px column, ten lines long.                                                                                                                                                                              | Below 640 px the text runs the full width under the numbered title.                                                                              | Fixed  | en-360 round two    |
+| P5-05 | About, sample orders     | en-360         | Low      | "hand-checked" is set in the digit face, so its hyphen floats between two gaps.                                                                                                                                                                        | Only the figures use the digit face.                                                                                                             | Fixed  | te-1280 round three |
+| P5-06 | About, figures           | en-1280        | Low      | The timing card reads "36.3 ms" over a three-line label, heavier than the three beside it.                                                                                                                                                             | Whole milliseconds and a shorter label.                                                                                                          | Fixed  | en-1280 round two   |
+| P5-07 | About, steps             | en-360         | Low      | "1 1/2" breaks across two lines.                                                                                                                                                                                                                       | A no-break space keeps it together.                                                                                                              | Fixed  | te-360 round three  |
+| P5-08 | About, foot              | en-360         | Low      | The links at the foot are 20 px tall in a wrapped row.                                                                                                                                                                                                 | 44 px rows on touch screens.                                                                                                                     | Fixed  | en-360 round two    |
+| P5-09 | About, figures           | te-360         | Low      | With the timing figure gone, three cards share a 328 px row and "total, worked out in code" wraps to four lines.                                                                                                                                       | On a phone the figures are rows, label then value; three cards from 640 px up.                                                                   | Fixed  | te-360 round four   |
+| P5-10 | Every screen, navigation | te-360         | Medium   | With the loading skeleton removed, a tap on a tab or a row shows nothing until the next screen arrives; on a slow connection that is a second or more with no answer. Raised by the code review, then seen with the next screen held back two seconds. | A pen bar fades in on the tapped tab (top edge, the page-tab mark) or row (left edge) after 100 ms and stays until the screen arrives.           | Fixed  | te-360 round four   |
+
+Counts for pass 5:
+
+| Severity  | Found  | Fixed  | Open  |
+| --------- | ------ | ------ | ----- |
+| High      | 0      | 0      | 0     |
+| Medium    | 4      | 4      | 0     |
+| Low       | 6      | 6      | 0     |
+| **Total** | **10** | **10** | **0** |
+
+Not covered by this pass: a real phone, and the About page below its first screen in Telugu and Hindi shops (its body is the same English text in all three).
+
+Removed in this change: the route-level loading skeleton. No screenshot shows it any more because no page streams; see "About" in `docs/DESIGN.md`.
+
 ## Summary
 
 | Pass | Images reviewed | Found | Fixed | Open High | Open Medium | Open Low |
@@ -176,5 +212,6 @@ Not covered by this pass: the "same as yesterday" highlighted strip, the buyer s
 | 2    | 309             | 12    | 12    | 0         | 0           | 0        |
 | 3    | 459             | 8     | 8     | 0         | 0           | 0        |
 | 4    | 16              | 4     | 3     | 0         | 0           | 1        |
+| 5    | 37              | 10    | 10    | 0         | 0           | 0        |
 
-The three Low items open after pass 1 were closed in pass 2 (P2-07, P2-08, P2-09). Pass 4 covered only the screens changed for the list-first flow and said prices. Open now: one Low (P4-04).
+The three Low items open after pass 1 were closed in pass 2 (P2-07, P2-08, P2-09). Pass 4 covered only the screens changed for the list-first flow and said prices, and pass 5 only the About page and the links to it. Open now: one Low (P4-04).

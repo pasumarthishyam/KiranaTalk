@@ -1,4 +1,5 @@
-import { Globe } from "lucide-react";
+import { ArrowRight, Globe } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { LANG_NAMES, translator } from "@/i18n";
 import type { StatusDTO } from "@/lib/api-types";
@@ -47,6 +48,17 @@ export function HomeAside({ status }: { status: StatusDTO }) {
       <div className="flex flex-col gap-2">
         <p className="text-title font-semibold text-ink">{t("app.name")}</p>
         <p>{t("home.asideIntro")}</p>
+        {/* The page that explains the project, in English whatever the shop's language is. */}
+        <p lang="en" className="flex flex-col">
+          <Link
+            href="/about"
+            className="inline-flex min-h-11 items-center gap-1.5 self-start font-semibold text-pen hover:underline"
+          >
+            {en("about.title")}
+            <ArrowRight size={16} strokeWidth={2.2} aria-hidden className="shrink-0" />
+          </Link>
+          <span className="text-caption">{en("about.hint")}.</span>
+        </p>
       </div>
       {lang === "en" ? (
         <div className="flex flex-col gap-3">

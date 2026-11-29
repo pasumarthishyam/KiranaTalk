@@ -167,7 +167,7 @@ interface SpeechProvider {
 }
 ```
 
-- `sarvam`: used when `SARVAM_API_KEY` is set. Sarvam speech-to-text, Saaras v3, mixed-language transcription in native script. Read the current API docs before coding: https://docs.sarvam.ai/api/getting-started/models/saaras.md and https://docs.sarvam.ai/api/speech-to-text/transcribe. Confirm the exact model string and `mode` values there.
+- `sarvam`: used when `SARVAM_API_KEY` is set. Sarvam speech-to-text, Saaras v4, mixed-language transcription in native script. Read the current API docs before coding: https://docs.sarvam.ai/api/getting-started/models/saaras.md and https://docs.sarvam.ai/api/speech-to-text/transcribe. Confirm the exact model string and `mode` values there.
 - The quick REST endpoint accepts clips up to 30 seconds. For longer audio, split with ffmpeg into chunks of at most 25 seconds with 1 second of overlap, transcribe each chunk, and join the text in order. Do not use the batch API in Round 2.
 - `browser`: the client uses the browser's `SpeechRecognition` with `te-IN`, `hi-IN` or `en-IN` and posts the transcript. No server key. Used for the in-app mic when Sarvam is not configured.
 - `fixture`: sample orders carry a stored transcript in the seed data.

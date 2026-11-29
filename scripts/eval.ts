@@ -19,11 +19,12 @@ import {
   loadSeedBuyers,
   loadSeedCatalogue,
   loadSeedSamples,
+  seedBuyerContexts,
   seedCatalogueItems,
   type SeedSample,
 } from "@/db/seed-data";
 import { getEnv } from "@/lib/env";
-import { qtyToMilli, rupeesToPaise } from "@/lib/money";
+import { qtyToMilli } from "@/lib/money";
 import { createClaudeProvider } from "@/understanding/claude";
 
 interface Row {
@@ -40,28 +41,10 @@ const now = Date.now();
 const env = getEnv();
 const seedItems = loadSeedCatalogue();
 const catalogue = seedCatalogueItems(seedItems, now);
-const idByKey = new Map(seedItems.map((item, index) => [item.key, index + 1]));
 const keyById = new Map(seedItems.map((item, index) => [index + 1, item.key]));
 
-function itemId(key: string): number {
-  const id = idByKey.get(key);
-  if (id === undefined) throw new Error(`seed item "${key}" is not in catalogue.json`);
-  return id;
-}
-
 const seedBuyers = loadSeedBuyers();
-const buyers: BuyerContext[] = seedBuyers.map((buyer, index) => ({
-  buyerId: index + 1,
-  name: buyer.name,
-  usual: buyer.usual.map((row) => ({
-    itemId: itemId(row.item),
-    usualQtyMilli: qtyToMilli(row.qty),
-    unit: row.unit,
-    lastRatePaise: row.rateRupees === undefined ? null : rupeesToPaise(row.rateRupees),
-    lastRateAt: row.rateRupees === undefined ? null : now,
-    timesOrdered: 3,
-  })),
-}));
+const buyers: BuyerContext[] = seedBuyerContexts(seedItems, seedBuyers, now);
 const buyerByKey = new Map(seedBuyers.map((buyer, index) => [buyer.key, buyers[index]]));
 
 async function evaluate(provider: UnderstandingProvider, sample: SeedSample): Promise<Row> {
