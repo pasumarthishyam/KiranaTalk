@@ -9,11 +9,11 @@ It is not a dictation tool. Turning speech into text is the first of eight steps
 - **Why voice:** the orders already arrive as speech, in Telugu mixed with English, from people who will not type. The retailer should not have to type either. Every input in the app can be spoken: the order, a correction, a new buyer's name, a rate change, even setting up the shop.
 - **Theme:** Small business. Built for Round 2 of India Runs on Voice (Scaler × Wispr Flow).
 
-|            |                                                                                                                                                        |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Demo video | _link to be added by the owner_                                                                                                                        |
-| Live link  | _link to be added by the owner_                                                                                                                        |
-| About page | `/about` in the running app (http://localhost:3000/about after `docker compose up`): this story with the bill computed live. Plain text at `/llms.txt` |
+|            |                                                                                                                                                                                           |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Demo video | _link to be added by the owner_                                                                                                                                                           |
+| Live link  | https://kiranatalk-production.up.railway.app (opens as a demo shop, no sign-in)                                                                                                           |
+| About page | https://kiranatalk-production.up.railway.app/about: this story with the bill computed live. Plain text for programs at [/llms.txt](https://kiranatalk-production.up.railway.app/llms.txt) |
 
 ## One order, start to finish
 
