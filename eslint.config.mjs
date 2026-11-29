@@ -12,7 +12,8 @@ export default defineConfig([
     },
   },
   {
-    // The engine is pure: no UI, database, filesystem or network imports (spec 7).
+    // The engine is pure: no UI, database, filesystem or network code (spec 7), whether it is
+    // reached by alias, by a relative path or through the global `fetch`.
     files: ["src/engine/**/*.ts"],
     rules: {
       "no-restricted-imports": [
@@ -20,15 +21,49 @@ export default defineConfig([
         {
           patterns: [
             {
-              group: ["@/db/*", "@/server/*", "@/app/*", "@/components/*", "react", "next/*"],
+              group: [
+                "@/db/*",
+                "@/server/*",
+                "@/app/*",
+                "@/components/*",
+                "@/speech/*",
+                "@/understanding/*",
+                "@/voice/*",
+                "react",
+                "next/*",
+              ],
               message: "src/engine must stay pure.",
             },
             {
-              group: ["node:fs", "fs", "node:child_process", "better-sqlite3"],
+              // The same folders by a relative path, e.g. "../db/client".
+              regex: "^\\.\\.?/(.*/)?(db|server|app|components|speech|understanding|voice)(/|$)",
+              message: "src/engine must stay pure.",
+            },
+            {
+              group: [
+                "node:fs",
+                "fs",
+                "node:fs/*",
+                "fs/*",
+                "node:child_process",
+                "child_process",
+                "node:http",
+                "http",
+                "node:https",
+                "https",
+                "node:net",
+                "net",
+                "better-sqlite3",
+              ],
               message: "src/engine must stay pure.",
             },
           ],
         },
+      ],
+      "no-restricted-globals": [
+        "error",
+        { name: "fetch", message: "src/engine must stay pure: no network." },
+        { name: "XMLHttpRequest", message: "src/engine must stay pure: no network." },
       ],
     },
   },
