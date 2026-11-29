@@ -427,12 +427,12 @@ function KitGallery() {
       }
       aside={
         <div className="flex flex-col gap-2">
-          <p className="font-semibold text-ink">Bill book kit</p>
+          <p className="font-semibold text-ink on-night:text-night-ink">Bill book kit</p>
           <p>
             Every component in every state, on the paper background. Phone width is the real target; this
             column is 480 px wide on desktop.
           </p>
-          <p className="text-caption text-ink-mute">src/components/ui · src/voice</p>
+          <p className="text-caption text-ink-mute on-night:text-night-mute">src/components/ui · src/voice</p>
         </div>
       }
       bottomBar={

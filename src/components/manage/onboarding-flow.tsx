@@ -104,6 +104,7 @@ function Flow({ lang, onLang, isDemo, currentShopName, voiceMode }: FlowProps) {
     return (
       <AppShell
         lang={lang}
+        contentClassName="flex flex-col"
         header={
           <Header
             leading={<BackLink href="/more" label={t("common.back")} />}

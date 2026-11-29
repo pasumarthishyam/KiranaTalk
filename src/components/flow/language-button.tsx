@@ -54,10 +54,10 @@ export function LanguageButton({ current }: { current: Lang }) {
         // even to someone who cannot read the language name in it.
         className="group inline-flex min-h-12 shrink-0 cursor-pointer items-center rounded-control pr-2 pl-1"
       >
-        <span className="inline-flex h-10 items-center gap-1.5 rounded-control border border-rule-strong bg-card pr-2 pl-2.5 text-body font-semibold text-pen transition-colors duration-150 group-hover:bg-pen-wash group-active:bg-pen-ring">
-          <Globe size={18} strokeWidth={2.1} aria-hidden />
+        <span className="inline-flex h-10 items-center gap-1.5 rounded-control border border-rule-strong bg-card pr-2 pl-2.5 text-body font-semibold text-pen transition-colors duration-150 group-hover:bg-pen-wash group-active:bg-pen-ring on-night:border-gold/60 on-night:bg-white/[0.07] on-night:text-night-ink on-night:group-hover:bg-white/[0.12] on-night:group-active:bg-white/[0.16]">
+          <Globe size={18} strokeWidth={2.1} aria-hidden className="on-night:text-brass-light" />
           <span lang={current}>{LANG_NAMES[current]}</span>
-          <ChevronDown size={16} strokeWidth={2.2} aria-hidden className="text-ink-mute" />
+          <ChevronDown size={16} strokeWidth={2.2} aria-hidden className="text-ink-mute on-night:text-gold" />
         </span>
       </button>
       <Sheet

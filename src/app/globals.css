@@ -1,11 +1,15 @@
 @import "tailwindcss";
 
 /*
- * "Bill book" design system.
- * The palette comes from an Indian bill book bound like a red cloth ledger: paper, blue ballpoint
- * ink, a red stamped serial number, a yellow highlighter and gold rule lines. Green is reserved for
- * the one action that sends a bill.
+ * "Bill book" design system, in its "Raat + Diya" palette: a festival night.
+ * The page is an Indian bill book (paper, a red stamped serial number, a yellow highlighter, brass
+ * rule lines) written in midnight-indigo ink. Midnight bars frame every screen; on them brass marks
+ * and lamps (diya orange) glow, and text is ivory. Green is reserved for WhatsApp: the one action
+ * that sends a bill, and the tile that takes voice notes from it.
  */
+
+/* Anything inside a midnight surface (`data-surface="night"`), or that surface itself. */
+@custom-variant on-night (&:where([data-surface="night"], [data-surface="night"] *));
 @theme inline {
   --font-sans:
     var(--font-inter), var(--font-inter-ext), var(--font-telugu), var(--font-deva), system-ui, sans-serif;
@@ -13,27 +17,42 @@
 
 @theme {
   /* Surfaces */
-  --color-paper: #faf6ec;
-  --color-paper-deep: #f1ebdb;
+  --color-paper: #f7f4ec;
+  --color-paper-deep: #eee8da;
   --color-card: #ffffff;
-  --color-rule: #e5dfd0;
+  --color-rule: #e6e0d1;
   --color-rule-strong: #c9c2ae;
 
   /* Ink (text) */
-  --color-ink: #16233f;
-  --color-ink-soft: #414b60;
-  --color-ink-mute: #5e6370;
+  --color-ink: #121833;
+  --color-ink-soft: #3b4158;
+  --color-ink-mute: #5e6273;
 
-  /* Ballpoint blue: primary actions, the mic, "changed from usual" */
-  --color-pen: #1f3fa6;
-  --color-pen-deep: #172f7d;
-  --color-pen-wash: #eef1fa;
-  --color-pen-ring: #dce3f7;
+  /* Midnight-indigo ink: primary actions, the mic, "changed from usual" */
+  --color-pen: #26357a;
+  --color-pen-deep: #1a2659;
+  --color-pen-wash: #ecedf6;
+  --color-pen-ring: #d9dcec;
 
-  /* Stamp red: bill number, rate problems, recording */
+  /*
+   * Raat, the night: headers, the tab bar, Home's mic band and the desktop page. Raised and glow are
+   * the lighter middle of a night gradient. Text on night is ivory (night-ink) or night-mute.
+   */
+  --color-night: #0e1430;
+  --color-night-raised: #182150;
+  --color-night-glow: #26326c;
+  --color-night-ink: #f6ebd3;
+  --color-night-mute: #a9a7b8;
+
+  /* Diya: the lamp's flame. The voice wave's core, the dots around the mic, glows on night. */
+  --color-diya: #ff8a1f;
+  --color-diya-glow: #ffb347;
+
+  /* Stamp red: bill number, rate problems, recording. On night it lightens to stay readable. */
   --color-stamp: #c22f2f;
   --color-stamp-deep: #9c2424;
   --color-stamp-wash: #fbeaea;
+  --color-stamp-night: #ff9a75;
 
   /* Highlighter: unclear lines */
   --color-marker: #fff1bf;
@@ -41,18 +60,22 @@
   --color-marker-ink: #6b4e00;
 
   /*
-   * Ledger gold: the rule lines and corner marks of a red cloth bahi-khata. Decoration only (rules,
-   * dots, small marks). Never text: gold on paper is under 3:1.
+   * Pital, brass: the rule lines and corner marks of a bahi-khata, and the trim on night bars.
+   * Decoration only on paper (rules, dots, small marks): brass on paper is under 3:1. On night,
+   * brass-light is readable and marks the active tab and the step numbers.
    */
-  --color-gold: #c8901a;
-  --color-gold-soft: #e6cf96;
-  --color-gold-wash: #fbf3dd;
+  --color-gold: #c9a052;
+  --color-gold-soft: #dcc38f;
+  --color-gold-wash: #f7eedb;
+  --color-brass-light: #e0b867;
 
   /* Send green: share only */
   --color-send: #128c4b;
   --color-send-deep: #0c6b38;
   --color-send-wash: #e3f3e8;
   --color-send-ink: #0c5a30;
+  /* The dot-matrix voice wave on Home: quiet dots; its core is diya. */
+  --color-dot-off: #e8e5dd;
 
   /* Type scale (base 16 px) */
   --text-caption: 0.8125rem;
@@ -73,13 +96,24 @@
   --shadow-card: 0 1px 0 rgb(22 35 63 / 0.04), 0 1px 3px rgb(22 35 63 / 0.06);
   --shadow-float: 0 6px 20px rgb(22 35 63 / 0.14), 0 1px 4px rgb(22 35 63 / 0.08);
 
-  /* The mic floats a little above the paper: a tinted drop shadow in its own colour. */
+  /*
+   * The mic floats a little above the paper: a tinted drop shadow in its own colour. Its face is
+   * shaded softly from the inside (a faint edge, a soft shade at the bottom), never with hard
+   * lines, so the circle reads as one smooth, filled disc.
+   */
   --shadow-mic:
-    0 14px 28px -10px rgb(31 63 166 / 0.55), 0 3px 6px rgb(22 35 63 / 0.18),
-    inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -3px 0 rgb(0 0 0 / 0.16);
+    0 14px 28px -10px rgb(26 38 89 / 0.55), 0 3px 6px rgb(18 24 51 / 0.18),
+    inset 0 0 0 1px rgb(255 255 255 / 0.08), inset 0 -14px 22px -14px rgb(0 0 0 / 0.38);
+  /* On night the mic glows like a lamp instead of casting a shadow. */
+  --shadow-mic-night:
+    0 16px 36px -14px rgb(255 150 40 / 0.45), inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    inset 0 -14px 22px -14px rgb(0 0 0 / 0.42);
   --shadow-mic-live:
-    0 14px 28px -10px rgb(194 47 47 / 0.55), 0 3px 6px rgb(22 35 63 / 0.18),
-    inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -3px 0 rgb(0 0 0 / 0.16);
+    0 14px 30px -10px rgb(214 58 42 / 0.6), 0 3px 6px rgb(18 24 51 / 0.18),
+    inset 0 0 0 1px rgb(255 255 255 / 0.1), inset 0 -14px 22px -14px rgb(0 0 0 / 0.32);
+  /* A card that floats over the night band, and the app column on the night page. */
+  --shadow-over-night: 0 22px 44px -20px rgb(8 12 30 / 0.55), 0 2px 6px rgb(8 12 30 / 0.1);
+  --shadow-column-night: 0 50px 110px rgb(0 0 0 / 0.5), 0 0 120px rgb(255 150 40 / 0.1);
 
   --ease-pen: cubic-bezier(0.22, 0.8, 0.26, 1);
   /* A little overshoot, for the few "done" moments only (the stamp). */
@@ -244,6 +278,12 @@
     outline-offset: 2px;
   }
 
+  /* Pen on night is under 3:1; brass reads there. */
+  [data-surface="night"]:focus-visible,
+  [data-surface="night"] :focus-visible {
+    outline-color: var(--color-brass-light);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -262,14 +302,37 @@
 }
 
 /* The mic's face: ink that is a little lighter at the top, as if lit from above. */
+/* Midnight indigo, lit softly from above. */
 @utility mic-face {
-  background-image: linear-gradient(180deg, #2f55cc 0%, var(--color-pen) 55%, var(--color-pen-deep) 100%);
+  background-image:
+    radial-gradient(120% 85% at 50% 0%, rgb(255 255 255 / 0.16) 0%, rgb(255 255 255 / 0) 55%),
+    linear-gradient(180deg, #3d50a0 0%, #24326e 55%, #121a3e 100%);
   box-shadow: var(--shadow-mic);
 }
 
+/* Recording: sindoor vermilion, warm like the diyas around it. */
 @utility mic-face-live {
-  background-image: linear-gradient(180deg, #d94a3f 0%, var(--color-stamp) 55%, var(--color-stamp-deep) 100%);
+  background-image:
+    radial-gradient(120% 85% at 50% 0%, rgb(255 255 255 / 0.18) 0%, rgb(255 255 255 / 0) 55%),
+    linear-gradient(180deg, #f2603f 0%, #d63a2a 55%, #a3261c 100%);
   box-shadow: var(--shadow-mic-live);
+}
+
+/* The night band on Home: a lit centre fading to midnight at the edges. */
+@utility night-band {
+  background-color: var(--color-night);
+  background-image: radial-gradient(
+    130% 100% at 50% 30%,
+    var(--color-night-glow) 0%,
+    var(--color-night-raised) 52%,
+    var(--color-night) 100%
+  );
+}
+
+/* The desktop page around the app column: a night sky, lit from above. */
+@utility night-sky {
+  background-color: var(--color-night);
+  background-image: radial-gradient(1300px 760px at 46% -8%, #26326c 0%, #121a40 48%, #0a0e24 100%);
 }
 
 /* Bottom padding that clears the gesture bar on phones. */

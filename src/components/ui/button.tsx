@@ -47,7 +47,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
   primary: "border-transparent bg-pen text-white",
   send: "border-transparent bg-send text-white",
   secondary: "border-rule-strong bg-card text-ink",
-  ghost: "border-transparent bg-transparent text-pen",
+  ghost: "border-transparent bg-transparent text-pen on-night:text-brass-light",
   danger: "border-transparent bg-stamp text-white",
 };
 
@@ -56,7 +56,8 @@ const VARIANT_FEEDBACK: Record<ButtonVariant, string> = {
   primary: "hover:bg-pen-deep active:bg-pen-deep",
   send: "hover:bg-send-deep active:bg-send-deep",
   secondary: "hover:bg-paper active:bg-paper-deep",
-  ghost: "hover:bg-pen-wash active:bg-pen-ring",
+  ghost:
+    "hover:bg-pen-wash active:bg-pen-ring on-night:hover:bg-white/[0.08] on-night:active:bg-white/[0.12]",
   danger: "hover:bg-stamp-deep active:bg-stamp-deep",
 };
 
@@ -66,7 +67,7 @@ const DISABLED: Record<ButtonVariant, string> = {
   send: "border-rule bg-paper-deep text-ink-mute",
   danger: "border-rule bg-paper-deep text-ink-mute",
   secondary: "border-rule bg-paper text-ink-mute",
-  ghost: "border-transparent bg-transparent text-ink-mute",
+  ghost: "border-transparent bg-transparent text-ink-mute on-night:text-night-mute",
 };
 
 export function buttonClasses({
@@ -190,7 +191,8 @@ export interface IconButtonProps extends Omit<ComponentPropsWithRef<"button">, "
 }
 
 const ICON_VARIANTS: Record<IconButtonVariant, string> = {
-  ghost: "border-transparent bg-transparent text-ink-soft hover:bg-paper-deep active:bg-rule",
+  ghost:
+    "border-transparent bg-transparent text-ink-soft hover:bg-paper-deep active:bg-rule on-night:text-night-ink on-night:hover:bg-white/[0.08] on-night:active:bg-white/[0.12]",
   secondary: "border-rule-strong bg-card text-ink hover:bg-paper active:bg-paper-deep",
   primary: "border-transparent bg-pen text-white hover:bg-pen-deep active:bg-pen-deep",
 };
@@ -212,7 +214,7 @@ export function IconButton({
       className={cx(
         "inline-flex size-12 shrink-0 select-none items-center justify-center rounded-control border transition-[background-color,color,scale] duration-150 ease-pen",
         disabled
-          ? "cursor-not-allowed border-transparent bg-transparent text-ink-mute/60"
+          ? "cursor-not-allowed border-transparent bg-transparent text-ink-mute/60 on-night:text-night-mute/60"
           : cx(ICON_VARIANTS[variant], "cursor-pointer active:scale-[0.96]"),
         className,
       )}

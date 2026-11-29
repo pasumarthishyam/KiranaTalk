@@ -48,7 +48,7 @@ Mobile and web: this is an installable web app (PWA). On a phone it opens full s
 
 The idea comes from the retailer's own paper: an Indian bill book, written in blue ballpoint, with a red stamped serial number. The owner chose this direction on 28 Nov; the mockup shown in chat is the reference.
 
-- **Colour.** Paper `#FAF6EC` background, white cards, ink `#16233F` text, ballpoint blue `#1F3FA6` for primary actions and the mic, stamp red `#C22F2F` for the bill number and rate problems, highlighter yellow `#FFF1BF` for unclear lines, WhatsApp green `#128C4B` only for Share. One light theme; no dark mode.
+- **Colour.** Paper `#FAF6EC` background, white cards, ink `#16233F` text, ballpoint blue `#1F3FA6` for primary actions and the mic, stamp red `#C22F2F` for the bill number and rate problems, highlighter yellow `#FFF1BF` for unclear lines, WhatsApp green `#128C4B` only for Share. One light theme; no dark mode. (Superseded on 29 Nov by the "Raat + Diya" palette: midnight bars, brass and diya light around the same paper. See `docs/DESIGN.md`.)
 - **Marks as pen strokes.** Unclear line: highlighter fill plus the heard words. Changed from usual: blue chip "usually 2". Rate missing or old: red outlined rate. A price said in the order that looks off: highlighter fill plus the price spelt out. Every mark has text or an icon, never colour alone.
 - **Type.** Inter for Latin and all numbers (tabular figures, so amounts line up), Noto Sans Telugu and Noto Sans Devanagari for native script. Base size 16 px; item names 17 px; totals 28 px or more.
 - **Touch.** Targets at least 48 px. Primary action fixed at the bottom within thumb reach. Bottom sheets instead of new pages for edits.

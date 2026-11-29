@@ -3,13 +3,13 @@ import type { ReactNode } from "react";
 import { LANG_NAMES, translator } from "@/i18n";
 import type { StatusDTO } from "@/lib/api-types";
 
-/** A numbered step: the blue disc and its text. */
+/** A numbered step: the ink disc (brass on night) and its text. */
 function Step({ index, children }: { index: number; children: ReactNode }) {
   return (
     <li className="flex items-start gap-3">
       <span
         aria-hidden
-        className="num flex size-7 shrink-0 items-center justify-center rounded-full bg-pen text-caption font-semibold text-white"
+        className="num flex size-7 shrink-0 items-center justify-center rounded-full bg-pen text-caption font-semibold text-white on-night:bg-brass-light on-night:text-night"
       >
         {index}
       </span>
@@ -23,7 +23,7 @@ function ScreenLabel({ lang, children }: { lang: string; children: ReactNode }) 
   return (
     <span
       lang={lang}
-      className="mx-0.5 inline-block rounded-[6px] border border-rule-strong bg-card px-1.5 text-caption leading-6 font-semibold whitespace-nowrap text-ink"
+      className="mx-0.5 inline-block rounded-[6px] border border-rule-strong bg-card px-1.5 text-caption leading-6 font-semibold whitespace-nowrap text-ink on-night:border-gold/55 on-night:bg-white/[0.08] on-night:text-night-ink"
     >
       {children}
     </span>
@@ -45,12 +45,12 @@ export function HomeAside({ status }: { status: StatusDTO }) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
-        <p className="text-title font-semibold text-ink">{t("app.name")}</p>
+        <p className="text-title font-semibold text-ink on-night:text-night-ink">{t("app.name")}</p>
         <p>{t("home.asideIntro")}</p>
       </div>
       {lang === "en" ? (
         <div className="flex flex-col gap-3">
-          <p className="font-semibold text-ink">{t("home.asideTry")}</p>
+          <p className="font-semibold text-ink on-night:text-night-ink">{t("home.asideTry")}</p>
           <ol className="flex flex-col gap-3">
             {steps.map((step, index) => (
               <Step key={index} index={index + 1}>
@@ -63,7 +63,7 @@ export function HomeAside({ status }: { status: StatusDTO }) {
         // Telugu or Hindi shop: the three taps in English, each naming the label to tap as it appears
         // on screen, then where to switch the app to English.
         <div lang="en" className="flex flex-col gap-3">
-          <p className="font-semibold text-ink">{en("home.asideTry")}</p>
+          <p className="font-semibold text-ink on-night:text-night-ink">{en("home.asideTry")}</p>
           <ol className="flex flex-col gap-3">
             <Step index={1}>
               {en("home.asideStep1")} <ScreenLabel lang={lang}>{t("home.tileSample")}</ScreenLabel>
@@ -84,7 +84,7 @@ export function HomeAside({ status }: { status: StatusDTO }) {
         </div>
       )}
       <div className="flex flex-col gap-2">
-        <p className="font-semibold text-ink">{t("home.asideStatus")}</p>
+        <p className="font-semibold text-ink on-night:text-night-ink">{t("home.asideStatus")}</p>
         <ul className="flex flex-col gap-1.5 text-caption">
           <li>{status.speech === "sarvam" ? t("home.statusSpeechSarvam") : t("home.statusSpeechBrowser")}</li>
           <li>

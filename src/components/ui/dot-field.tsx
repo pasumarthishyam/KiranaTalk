@@ -6,9 +6,13 @@ import { cx } from "./cx";
 
 export type DotFieldMode = "idle" | "listening" | "rest";
 
+export type DotFieldTone = "paper" | "night";
+
 export interface DotFieldProps {
   /** idle: a ripple leaves the centre every few seconds. listening: the dots swell with the voice. */
   mode: DotFieldMode;
+  /** paper: ink fading to brass. night: lamp light, warm amber fading to dim brass. Default paper. */
+  tone?: DotFieldTone;
   /** Microphone loudness 0..1 while listening. */
   level?: number;
   /** Distance from the top of the field to the centre the dots fan out from, in px. */
@@ -32,31 +36,57 @@ const LISTEN_PERIOD = 1300;
 const FRAME_MS = 1000 / 30;
 
 type Rgb = readonly [number, number, number];
-const PEN: Rgb = [31, 63, 166];
-const STAMP: Rgb = [194, 47, 47];
-const GOLD: Rgb = [200, 144, 26];
 /** Colour steps from the centre outwards; few enough to precompute as strings. */
 const STEPS = 8;
 
-function ramp(from: Rgb, to: Rgb): string[] {
+/** `STEPS` colours from the centre to the edge, through any number of evenly spaced stops. */
+function ramp(...stops: Rgb[]): string[] {
   return Array.from({ length: STEPS }, (_, index) => {
-    const t = index / (STEPS - 1);
+    const position = (index / (STEPS - 1)) * (stops.length - 1);
+    const segment = Math.min(stops.length - 2, Math.floor(position));
+    const t = position - segment;
+    const from = stops[segment] ?? stops[0] ?? [0, 0, 0];
+    const to = stops[segment + 1] ?? from;
     const mix = (a: number, b: number) => Math.round(a + (b - a) * t);
     return `rgb(${mix(from[0], to[0])} ${mix(from[1], to[1])} ${mix(from[2], to[2])})`;
   });
 }
 
-const IDLE_RAMP = ramp(PEN, GOLD);
-const LIVE_RAMP = ramp(STAMP, GOLD);
+interface ToneStyle {
+  idle: string[];
+  live: string[];
+  /** How strongly the dots show at rest; lamp light on night reads a little brighter. */
+  restAlpha: number;
+  liveAlpha: number;
+}
+
+const TONES: Record<DotFieldTone, ToneStyle> = {
+  // Midnight-indigo ink (pen) to brass (gold); stamp red to brass while listening.
+  paper: {
+    idle: ramp([38, 53, 122], [201, 160, 82]),
+    live: ramp([194, 47, 47], [201, 160, 82]),
+    restAlpha: 0.5,
+    liveAlpha: 0.7,
+  },
+  // Diya light: warm amber by the mic, deep orange, then dim brass at the edge. Listening burns
+  // hotter: vermilion, diya orange, ember.
+  night: {
+    idle: ramp([255, 192, 98], [227, 154, 59], [138, 106, 58]),
+    live: ramp([255, 106, 61], [255, 138, 31], [184, 116, 46]),
+    restAlpha: 0.6,
+    liveAlpha: 0.8,
+  },
+};
 
 /**
- * The field of dots behind the hero mic: ink at the centre fading to ledger gold at the edge.
+ * The field of dots behind the hero mic: ink at the centre fading to brass at the edge on paper, or
+ * lamp light on the night band (`tone="night"`): amber by the mic fading to dim brass.
  * At rest it is still, and every few seconds one ripple travels outwards from the mic, which is
  * the invitation to tap. While listening the dots turn red, ripples leave the mic one after another
  * and the dots near it swell with the voice, so the speaker can see he is heard. Drawn on one small canvas at 30 frames a second, only while
  * something moves; with reduced motion it is a still pattern.
  */
-export function DotField({ mode, level = 0, centerY, clear = 64, className }: DotFieldProps) {
+export function DotField({ mode, tone = "paper", level = 0, centerY, clear = 64, className }: DotFieldProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const reduceMotion = useReducedMotion() ?? false;
   const live = useRef({ mode, level });
@@ -115,7 +145,8 @@ export function DotField({ mode, level = 0, centerY, clear = 64, className }: Do
       settled = !moving;
 
       context.clearRect(0, 0, width, height);
-      const colours = listening || energy > 0.05 ? LIVE_RAMP : IDLE_RAMP;
+      const style = TONES[tone];
+      const colours = listening || energy > 0.05 ? style.live : style.idle;
       const centreX = width / 2;
       const columns = Math.ceil(width / 2 / GAP);
       const time = sinceStart / 1000;
@@ -145,7 +176,7 @@ export function DotField({ mode, level = 0, centerY, clear = 64, className }: Do
           }
           lift *= floorFade;
 
-          const alpha = rest * (listening ? 0.7 : 0.5) + lift * 0.6;
+          const alpha = rest * (listening ? style.liveAlpha : style.restAlpha) + lift * 0.6;
           if (alpha < 0.012) continue;
           context.globalAlpha = Math.min(1, alpha);
           context.fillStyle = colours[Math.min(STEPS - 1, Math.floor(out * STEPS))] ?? colours[0] ?? "";
@@ -195,7 +226,7 @@ export function DotField({ mode, level = 0, centerY, clear = 64, className }: Do
       observer.disconnect();
       document.removeEventListener("visibilitychange", start);
     };
-  }, [centerY, clear, reduceMotion]);
+  }, [centerY, clear, reduceMotion, tone]);
 
   return <canvas ref={canvasRef} aria-hidden className={cx("pointer-events-none", className)} />;
 }

@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { billFontStack } from "@/bill/fonts";
-import { BILL_WIDTH, layoutBill, wrapText, type BillLayout, type TextCommand } from "@/bill/layout";
+import {
+  BILL_COLOURS,
+  BILL_WIDTH,
+  layoutBill,
+  wrapText,
+  type BillLayout,
+  type TextCommand,
+} from "@/bill/layout";
 import { FONTS, fakeMeasure, model } from "./fixtures";
 
 const texts = (layout: BillLayout, role?: string): TextCommand[] =>
@@ -151,7 +158,7 @@ describe("layoutBill", () => {
     expect(stamp?.kind).toBe("rect");
     const total = texts(layout, "total")[0]!;
     expect(total.font.startsWith("700 76px")).toBe(true);
-    expect(total.colour).toBe("#1F3FA6");
+    expect(total.colour).toBe(BILL_COLOURS.blue);
     expect(texts(layout, "shopName")[0]!.font.startsWith("700 54px")).toBe(true);
     const date = texts(layout, "date")[0]!;
     expect(date.align).toBe("right");

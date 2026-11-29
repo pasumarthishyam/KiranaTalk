@@ -44,7 +44,7 @@ export function DraftAside() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
-        <p className="text-title font-semibold text-ink">{t("draft.asideTitle")}</p>
+        <p className="text-title font-semibold text-ink on-night:text-night-ink">{t("draft.asideTitle")}</p>
         <p>{t("draft.asideIntro")}</p>
       </div>
       <ul className="flex flex-col gap-3">
@@ -65,7 +65,9 @@ export function BillAside() {
   const t = useT();
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-title font-semibold text-ink">{t("billScreen.asideTitle")}</p>
+      <p className="text-title font-semibold text-ink on-night:text-night-ink">
+        {t("billScreen.asideTitle")}
+      </p>
       <p>{t("billScreen.asideBody")}</p>
     </div>
   );

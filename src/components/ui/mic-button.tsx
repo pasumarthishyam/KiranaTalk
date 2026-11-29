@@ -86,13 +86,18 @@ export function MicButton({
     <span
       className={cx("relative inline-grid shrink-0 place-items-center", size === "hero" ? "m-8" : "m-1.5")}
     >
-      {/* Soft ring: blue at rest, red and breathing with the voice while listening. */}
+      {/*
+       * Soft ring: ink at rest, red and breathing with the voice while listening. On night it is lamp
+       * light: a brass glow at rest, a warm vermilion one while listening.
+       */}
       <motion.span
         aria-hidden
         className={cx(
           "pointer-events-none absolute rounded-full border transition-colors duration-200",
           dims.halo,
-          listening ? "border-stamp/25 bg-stamp-wash" : "border-pen-ring bg-pen-wash",
+          listening
+            ? "border-stamp/25 bg-stamp-wash on-night:border-stamp-night/45 on-night:bg-stamp-night/15"
+            : "border-pen-ring bg-pen-wash on-night:border-gold/60 on-night:bg-white/[0.04]",
         )}
         initial={false}
         animate={{ scale: haloScale, opacity: haloOpacity }}
@@ -111,7 +116,7 @@ export function MicButton({
       {state === "idle" ? (
         <span
           aria-hidden
-          className="pointer-events-none absolute inset-0 rounded-full border-2 border-pen opacity-0 motion-safe:animate-mic-invite"
+          className="pointer-events-none absolute inset-0 rounded-full border-2 border-pen opacity-0 motion-safe:animate-mic-invite on-night:border-diya-glow"
         />
       ) : null}
       <button
@@ -125,14 +130,18 @@ export function MicButton({
         aria-busy={working || undefined}
         aria-disabled={working || undefined}
         className={cx(
-          "relative grid select-none place-items-center rounded-full border transition-[background-color,border-color,scale] duration-150 ease-pen focus-visible:outline-offset-4",
+          // No border on the live faces (idle, listening): a border, even transparent, cut a thin
+          // ring into the face. Disabled and working draw a real one.
+          "relative grid select-none place-items-center rounded-full transition-[background-color,border-color,scale] duration-150 ease-pen focus-visible:outline-offset-4",
           dims.button,
-          disabled && "cursor-not-allowed border-rule-strong bg-paper-deep text-ink-mute",
-          working && "cursor-progress border-transparent bg-pen-deep text-white",
+          disabled &&
+            "cursor-not-allowed border border-rule-strong bg-paper-deep text-ink-mute on-night:border-white/15 on-night:bg-white/[0.06] on-night:text-night-mute",
+          working &&
+            "cursor-progress border border-transparent bg-pen-deep text-white on-night:border-gold/40 on-night:bg-night-raised",
           listening &&
-            "mic-face-live cursor-pointer border-transparent bg-stamp text-white hover:brightness-95 active:scale-[0.96]",
+            "mic-face-live cursor-pointer bg-stamp text-white hover:brightness-95 active:scale-[0.96]",
           state === "idle" &&
-            "mic-face cursor-pointer border-transparent bg-pen text-white hover:brightness-110 active:scale-[0.96] active:brightness-95",
+            "mic-face cursor-pointer bg-pen text-white hover:brightness-110 active:scale-[0.96] active:brightness-95 on-night:shadow-mic-night",
         )}
       >
         <AnimatePresence mode="popLayout" initial={false}>
