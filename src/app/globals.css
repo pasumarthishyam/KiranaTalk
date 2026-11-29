@@ -35,7 +35,7 @@
   --color-pen-ring: #d9dcec;
 
   /*
-   * Raat, the night: headers, the tab bar, Home's mic band and the desktop page. Raised and glow are
+   * Raat, the night: headers, the tab bar and Home's mic band. Raised and glow are
    * the lighter middle of a night gradient. Text on night is ivory (night-ink) or night-mute.
    */
   --color-night: #0e1430;
@@ -111,9 +111,11 @@
   --shadow-mic-live:
     0 14px 30px -10px rgb(214 58 42 / 0.6), 0 3px 6px rgb(18 24 51 / 0.18),
     inset 0 0 0 1px rgb(255 255 255 / 0.1), inset 0 -14px 22px -14px rgb(0 0 0 / 0.32);
-  /* A card that floats over the night band, and the app column on the night page. */
+  /* A card that floats over the night band. */
   --shadow-over-night: 0 22px 44px -20px rgb(8 12 30 / 0.55), 0 2px 6px rgb(8 12 30 / 0.1);
-  --shadow-column-night: 0 50px 110px rgb(0 0 0 / 0.5), 0 0 120px rgb(255 150 40 / 0.1);
+  /* The app column and the desktop note, hung on the light desktop wall. */
+  --shadow-column-desk: 0 44px 90px -28px rgb(14 20 48 / 0.5), 0 12px 28px -12px rgb(14 20 48 / 0.24);
+  --shadow-desk-note: 0 26px 54px -26px rgb(14 20 48 / 0.34), 0 2px 6px rgb(14 20 48 / 0.06);
 
   --ease-pen: cubic-bezier(0.22, 0.8, 0.26, 1);
   /* A little overshoot, for the few "done" moments only (the stamp). */
@@ -329,10 +331,113 @@
   );
 }
 
-/* The desktop page around the app column: a night sky, lit from above. */
-@utility night-sky {
-  background-color: var(--color-night);
-  background-image: radial-gradient(1300px 760px at 46% -8%, #26326c 0%, #121a40 48%, #0a0e24 100%);
+/*
+ * The desktop wall the app column hangs on (lg+ only; phones never see it). Light and Indian, so the
+ * midnight column stands out on it. `data-desk` picks one of five walls; `::before` and `::after`
+ * carry the pattern and any trim, painted under the column and the note.
+ */
+@utility desk-wall {
+  position: relative;
+  isolation: isolate;
+  background-attachment: fixed;
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  /* Chandan: sandalwood, a diya's warm glow behind the column, and a fine grid of muggu dots. */
+  &[data-desk="chandan"] {
+    background-color: #f3e7d0;
+    background-image:
+      radial-gradient(820px 640px at 50% 26%, rgb(255 160 60 / 0.36), rgb(255 160 60 / 0) 70%),
+      linear-gradient(180deg, #f9f1e2 0%, #eedfc2 100%);
+  }
+  &[data-desk="chandan"]::before {
+    background-image: radial-gradient(circle, rgb(170 124 50 / 0.45) 1.3px, transparent 1.9px);
+    background-size: 26px 26px;
+    mask-image: radial-gradient(ellipse 70% 80% at 50% 36%, transparent 25%, #000 80%);
+  }
+
+  /* Muggulu: a rice-flour kolam drawn on a washed clay doorstep. */
+  &[data-desk="muggulu"] {
+    background-color: #ecd3bf;
+    background-image: radial-gradient(1000px 760px at 50% 28%, #f6e5d7 0%, #ecd3bf 62%, #e2c1a8 100%);
+  }
+  &[data-desk="muggulu"]::before {
+    background: url("/desk/muggulu.svg") center top / 132px 132px;
+    opacity: 0.75;
+  }
+
+  /* Neel: a Jodhpur-blue wall in an indigo dabu block print. */
+  &[data-desk="neel"] {
+    background-color: #d8e3ef;
+    background-image: radial-gradient(1000px 760px at 50% 26%, #ebf1f8 0%, #d8e3ef 62%, #c8d7e9 100%);
+  }
+  &[data-desk="neel"]::before {
+    background: url("/desk/neel.svg") center top / 92px 92px;
+    opacity: 0.7;
+  }
+
+  /*
+   * Bahi-khata: the page of a shop's red ledger. Ruled lines, a double red rule at the head and in
+   * the margin, and the red cloth binding stitched along the left edge.
+   */
+  &[data-desk="bahi"] {
+    background-color: #f7efdc;
+    background-image:
+      linear-gradient(rgb(194 47 47 / 0.5), rgb(194 47 47 / 0.5)),
+      linear-gradient(rgb(194 47 47 / 0.5), rgb(194 47 47 / 0.5)),
+      repeating-linear-gradient(180deg, transparent 0 31px, rgb(38 53 122 / 0.12) 31px 32px);
+    background-size:
+      100% 1.5px,
+      100% 1.5px,
+      auto;
+    background-position:
+      0 18px,
+      0 23px,
+      0 0;
+    background-repeat: no-repeat, no-repeat, repeat;
+    background-attachment: scroll;
+  }
+  &[data-desk="bahi"]::before {
+    right: auto;
+    left: 104px;
+    width: 6px;
+    border-inline: 1.5px solid rgb(194 47 47 / 0.5);
+  }
+  &[data-desk="bahi"]::after {
+    right: auto;
+    width: 28px;
+    background:
+      repeating-linear-gradient(180deg, rgb(246 235 211 / 0.75) 0 9px, transparent 9px 18px) 13px 0 / 2px 100%
+        no-repeat,
+      #9c2424;
+    box-shadow: inset -4px 0 8px rgb(0 0 0 / 0.28);
+  }
+
+  /* Gulabi: a pink-city wall with a jaali screen, and a marigold and mango-leaf toran over the door. */
+  &[data-desk="gulabi"] {
+    background-color: #f1d2c5;
+    background-image: radial-gradient(1000px 760px at 50% 28%, #f9e6dd 0%, #f1d2c5 62%, #e8bfae 100%);
+  }
+  /* The column and the notes start below the toran, so it hangs whole above them. */
+  &[data-desk="gulabi"] {
+    padding-top: 76px;
+  }
+  &[data-desk="gulabi"]::before {
+    background: url("/desk/jaali.svg") center top / 56px 56px;
+  }
+  &[data-desk="gulabi"]::after {
+    bottom: auto;
+    height: 64px;
+    background: url("/desk/toran.svg") center top / 72px 60px repeat-x;
+    filter: drop-shadow(0 4px 3px rgb(110 40 20 / 0.2));
+  }
 }
 
 /* Bottom padding that clears the gesture bar on phones. */

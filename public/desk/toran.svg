@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="72" height="60" viewBox="0 0 72 60">
+  <defs>
+    <g id="marigold">
+      <circle r="8.4" fill="#ec8417"/>
+      <g fill="#f6a632">
+        <circle cx="0" cy="-5" r="3.3"/><circle cx="3.5" cy="-3.5" r="3.3"/><circle cx="5" cy="0" r="3.3"/><circle cx="3.5" cy="3.5" r="3.3"/>
+        <circle cx="0" cy="5" r="3.3"/><circle cx="-3.5" cy="3.5" r="3.3"/><circle cx="-5" cy="0" r="3.3"/><circle cx="-3.5" cy="-3.5" r="3.3"/>
+      </g>
+      <circle r="3.4" fill="#dc6a10"/>
+    </g>
+  </defs>
+  <path d="M0 5Q36 15 72 5" fill="none" stroke="#9c2424" stroke-width="2"/>
+  <path d="M18 8.8V40" stroke="#9c2424" stroke-width="1.2"/>
+  <use href="#marigold" x="18" y="19"/>
+  <use href="#marigold" x="18" y="36"/>
+  <path d="M54 8.8C62 18 62 36 54 52C46 36 46 18 54 8.8Z" fill="#3f7d3a"/>
+  <path d="M54 12V48" stroke="#2b5a28" stroke-width="1"/>
+</svg>

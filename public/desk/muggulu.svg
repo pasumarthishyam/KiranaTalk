@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <g fill="none" stroke="#fffaf2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.9">
+    <path d="M60 60C70 44 100 44 100 60C100 76 70 76 60 60C76 70 76 100 60 100C44 100 44 70 60 60C50 76 20 76 20 60C20 44 50 44 60 60C44 50 44 20 60 20C76 20 76 50 60 60Z"/>
+    <path d="M100 60C106 51 114 50 120 50M100 60C106 69 114 70 120 70M20 60C14 51 6 50 0 50M20 60C14 69 6 70 0 70"/>
+    <path d="M60 20C51 14 50 6 50 0M60 20C69 14 70 6 70 0M60 100C51 106 50 114 50 120M60 100C69 106 70 114 70 120"/>
+    <circle cx="0" cy="0" r="13"/><circle cx="120" cy="0" r="13"/><circle cx="0" cy="120" r="13"/><circle cx="120" cy="120" r="13"/>
+  </g>
+  <g fill="#fffaf2">
+    <circle cx="84" cy="60" r="2.4"/><circle cx="36" cy="60" r="2.4"/><circle cx="60" cy="84" r="2.4"/><circle cx="60" cy="36" r="2.4"/>
+    <circle cx="0" cy="0" r="2.6"/><circle cx="120" cy="0" r="2.6"/><circle cx="0" cy="120" r="2.6"/><circle cx="120" cy="120" r="2.6"/>
+    <circle cx="120" cy="60" r="2.2"/><circle cx="0" cy="60" r="2.2"/><circle cx="60" cy="0" r="2.2"/><circle cx="60" cy="120" r="2.2"/>
+  </g>
+</svg>

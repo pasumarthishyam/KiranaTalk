@@ -57,8 +57,11 @@ test("Home tells a reader what the app is and where to learn more", async ({ req
   const page = readPage(await (await request.get("/")).text());
   const text = page.text.join(" ");
   expect(text).toContain(shop.name);
-  // The desktop note is in the document on every screen size: three taps in English, and the way in.
-  expect(text).toContain("Try it in three taps");
+  // The desktop notes are in the document on every screen size, in English whatever the shop's
+  // language: what the app is, how to try it (speak a list or upload a voice note), and the way in.
+  expect(text).toContain("Kirana shops take orders as WhatsApp voice notes");
+  expect(text).toContain("Try it in three steps");
+  expect(text).toContain("upload a WhatsApp voice note");
   expect(text).toContain("About Kirana Talk");
   expect(page.links).toContain("/about");
   expect(page.description).toContain("It goes beyond dictation");

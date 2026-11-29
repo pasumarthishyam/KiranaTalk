@@ -1,5 +1,5 @@
 import { AboutLink } from "@/components/about/about-link";
-import { HomeAside } from "@/components/flow/home-aside";
+import { HomeAside, HomeIntro } from "@/components/flow/home-aside";
 import { HomeCapture } from "@/components/flow/home-capture";
 import { LanguageButton } from "@/components/flow/language-button";
 import { TodayOrders } from "@/components/flow/today-orders";
@@ -39,6 +39,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           actions={<LanguageButton current={lang} />}
         />
       }
+      intro={<HomeIntro />}
       aside={<HomeAside status={status} />}
       bottomBar={<TabBar active="orders" />}
       contentClassName="flex flex-col"

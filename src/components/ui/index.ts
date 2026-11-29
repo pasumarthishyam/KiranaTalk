@@ -1,6 +1,9 @@
 /** The Bill book component kit. Import from "@/components/ui". */
 export {
   AppShell,
+  DESK_WALL,
+  DeskNote,
+  DeskNoteHead,
   BottomBar,
   Header,
   type AppShellProps,

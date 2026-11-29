@@ -1,109 +1,148 @@
 import { ArrowRight, Globe } from "lucide-react";
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { LANG_NAMES, translator } from "@/i18n";
+import { Fragment, type ReactNode } from "react";
+import { DeskNote, DeskNoteHead } from "@/components/ui";
+import { HOME_NOTE, type ScreenLabelId } from "@/content/desk-notes";
+import type { Lang } from "@/engine/types";
+import { LANG_NAMES, translate, translator } from "@/i18n";
 import type { StatusDTO } from "@/lib/api-types";
 
-/** A numbered step: the ink disc (brass on night) and its text. */
-function Step({ index, children }: { index: number; children: ReactNode }) {
-  return (
-    <li className="flex items-start gap-3">
-      <span
-        aria-hidden
-        className="num flex size-7 shrink-0 items-center justify-center rounded-full bg-pen text-caption font-semibold text-white on-night:bg-brass-light on-night:text-night"
-      >
-        {index}
-      </span>
-      <span className="pt-0.5">{children}</span>
-    </li>
-  );
-}
-
-/** The exact label a judge will see on screen, in the shop's script, drawn as a small tag. */
-function ScreenLabel({ lang, children }: { lang: string; children: ReactNode }) {
+/** The exact label a reader will see on screen, in the shop's script, drawn as a small tag. */
+function ScreenLabel({ lang, children }: { lang: Lang; children: ReactNode }) {
   return (
     <span
       lang={lang}
-      className="mx-0.5 inline-block rounded-[6px] border border-rule-strong bg-card px-1.5 text-caption leading-6 font-semibold whitespace-nowrap text-ink on-night:border-gold/55 on-night:bg-white/[0.08] on-night:text-night-ink"
+      className="mx-0.5 inline-block rounded-[6px] border border-pen-ring bg-pen-wash px-1.5 text-caption leading-6 font-semibold whitespace-nowrap text-pen"
     >
       {children}
     </span>
   );
 }
 
+/** Fills each `{name}` in an English note with the on-screen label it names. */
+function WithLabels({ text, lang }: { text: string; lang: Lang }) {
+  const t = translator(lang);
+  const labels: Record<ScreenLabelId, ReactNode> = {
+    sayOrder: t("home.sayOrder"),
+    voiceNote: t("home.tileVoiceNote"),
+    sample: t("home.tileSample"),
+    shareBill: t("draft.shareBill"),
+    language: (
+      <>
+        <Globe size={13} strokeWidth={2.2} aria-hidden className="mr-1 inline-block align-[-2px]" />
+        {LANG_NAMES[lang]}
+      </>
+    ),
+  };
+  // split() with a capture group keeps the names at the odd indexes.
+  return text.split(/\{(\w+)\}/).map((part, index) =>
+    index % 2 === 1 && part in labels ? (
+      <ScreenLabel key={index} lang={lang}>
+        {labels[part as ScreenLabelId]}
+      </ScreenLabel>
+    ) : (
+      <Fragment key={index}>{part}</Fragment>
+    ),
+  );
+}
+
 /**
- * The desktop note beside Home: what this is, the three-tap demo, and which providers are live.
- * In a Telugu or Hindi shop it also gives the three taps in English, naming the on-screen labels in
- * the shop's script, so a judge who reads neither can follow the demo and find the language switch.
+ * The desktop card left of Home, in English whatever the shop's language is: what Kirana Talk is,
+ * in a few facts, and the way to the About page.
+ */
+export function HomeIntro() {
+  return (
+    <DeskNote>
+      <DeskNoteHead kicker={HOME_NOTE.kicker} title={HOME_NOTE.title} tagline={HOME_NOTE.tagline} />
+      <p className="text-ink-soft">{HOME_NOTE.intro}</p>
+      <ul className="flex flex-wrap gap-1.5" aria-label={HOME_NOTE.factsLabel}>
+        {HOME_NOTE.facts.map((fact) => (
+          <li
+            key={fact}
+            className="rounded-full border border-gold-soft bg-gold-wash px-2.5 py-0.5 text-caption font-medium text-ink-soft"
+          >
+            {fact}
+          </li>
+        ))}
+      </ul>
+      <p className="flex flex-col border-t border-rule pt-3">
+        <Link
+          href="/about"
+          className="inline-flex min-h-11 items-center gap-1.5 self-start font-semibold text-pen hover:underline"
+        >
+          {translate("en", "about.title")}
+          <ArrowRight size={16} strokeWidth={2.2} aria-hidden className="shrink-0" />
+        </Link>
+        <span className="text-caption text-ink-mute">{translate("en", "about.hint")}.</span>
+      </p>
+    </DeskNote>
+  );
+}
+
+/**
+ * The desktop card right of Home, in English: how to try it (say a list of items, or upload a voice
+ * note), and which providers are live. Each button it names is drawn as it appears on screen, in the
+ * shop's script, so a reader who knows neither Telugu nor Hindi can follow it.
  */
 export function HomeAside({ status }: { status: StatusDTO }) {
   const lang = status.shop.language;
-  const t = translator(lang);
-  const en = translator("en");
-  const steps = [t("home.asideStep1"), t("home.asideStep2"), t("home.asideStep3")];
-  // The language button is drawn inside the sentence, so split the copy where {lang} goes.
-  const [switchBefore = "", switchAfter = ""] = en("home.asideSwitch").split("{lang}");
+  const { running } = HOME_NOTE;
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-2">
-        <p className="text-title font-semibold text-ink on-night:text-night-ink">{t("app.name")}</p>
-        <p>{t("home.asideIntro")}</p>
-        {/* The page that explains the project, in English whatever the shop's language is. */}
-        <p lang="en" className="flex flex-col">
-          <Link
-            href="/about"
-            className="inline-flex min-h-11 items-center gap-1.5 self-start font-semibold text-pen hover:underline on-night:text-brass-light"
-          >
-            {en("about.title")}
-            <ArrowRight size={16} strokeWidth={2.2} aria-hidden className="shrink-0" />
-          </Link>
-          <span className="text-caption">{en("about.hint")}.</span>
-        </p>
-      </div>
-      {lang === "en" ? (
-        <div className="flex flex-col gap-3">
-          <p className="font-semibold text-ink on-night:text-night-ink">{t("home.asideTry")}</p>
-          <ol className="flex flex-col gap-3">
-            {steps.map((step, index) => (
-              <Step key={index} index={index + 1}>
-                {step}
-              </Step>
-            ))}
-          </ol>
-        </div>
-      ) : (
-        // Telugu or Hindi shop: the three taps in English, each naming the label to tap as it appears
-        // on screen, then where to switch the app to English.
-        <div lang="en" className="flex flex-col gap-3">
-          <p className="font-semibold text-ink on-night:text-night-ink">{en("home.asideTry")}</p>
-          <ol className="flex flex-col gap-3">
-            <Step index={1}>
-              {en("home.asideStep1")} <ScreenLabel lang={lang}>{t("home.tileSample")}</ScreenLabel>
-            </Step>
-            <Step index={2}>{en("home.asideStep2")}</Step>
-            <Step index={3}>
-              {en("home.asideStep3")} <ScreenLabel lang={lang}>{t("draft.shareBill")}</ScreenLabel>
-            </Step>
-          </ol>
-          <p className="text-caption">
-            {switchBefore}
-            <ScreenLabel lang={lang}>
-              <Globe size={13} strokeWidth={2.2} aria-hidden className="mr-1 inline-block align-[-2px]" />
-              {LANG_NAMES[lang]}
-            </ScreenLabel>
-            {switchAfter}
-          </p>
-        </div>
-      )}
-      <div className="flex flex-col gap-2">
-        <p className="font-semibold text-ink on-night:text-night-ink">{t("home.asideStatus")}</p>
-        <ul className="flex flex-col gap-1.5 text-caption">
-          <li>{status.speech === "sarvam" ? t("home.statusSpeechSarvam") : t("home.statusSpeechBrowser")}</li>
-          <li>
-            {status.understanding === "claude" ? t("home.statusMatchClaude") : t("home.statusMatchRules")}
+    <DeskNote>
+      <DeskNoteHead title={HOME_NOTE.tryTitle} />
+      <ol className="flex flex-col">
+        {HOME_NOTE.steps.map((step, index) => (
+          <li key={step.title} className="relative flex gap-3 pb-3 last:pb-0">
+            {/* A brass thread joins the numbers, like the stitches down a bill book's spine. */}
+            {index < HOME_NOTE.steps.length - 1 ? (
+              <span
+                aria-hidden
+                className="absolute top-8 bottom-1 left-[13px] border-l-2 border-dotted border-gold"
+              />
+            ) : null}
+            <span
+              aria-hidden
+              className="num flex size-7 shrink-0 items-center justify-center rounded-full bg-pen text-caption font-semibold text-white"
+            >
+              {index + 1}
+            </span>
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <p className="font-semibold text-ink">{step.title}</p>
+              <p className="text-ink-soft">
+                <WithLabels text={step.text} lang={lang} />
+              </p>
+              {"more" in step ? (
+                <p className="text-caption text-ink-mute">
+                  <WithLabels text={step.more} lang={lang} />
+                </p>
+              ) : null}
+            </div>
           </li>
-        </ul>
+        ))}
+      </ol>
+      <p className="rounded-control bg-gold-wash px-3 py-2 text-caption text-ink-soft">
+        <WithLabels text={HOME_NOTE.sample} lang={lang} />
+      </p>
+      {lang === "en" ? null : (
+        <p className="-mt-1 text-caption text-ink-mute">
+          <WithLabels text={HOME_NOTE.language} lang={lang} />
+        </p>
+      )}
+      <div className="flex flex-col gap-1.5 border-t border-rule pt-3">
+        <p className="text-caption font-semibold tracking-[0.08em] text-stamp uppercase">
+          {HOME_NOTE.runningTitle}
+        </p>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-caption">
+          <dt className="text-ink-mute">{running.speechLabel}</dt>
+          <dd className="font-medium text-ink">
+            {status.speech === "sarvam" ? running.speechSarvam : running.speechBrowser}
+          </dd>
+          <dt className="text-ink-mute">{running.matchLabel}</dt>
+          <dd className="font-medium text-ink">
+            {status.understanding === "claude" ? running.matchClaude : running.matchRules}
+          </dd>
+        </dl>
       </div>
-    </div>
+    </DeskNote>
   );
 }
