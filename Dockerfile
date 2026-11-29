@@ -50,7 +50,8 @@ COPY --chown=node:node drizzle ./drizzle
 COPY --chown=node:node seed ./seed
 RUN mkdir -p /data && chown node:node /data /app
 USER node
-VOLUME /data
+# No VOLUME line: hosts such as Railway refuse a Dockerfile that has one. Mount a volume at /data
+# from outside instead (docker-compose.yml does; on a host, attach its own volume there).
 EXPOSE 3000
 HEALTHCHECK --interval=10s --timeout=5s --start-period=20s --retries=6 \
   CMD node -e "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
