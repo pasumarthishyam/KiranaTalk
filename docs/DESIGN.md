@@ -200,7 +200,7 @@ Then five steps with step dots at the top and "Skip" always available:
 
 ### About `/about`
 
-A document, not a work screen: what the app does, who asked for it, one order worked into a bill, how it is built and what its limits are. It is for someone meeting the app for the first time (a judge, or an AI agent handed the live link) and is in English whatever the shop's language is; a Telugu or Hindi shop is told so in one line under the title.
+A document, not a work screen: what the app does, who asked for it, one order worked into a bill, how it is built and what comes next. It is for someone meeting the app for the first time (a judge, or an AI agent handed the live link) and is in English whatever the shop's language is; a Telugu or Hindi shop is told so in one line under the title.
 
 - **Sheet.** One paper sheet up to 860 px wide, centred on the night sky on wide screens like the app's column, full width on a phone. The usual night header: back arrow to Home, the title in ivory, and "Open the app" in brass from 640 px up.
 - **Lead.** A caption line, the tagline in total size, three short paragraphs (the last in ink, weight 500), four fact chips, then "Open the app" (primary) and "Read the source" (secondary), stacked on a phone.

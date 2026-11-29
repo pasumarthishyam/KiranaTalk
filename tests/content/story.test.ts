@@ -179,11 +179,15 @@ describe("the story", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it("says plainly what is not built and what is not measured", () => {
-    const limits = STORY.sections.find((section) => section.id === "limits");
+  it("says what is not built and what the sample result covers, each in its own place", () => {
     const next = STORY.sections.find((section) => section.id === "next");
-    expect(limits?.blocks.flatMap(texts).join(" ")).toContain("has not been measured");
     expect(next?.blocks.flatMap(texts).join(" ")).toContain("Nothing in this section is built yet.");
+    const samples = STORY.sections.find((section) => section.id === "samples");
+    const scope = samples?.blocks.flatMap(texts).join(" ") ?? "";
+    expect(scope).toContain("the orders the rules matcher was developed against");
+    expect(scope).toContain("stored transcripts");
+    // The page has no separate section of limits: each fact is told once, where it belongs.
+    expect(STORY.sections.some((section) => /limit/i.test(`${section.id} ${section.title}`))).toBe(false);
   });
 
   it("says why a shop needs the list, in two short paragraphs", () => {

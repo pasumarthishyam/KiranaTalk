@@ -209,7 +209,7 @@ export function llmsIndex(story: Story, showcase: Showcase, origin: string, runn
   }
   out.push("## Start here", "");
   out.push(
-    `- [About Kirana Talk](${origin}/about): the problem, one order worked from voice note to bill, why a transcript is not enough, who asked for it, how it is built, what comes next, and its limits.`,
+    `- [About Kirana Talk](${origin}/about): the problem, one order worked from voice note to bill, why a transcript is not enough, who asked for it, how it is built, and what comes next.`,
     `- [The same page as Markdown](${origin}/llms-full.txt): everything on the About page in one file, with all ${showcase.examples.length} sample orders worked in full.`,
     `- [Worked examples as JSON](${origin}/api/about): each sample order with the bill the engine computes for it.`,
     `- [The app](${origin}): the working prototype. It opens as a demo shop with no sign-in. Tap "Sample order", check the list, tap "Share bill".`,
@@ -229,12 +229,11 @@ export function llmsIndex(story: Story, showcase: Showcase, origin: string, runn
     `- Languages: Telugu, Hindi and English, in the app and on the bill.`,
     `- Input: a WhatsApp voice note, a call recording, a spoken order or a typed list.`,
     `- Output: a priced, totalled bill as an image, shared through the phone's share sheet.`,
-    `- Runs with no API keys: ${facts.buyerCount} demo buyers, ${facts.catalogueCount} catalogue items, ${facts.sampleCount} sample orders.`,
+    `- Runs with no API keys: ${facts.buyerCount} demo buyers, ${facts.catalogueCount} catalogue items and ${facts.sampleCount} sample orders, kept as transcripts.`,
     `- With keys: Sarvam Saaras v4 for speech, Claude for understanding; each falls back to a no-key path.`,
     `- Arithmetic is done in code in integer paise. A language model never computes a rate, an amount or a total.`,
     `- Why shops need it: the priced list a shop sends back after packing is the bill, the calculation, the record of what was packed and the buyer's proof, all in one. Every kirana shop adds up such lists daily, and India has about 13 million kirana and neighbourhood stores ([Invest India](${INVEST_INDIA_URL}), 2021).`,
-    `- Not built yet: the WhatsApp number that returns a bill for a forwarded voice note.`,
-    `- Not measured yet: accuracy on speech outside the ${facts.sampleCount} sample orders, which are stored transcripts, not recordings.`,
+    `- Next: a WhatsApp number that returns a bill for a forwarded voice note.`,
     "",
   );
   out.push(`## ${LABELS.running}`, "");

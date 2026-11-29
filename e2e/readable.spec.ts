@@ -61,7 +61,7 @@ test("Home tells a reader what the app is and where to learn more", async ({ req
   expect(text).toContain("Try it in three taps");
   expect(text).toContain("About Kirana Talk");
   expect(page.links).toContain("/about");
-  expect(page.description).toContain("It is not dictation");
+  expect(page.description).toContain("It goes beyond dictation");
 });
 
 test("the About page, its Markdown twin and the JSON agree on the worked bill", async ({ request }) => {
@@ -97,7 +97,7 @@ test("the About page, its Markdown twin and the JSON agree on the worked bill", 
     "Why every shop needs it",
     "Why a transcript is not enough",
     "Check it yourself",
-    "Limits, stated plainly",
+    "What comes next",
   ]) {
     expect(aboutText).toContain(heading);
   }

@@ -1,12 +1,12 @@
 # Kirana Talk: a map for agents
 
-Kirana Talk turns the orders a kirana shop receives (WhatsApp voice notes, recorded calls, spoken or typed lists in Telugu, Hindi and English) into priced, totalled bills ready to send on WhatsApp. It is not dictation: it matches each item to the shop's catalogue, fills in every buyer's usual quantities and rates, and does the arithmetic in code.
+Kirana Talk turns the orders a kirana shop receives (WhatsApp voice notes, recorded calls, spoken or typed lists in Telugu, Hindi and English) into priced, totalled bills ready to send on WhatsApp. It goes beyond dictation: it matches each item to the shop's catalogue, fills in every buyer's usual quantities and rates, and does the arithmetic in code.
 
 This section is a map of the repository for an agent reading or changing it.
 
 ## Read first
 
-- [`README.md`](README.md): what it does, one order worked into a bill, what works without keys, measured results and their limits.
+- [`README.md`](README.md): what it does, one order worked into a bill, what works without keys and measured results.
 - [`src/content/story.ts`](src/content/story.ts): the same story as data. The running app serves it at `/about`, `/llms.txt`, `/llms-full.txt` and `/api/about`.
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): the pipeline, the layers and the decisions behind them.
 - [`docs/KIRANA_TALK_SPEC.md`](docs/KIRANA_TALK_SPEC.md): scope, data model, engine rules, acceptance checks. [`docs/DESIGN.md`](docs/DESIGN.md): the design system and every screen.

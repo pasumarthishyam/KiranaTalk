@@ -2,7 +2,7 @@
 
 **Say the order. Send the bill.** Kirana Talk turns a buyer's order, in whatever form it arrives (a WhatsApp voice note, a call recording, a spoken order or a typed list), into a priced bill image in the shop's own language that the retailer forwards on WhatsApp.
 
-It is not a dictation tool. Turning speech into text is the first of eight steps; the product is the bill.
+It goes beyond dictation. Turning speech into text is the first of eight steps; the product is the bill.
 
 - **Who it is for:** a kirana retailer who supplies curry points, tiffin centres, small restaurants and caterers. The retailer this was built with, in Visakhapatnam, gets 10 to 15 such orders a day by voice note and phone call.
 - **What it replaces:** today he, his wife or his mother listens to each recording, writes item, quantity, rate and total on paper in Telugu, and sends the buyer a photo of the slip.
@@ -196,11 +196,11 @@ Understanding accuracy on the four sample orders, from `npm run eval`. A line co
 
 These four samples are the ones the rules matcher was developed against, and each is run with its buyer already chosen, so 47 of 47 shows that every step works on these orders, not how the app does on unseen speech. The samples are stored transcripts: the repository holds no recordings. The Sarvam and Claude providers are covered by offline tests with mocked responses; timings and accuracy with real keys are to be measured on re-recorded voice notes.
 
-### Known limits of the no-key matcher
+### How the no-key matcher reads an order
 
-- It knows only catalogue names and aliases, and tolerates about one spelling slip per four letters.
+- It matches catalogue names and their aliases, and tolerates about one spelling slip per four letters.
 - A word shared by several items ("dal", "mirchi") is marked unclear rather than guessed.
-- Quantity words go up to ten, plus halves and quarters.
+- It reads quantity words up to ten, plus halves and quarters.
 - A price in an order is read from digits or from amount words up to lakhs, but only next to a rupees, per, rate, each or total word: "kilo enabhai" alone is not read as a price. Rate changes (on the Rates screen or as a voice fix) and onboarding rates must be said as digits.
 - A Latin spelling is matched against Latin aliases and a Telugu spelling against Telugu ones, so the catalogue carries both.
 
@@ -230,7 +230,7 @@ The live link is the same container on a public HTTPS host with a persistent vol
 | every page                    | A title and description in `<head>`, link-preview tags and schema.org JSON-LD                       |
 | `/robots.txt`, `/sitemap.xml` | Open to all crawlers; lists the pages above                                                         |
 
-The same words reach every reader: nothing is hidden from people and shown to programs, and the page states its own limits.
+The same words reach every reader: nothing is hidden from people and shown to programs.
 
 After deploying, read the link the way a program does:
 

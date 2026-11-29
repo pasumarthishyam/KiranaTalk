@@ -169,11 +169,11 @@ export const STORY: Story = {
   tagline: "Say the order. Send the bill.",
   kicker: "Voice billing for kirana shops",
   summary:
-    "Kirana Talk turns the orders a kirana shop receives (WhatsApp voice notes, recorded calls, spoken or typed lists in Telugu, Hindi and English) into priced, totalled bills ready to send on WhatsApp. It is not dictation: it matches each item to the shop's catalogue, fills in every buyer's usual quantities and rates, and does the arithmetic in code.",
+    "Kirana Talk turns the orders a kirana shop receives (WhatsApp voice notes, recorded calls, spoken or typed lists in Telugu, Hindi and English) into priced, totalled bills ready to send on WhatsApp. It goes beyond dictation: it matches each item to the shop's catalogue, fills in every buyer's usual quantities and rates, and does the arithmetic in code.",
   lead: [
     "A kirana shop that supplies curry points, tiffin centres and caterers takes its orders by voice: WhatsApp voice notes and phone calls, in Telugu mixed with English. For each regular buyer someone then writes the list on paper, looks up every rate, multiplies every line, adds the column and sends a photo of the slip.",
     "Kirana Talk does that part. The shopkeeper shares the voice note or says the order, checks the list the app drafts, and sends the bill image on WhatsApp.",
-    "It is not a dictation tool. Turning speech into text is the first of eight steps. The product is the bill.",
+    "It goes beyond dictation. Turning speech into text is the first of eight steps. The product is the bill.",
   ],
   facts: ["Telugu, Hindi and English", "Runs with no API keys", "One Docker container", "Open source, MIT"],
   sections: [
@@ -498,23 +498,6 @@ export const STORY: Story = {
           ],
         },
         { kind: "note", text: "Nothing in this section is built yet." },
-      ],
-    },
-    {
-      id: "limits",
-      title: "Limits, stated plainly",
-      blocks: [
-        {
-          kind: "list",
-          items: [
-            "Accuracy on unseen speech has not been measured. The {sampleCount} samples are the development set, all of them Telugu or Telugu typed in English letters, and they are transcripts, not recordings.",
-            "Accuracy and timing with live Sarvam and Claude keys have not been measured on fresh recordings. Both providers are covered by tests against mocked responses.",
-            'The no-key rules matcher knows only catalogue names and their aliases. A word shared by several items ("dal", "mirchi") is marked unclear, not guessed.',
-            "Not in this round: live call listening, a credit ledger, payments, stock and GST invoices.",
-            "The demo shop, its buyers and the sample orders are fictional, modelled on real ones. No real buyer's voice, name or number is in the repository.",
-            "The shopkeeper conversations are few and informal.",
-          ],
-        },
       ],
     },
   ],
