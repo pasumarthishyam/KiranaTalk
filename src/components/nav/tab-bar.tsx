@@ -2,6 +2,7 @@
 
 import { IndianRupee, Menu, ReceiptText, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
+import { LinkPending } from "@/components/ui";
 import { useT } from "@/i18n/client";
 import type { MessageKey } from "@/i18n/index";
 
@@ -44,7 +45,10 @@ export function TabBar({ active }: { active: TabId }) {
                 {/* The open tab is marked like a ledger's page tab: a short ink bar on the top edge. */}
                 {isActive ? (
                   <span aria-hidden="true" className="bg-pen absolute top-0 h-[3px] w-10 rounded-b-full" />
-                ) : null}
+                ) : (
+                  // A tapped tab takes the same mark while its screen is on the way.
+                  <LinkPending edge="top" />
+                )}
                 <Icon aria-hidden="true" size={24} strokeWidth={isActive ? 2.25 : 1.75} />
                 <span className="leading-snug">{t(tab.label)}</span>
               </Link>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChevronRight, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cx } from "./cx";
+import { LinkPending } from "./link-pending";
 
 export interface ListRowProps {
   title: ReactNode;
@@ -76,7 +77,9 @@ export function ListRow({
 
   if (interactive && href !== undefined) {
     return (
-      <Link href={href} className={classes}>
+      <Link href={href} className={cx(classes, "relative")}>
+        {/* While the next screen is on its way, a pen bar runs down the row's left edge. */}
+        <LinkPending edge="left" />
         {body}
       </Link>
     );

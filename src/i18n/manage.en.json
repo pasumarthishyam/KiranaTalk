@@ -172,7 +172,6 @@
     "notFoundBody": "The link may be old. Your orders are safe.",
     "goHome": "Go to Orders",
     "errorTitle": "Something went wrong",
-    "errorBody": "Nothing you saved is lost. Try again, or go back to your orders.",
-    "loading": "Loading"
+    "errorBody": "Nothing you saved is lost. Try again, or go back to your orders."
   }
 }

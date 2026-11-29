@@ -32,6 +32,7 @@ export {
 } from "./feedback";
 export { NumberField, TextField, type NumberFieldProps, type TextFieldProps } from "./fields";
 export { Kolam, type KolamProps } from "./kolam";
+export { LinkPending, type LinkPendingProps } from "./link-pending";
 export { ListRow, type ListRowProps } from "./list-row";
 export {
   MicButton,
