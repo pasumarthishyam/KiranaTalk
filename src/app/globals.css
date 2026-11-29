@@ -341,26 +341,34 @@
  * kolam drawn on a shop's washed doorstep every morning, on light clay. Light, so the midnight column
  * stands out on it, and lit a little behind the column. The kolam (`public/desk/muggulu.svg`) is one
  * unbroken line: four-petal muggus joined tip to tip round their dots, with a loop at each crossing.
- * It is painted on `::before`, under the column and the notes.
+ *
+ * The wall stays still while the page scrolls: the light (`::before`) and the kolam (`::after`) are
+ * layers fixed to the window, painted under the column and the notes, so only the column and the
+ * notes move. Fixed layers, not `background-attachment: fixed`, which Safari ignores and which
+ * repaints the whole page on every scroll in Chrome.
  */
 @utility desk-wall {
   position: relative;
   isolation: isolate;
   background-color: var(--color-clay);
-  background-image: radial-gradient(
-    1000px 760px at 50% 28%,
-    var(--color-clay-light) 0%,
-    var(--color-clay) 62%,
-    var(--color-clay-deep) 100%
-  );
-  background-attachment: fixed;
 
-  &::before {
+  &::before,
+  &::after {
     content: "";
-    position: absolute;
+    position: fixed;
     inset: 0;
     z-index: -1;
     pointer-events: none;
+  }
+  &::before {
+    background-image: radial-gradient(
+      1000px 760px at 50% 28%,
+      var(--color-clay-light) 0%,
+      var(--color-clay) 62%,
+      var(--color-clay-deep) 100%
+    );
+  }
+  &::after {
     background: url("/desk/muggulu.svg") center top / 132px 132px;
     opacity: 0.75;
   }
