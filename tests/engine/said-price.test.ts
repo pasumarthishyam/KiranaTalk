@@ -136,6 +136,53 @@ describe("reading a said price", () => {
     expect(rice.saidPrice?.read).toBe("unit");
   });
 
+  it("reads an unworded price whose unit only repeats the quantity's as the price of that quantity", () => {
+    // "maida 0.5 kg ₹80" as a model may report it: unworded, with the quantity's unit on the price.
+    const half = one(
+      draftOf(
+        [line({ itemId: MAIDA, heard: "maida", qty: 0.5, unit: "kg", price: price(80, "unsaid", "kg") })],
+        withMaida(null),
+      ),
+    );
+    expect(priced(half)).toEqual([500, "kg", 16000, 8000, []]);
+    expect(half.saidPrice).toEqual({
+      paise: 8000,
+      basis: "unsaid",
+      unit: null,
+      read: "line",
+      forQtyMilli: 500,
+    });
+    // Exactly one kilo is the rate either way.
+    const kilo = one(
+      draftOf(
+        [line({ itemId: MAIDA, qty: 1, unit: "kg", price: price(80, "unsaid", "kg") })],
+        withMaida(null),
+      ),
+    );
+    expect(priced(kilo)).toEqual([1000, "kg", 8000, 8000, []]);
+    // A line kept as said is read the same way.
+    const said = one(
+      draftOf([line({ heard: "Palukul", qty: 0.5, unit: "kg", price: price(120, "unsaid", "kg") })]),
+    );
+    expect(priced(said)).toEqual([500, "kg", 24000, 12000, ["unclear"]]);
+    // A saved rate that fits the per-kilo reading better still marks the line for a look.
+    const doubtful = one(
+      draftOf(
+        [line({ itemId: MAIDA, qty: 2, unit: "kg", price: price(45, "unsaid", "kg") })],
+        withMaida(4600),
+      ),
+    );
+    expect(priced(doubtful)).toEqual([2000, "kg", 2250, 4500, ["rate_check"]]);
+    // A price worded per unit keeps its unit.
+    const worded = one(
+      draftOf(
+        [line({ itemId: MAIDA, qty: 0.5, unit: "kg", price: price(80, "unit", "kg") })],
+        withMaida(null),
+      ),
+    );
+    expect(priced(worded)).toEqual([500, "kg", 8000, 4000, []]);
+  });
+
   it("takes a price per packet, and the packet as the unit next to a said quantity", () => {
     // "rice 3, packet ki 1000": no unit with the 3, so the price's unit is the line's.
     const draft = draftOf([line({ itemId: ID.rice, qty: 3, price: price(1000, "unit", "packet") })]);

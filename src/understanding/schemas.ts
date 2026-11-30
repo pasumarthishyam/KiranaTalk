@@ -67,10 +67,10 @@ export const OrderOutputSchema = z.object({
           per: z
             .enum(SAID_BASES)
             .describe(
-              'unit: a word says it is the price of one unit ("kilo ki 80", "oka packet veyyi rupayalu", "80 per kg", "1000 each"). line: a word says it is the price of the whole quantity ("3 packets total 400"). unsaid: no word says which ("maida ara kilo 80 rupees", "paav kilo 30", "100 grams 20"); the quantity said with it goes in qty and unit, and the price is never turned into a per-kilo or per-unit price.',
+              'unit: a word says it is the price of one unit ("kilo ki 80", "oka packet veyyi rupayalu", "80 per kg", "1000 each"), or the unit is named again just before the price ("oil 3 packets, packet 140"). line: a word says it is the price of the whole quantity ("3 packets total 400"). unsaid: no word says which ("maida ara kilo 80 rupees", "paav kilo 30", "100 grams 20"); the quantity said with it goes in qty and unit, and the price is never turned into a per-kilo or per-unit price.',
             ),
           unit: unit.describe(
-            'For a per-unit price, the unit it is for ("kilo ki 80" -> kg, "packet ki 1000" -> packet). Null for a line or unsaid price.',
+            'For a per-unit price, the unit it is for ("kilo ki 80" -> kg, "packet ki 1000" -> packet, "packet 140" -> packet). Null for a line or unsaid price: the unit of the quantity is not the unit of the price.',
           ),
         })
         .nullable()

@@ -33,6 +33,18 @@ function carriedPrice(previous: LineRequest, before: Unit, next: Unit | null): S
   return { price: previous.price, ...(priceQty ? { priceQty } : {}) };
 }
 
+/**
+ * "kandi pappu 0.5 kg ₹70": an unworded price whose unit only repeats the unit of the quantity said
+ * with it tells nothing the quantity does not. It is the price of that quantity (₹70 for the half
+ * kilo), never a rate per unit, so the repeated unit is dropped and the price is read like any other
+ * unworded one. A unit of the price's own ("oil 3, packet 140") stays.
+ */
+function saidWith(price: SaidPrice, qtyMilli: number | null, unit: Unit | null): SaidPrice {
+  const repeated =
+    price.basis === "unsaid" && price.unit !== null && qtyMilli !== null && price.unit === unit;
+  return repeated ? { ...price, unit: null } : price;
+}
+
 /** The last usable price said inside a piece of unmatched text ("Palukul 0.5 kg ₹120"), if any. */
 function saidPriceIn(heard: string): SaidPrice | undefined {
   const phrase = findPricePhrases(quantityTokens(normaliseMoney(heard)))
@@ -75,7 +87,7 @@ export function buildDraft(input: BuildDraftInput): DraftLine[] {
     // A price keeps the quantity it was said with, so a later merge never changes what it was for.
     const own: SaidPart = line.price
       ? {
-          price: line.price,
+          price: saidWith(line.price, qtyMilli, line.unit),
           ...(qtyMilli !== null ? { priceQty: { qtyMilli, unit: line.unit } } : {}),
         }
       : {};

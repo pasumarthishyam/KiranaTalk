@@ -61,6 +61,8 @@ const positive = (qtyMilli: number | null | undefined): number | null =>
  * How a price is read when nobody forced it. A worded price is read as worded. An unworded one is
  * the amount for the quantity said with it ("maida ara kilo 80": ₹80 for the half kilo) unless it
  * carries its own unit, came with no quantity (or 0) or with exactly 1: then it is the rate per unit.
+ * A unit that only repeats the quantity's ("0.5 kg ₹80" reported with the price marked kg) is not
+ * the price's own: `buildDraft` drops it before the price gets here.
  */
 export function defaultSaidRead(price: SaidPrice, forQtyMilli: number | null): SaidRead {
   if (price.basis !== "unsaid") return price.basis;
