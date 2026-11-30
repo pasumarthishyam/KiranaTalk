@@ -235,6 +235,160 @@ describe("rules provider: interpretFix", () => {
   });
 });
 
+describe("rules provider: interpretFix on everyday speech", () => {
+  const draft = [
+    { itemId: ID.rice, heardText: "rice 2", qtyMilli: 2000, unit: "kg" as const },
+    { itemId: ID.sugar, heardText: "sugar", qtyMilli: 1000, unit: "kg" as const },
+    { itemId: null, heardText: "MTR Sambar", qtyMilli: 1000, unit: "piece" as const },
+    { itemId: null, heardText: "పలుకులు", qtyMilli: 500, unit: "kg" as const },
+  ];
+  const fix = (text: string) => rules.interpretFix({ text, lang: "te", catalogue: CATALOGUE, draft });
+
+  it("leaves out the words that only ask for the change", async () => {
+    expect(await fix("Change rice to five kilos.")).toMatchObject([
+      { op: "set_qty", itemId: ID.rice, qty: 5, unit: "kg" },
+    ]);
+    // "Make" is not Meal Maker.
+    expect(await fix("Make the sugar three kilos.")).toMatchObject([
+      { op: "set_qty", itemId: ID.sugar, qty: 3, unit: "kg" },
+    ]);
+    expect(await fix("బియ్యం ఐదు కిలోలు చేయండి.")).toMatchObject([
+      { op: "set_qty", itemId: ID.rice, qty: 5, unit: "kg" },
+    ]);
+    expect(await fix("चावल तीन किलो कर दो।")).toMatchObject([
+      { op: "set_qty", itemId: ID.rice, qty: 3, unit: "kg" },
+    ]);
+  });
+
+  it("reads a rate said in words, in Telugu, Hindi and English", async () => {
+    expect(await fix("Change the price of sugar to fifty rupees.")).toMatchObject([
+      { op: "set_rate", itemId: ID.sugar, ratePaise: 5000 },
+    ]);
+    expect(await fix("sugar rate one hundred and forty")).toMatchObject([
+      { op: "set_rate", itemId: ID.sugar, ratePaise: 14000 },
+    ]);
+    expect(await fix("బియ్యం రేటు అరవై రూపాయలు చేయండి.")).toMatchObject([
+      { op: "set_rate", itemId: ID.rice, ratePaise: 6000 },
+    ]);
+    expect(await fix("चावल का रेट पचपन रुपये कर दो।")).toMatchObject([
+      { op: "set_rate", itemId: ID.rice, ratePaise: 5500 },
+    ]);
+    // A number word that is a quantity stays one.
+    expect(await fix("rice two kilo")).toMatchObject([{ op: "set_qty", itemId: ID.rice, qty: 2 }]);
+  });
+
+  it("reads two fixes joined by a joining word, and keeps a spoken amount whole", async () => {
+    expect(await fix("Add one kg of salt and make the sugar rate 48.")).toMatchObject([
+      { op: "add", itemId: ID.salt, qty: 1, unit: "kg" },
+      { op: "set_rate", itemId: ID.sugar, ratePaise: 4800 },
+    ]);
+    expect(await fix("चावल तीन किलो कर दो और चीनी हटा दो।")).toMatchObject([
+      { op: "set_qty", itemId: ID.rice, qty: 3, unit: "kg" },
+      { op: "remove", itemId: ID.sugar },
+    ]);
+    expect(await fix("remove rice and sugar rate two hundred and ten rupees")).toMatchObject([
+      { op: "remove", itemId: ID.rice },
+      { op: "set_rate", itemId: ID.sugar, ratePaise: 21000 },
+    ]);
+  });
+
+  it("changes a line kept as said, found by its name", async () => {
+    expect(await fix("MTR Sambar 2 packets")).toEqual([
+      {
+        op: "set_qty",
+        itemId: null,
+        lineName: "MTR Sambar",
+        qty: 2,
+        unit: "packet",
+        heard: "MTR Sambar 2 packets",
+      },
+    ]);
+    expect(await fix("MTR Sambar rate 80")).toEqual([
+      { op: "set_rate", itemId: null, lineName: "MTR Sambar", ratePaise: 8000, heard: "MTR Sambar rate 80" },
+    ]);
+    expect(await fix("పలుకులు ధర నూట ముప్పై రూపాయలు చేయండి.")).toMatchObject([
+      { op: "set_rate", itemId: null, lineName: "పలుకులు", ratePaise: 13000 },
+    ]);
+    expect(await fix("పలుకులు 1 kg చేయండి.")).toMatchObject([
+      { op: "set_qty", itemId: null, lineName: "పలుకులు", qty: 1, unit: "kg" },
+    ]);
+    expect(await fix("MTR Sambar theeseyi")).toMatchObject([
+      { op: "remove", itemId: null, lineName: "MTR Sambar" },
+    ]);
+    expect(await fix("add 1 MTR Sambar")).toMatchObject([
+      { op: "add", itemId: null, name: "MTR Sambar", qty: 1 },
+    ]);
+  });
+
+  it("finds a line kept as said when the fix is heard in another script", async () => {
+    expect(await fix("Remove palukulu.")).toMatchObject([
+      { op: "remove", itemId: null, lineName: "పలుకులు" },
+    ]);
+    expect(await fix("MTR సాంబార్ రేటు 80")).toMatchObject([
+      { op: "set_rate", itemId: null, lineName: "MTR Sambar", ratePaise: 8000 },
+    ]);
+  });
+
+  it("adds an item that is in no list under its own name", async () => {
+    expect(await fix("Add 2 packets of Colgate paste.")).toMatchObject([
+      { op: "add", itemId: null, name: "Colgate paste", qty: 2, unit: "packet" },
+    ]);
+    expect(await fix("మ్యాగీ రెండు ప్యాకెట్లు యాడ్ చేయండి")).toMatchObject([
+      { op: "add", itemId: null, name: "మ్యాగీ", qty: 2, unit: "packet" },
+    ]);
+    expect(await fix("add 2 kg onions at 40 rupees")).toMatchObject([
+      { op: "add", itemId: null, name: "onions", qty: 2, unit: "kg" },
+    ]);
+    // Without "add", unknown words are chatter, whatever quantity comes with them.
+    expect(await fix("give him 2 kg more")).toEqual([]);
+    expect(await fix("the bill total is 2 kg")).toEqual([]);
+    expect(await fix("ఎలా ఉన్నారు?")).toEqual([]);
+    expect(await fix("hello, thank you")).toEqual([]);
+  });
+
+  it("keeps a number or a connector with 'and' in it whole", async () => {
+    expect(await fix("rice one and a half kilo")).toMatchObject([
+      { op: "set_qty", itemId: ID.rice, qty: 1.5, unit: "kg" },
+    ]);
+    expect(await fix("sugar 2 and a half kg")).toMatchObject([
+      { op: "set_qty", itemId: ID.sugar, qty: 2.5, unit: "kg" },
+    ]);
+    expect(await fix("chawal aur ek kilo")).toMatchObject([
+      { op: "set_qty", itemId: ID.rice, qty: 1, unit: "kg" },
+    ]);
+    expect(await fix("cheeni aur do kilo dena")).toMatchObject([
+      { op: "set_qty", itemId: ID.sugar, qty: 2, unit: "kg" },
+    ]);
+  });
+
+  it("reads a rate said in words beside a quantity in digits", async () => {
+    expect(await fix("rice 2 kilo two hundred rupees")).toMatchObject([
+      { op: "set_qty", itemId: ID.rice, qty: 2, unit: "kg" },
+      { op: "set_rate", itemId: ID.rice, ratePaise: 20000 },
+    ]);
+    expect(await fix("rice rate 2 hundred")).toMatchObject([
+      { op: "set_rate", itemId: ID.rice, ratePaise: 20000 },
+    ]);
+  });
+
+  it("leaves a listed item to the list when a line kept as said only shares a word with it", async () => {
+    const withSugarFree = [
+      { itemId: ID.rice, heardText: "rice", qtyMilli: 2000, unit: "kg" as const },
+      { itemId: null, heardText: "Sugar free", qtyMilli: 1000, unit: "piece" as const },
+    ];
+    const fixed = (text: string) =>
+      rules.interpretFix({ text, lang: "en", catalogue: CATALOGUE, draft: withSugarFree });
+    expect(await fixed("sugar 2 kg")).toMatchObject([{ op: "add", itemId: ID.sugar, qty: 2, unit: "kg" }]);
+    expect(await fixed("add sugar 2 kg")).toMatchObject([
+      { op: "add", itemId: ID.sugar, qty: 2, unit: "kg" },
+    ]);
+    // Its whole name still reaches the line.
+    expect(await fixed("sugar free 3")).toMatchObject([
+      { op: "set_qty", itemId: null, lineName: "Sugar free", qty: 3 },
+    ]);
+  });
+});
+
 describe("rules provider: extractOrder with prices", () => {
   it("attaches a price said after the order to its line", async () => {
     const result = await extract("Lalitha biyyam basta moodu packetlu, oka packet veyyi rupayalu", "te");

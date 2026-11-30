@@ -6,10 +6,14 @@
  * `set_qty` replaces a line's quantity; `add` on an item already on the bill goes on top of it in the
  * line's unit ("rice inko okati"), as in reconcile, and replaces it only when said in a unit that
  * cannot be converted to the line's.
+ *
+ * A line kept as said (no catalogue item, "MTR Sambar") is changed the same way, found by the name
+ * it carries on the bill: its quantity, its rate (for this bill only: there is no list to save it
+ * to) and its removal. Nothing prices it but a rate said for it, so in a new unit its rate goes.
  */
 import { lineAmountPaise, qtyToMilli } from "@/lib/money";
 import { PRICE_FLAGS } from "./flags";
-import { buildLine, qtyInUnit, reviewLine, unknownRequest } from "./line";
+import { buildLine, lineNameKey, qtyInUnit, reviewLine, unknownRequest } from "./line";
 import { usualFor, type DraftContext } from "./pricing";
 import { dropSaidPrice, withSaidQty } from "./said-price";
 import type { DraftLine, FixOp, LineFlag, Unit } from "./types";
@@ -22,20 +26,47 @@ export function applyFixOps(lines: DraftLine[], ops: FixOp[], ctx: DraftContext)
 
 const milliOf = (qty: number | null): number | null => (qty === null ? null : qtyToMilli(qty));
 
+/** True for a line kept as said under `name`. A blank name matches nothing. */
+const isSaidLine = (line: DraftLine, name: string): boolean =>
+  line.itemId === null && lineNameKey(name) !== "" && lineNameKey(line.heardText) === lineNameKey(name);
+
 function applyOne(draft: DraftLine[], op: FixOp, ctx: DraftContext): DraftLine[] {
   switch (op.op) {
     case "remove":
-      return draft.filter((line) => line.itemId !== op.itemId);
+      return op.itemId === null
+        ? draft.filter((line) => !isSaidLine(line, op.lineName))
+        : draft.filter((line) => line.itemId !== op.itemId);
     case "set_rate":
-      return draft.map((line) => (line.itemId === op.itemId ? withRate(line, op.ratePaise, ctx, []) : line));
+      return draft.map((line) =>
+        (op.itemId === null ? isSaidLine(line, op.lineName) : line.itemId === op.itemId)
+          ? withRate(line, op.ratePaise, ctx, [])
+          : line,
+      );
     case "set_qty":
-      return setQty(draft, op.itemId, milliOf(op.qty), op.unit, op.heard, 1, ctx);
+      return op.itemId === null
+        ? draft.map((line) =>
+            isSaidLine(line, op.lineName) ? saidLineQty(line, qtyToMilli(op.qty), op.unit, ctx) : line,
+          )
+        : setQty(draft, op.itemId, milliOf(op.qty), op.unit, op.heard, 1, ctx);
     case "add": {
       if (op.itemId === null) {
-        return [
-          ...draft,
-          buildLine(unknownRequest(op.heard, milliOf(op.qty), op.unit, op.confidence), ctx, draft.length),
-        ];
+        // "one more MTR Sambar": more of a line already kept as said goes on top of it. The name is
+        // tried whole first, so a line named with a number ("Dettol 500 ml") is found as it is named.
+        const named = draft.find((line) => isSaidLine(line, op.name ?? ""));
+        const request = unknownRequest(op.name ?? op.heard, milliOf(op.qty), op.unit, op.confidence);
+        const same = named ?? draft.find((line) => isSaidLine(line, request.heard));
+        if (same) {
+          const more = named ? milliOf(op.qty) : request.qtyMilli;
+          const unit = named ? op.unit : request.unit;
+          if (more === null) return draft;
+          const added = qtyInUnit(more, unit ?? same.unit, same.unit);
+          const next =
+            added === null
+              ? saidLineQty(same, more, unit, ctx)
+              : saidLineQty(same, same.qtyMilli + added, same.unit, ctx);
+          return draft.map((line) => (line === same ? next : line));
+        }
+        return [...draft, buildLine(request, ctx, draft.length)];
       }
       const existing = draft.find((line) => line.itemId === op.itemId);
       if (!existing) return setQty(draft, op.itemId, milliOf(op.qty), op.unit, op.heard, op.confidence, ctx);
@@ -45,6 +76,28 @@ function applyOne(draft: DraftLine[], op: FixOp, ctx: DraftContext): DraftLine[]
       return setQty(draft, op.itemId, existing.qtyMilli + added, existing.unit, op.heard, 1, ctx);
     }
   }
+}
+
+/**
+ * A new quantity (and unit) for a line kept as said. In the same unit its rate stays, and a price
+ * said in the order is scaled as said; in another unit the rate goes with the unit it was for, grams
+ * and kilos excepted (the quantity is converted instead and the line keeps its unit and rate).
+ */
+function saidLineQty(line: DraftLine, qtyMilli: number, unit: Unit | null, ctx: DraftContext): DraftLine {
+  const converted = unit === null ? qtyMilli : qtyInUnit(qtyMilli, unit, line.unit);
+  if (converted !== null) return review(withSaidQty(line, converted), ctx);
+  const dropped = dropSaidPrice(line);
+  return review(
+    {
+      ...dropped,
+      qtyMilli,
+      unit: unit ?? line.unit,
+      ratePaise: null,
+      amountPaise: 0,
+      flags: dropped.flags.filter((flag) => !PRICE_FLAGS.includes(flag)),
+    },
+    ctx,
+  );
 }
 
 function setQty(

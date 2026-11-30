@@ -153,9 +153,15 @@ export interface DraftTotals {
   canShare: boolean;
 }
 
+/**
+ * Which draft line a fix changes: a catalogue item, or a line kept as said (not in the shop's list)
+ * by the name it carries on the bill ("MTR Sambar"). `lineName` is only read when `itemId` is null.
+ */
+export type FixTarget = { itemId: number; lineName?: undefined } | { itemId: null; lineName: string };
+
 /** One change spoken against an existing draft ("rice okati", "sompu add cheyyi", "pappu rate 150"). */
 export type FixOp =
-  | { op: "set_qty"; itemId: number; qty: number; unit: Unit | null; heard: string }
+  | (FixTarget & { op: "set_qty"; qty: number; unit: Unit | null; heard: string })
   | {
       op: "add";
       itemId: number | null;
@@ -163,9 +169,14 @@ export type FixOp =
       unit: Unit | null;
       heard: string;
       confidence: number;
+      /**
+       * For an item not in the shop's list: its name alone, as said ("Maggi"), without the quantity
+       * and the words of the request. When absent the name is worked out from `heard`.
+       */
+      name?: string;
     }
-  | { op: "remove"; itemId: number; heard: string }
-  | { op: "set_rate"; itemId: number; ratePaise: number; heard: string };
+  | (FixTarget & { op: "remove"; heard: string })
+  | (FixTarget & { op: "set_rate"; ratePaise: number; heard: string });
 
 /** One spoken rate change ("pappu 150, oil 135"). */
 export interface RateUpdate {

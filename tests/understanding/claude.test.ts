@@ -122,50 +122,32 @@ describe("Claude provider: the four tasks", () => {
     expect(result.lines[0]?.heard).toBe("Sealar");
   });
 
+  /** One fix as Claude returns it; every field is always present. */
+  const fixOut = (fields: Record<string, unknown>) => ({
+    line: null,
+    item_id: null,
+    name: null,
+    qty: null,
+    unit: null,
+    rate: null,
+    heard: "",
+    confidence: 0.9,
+    ...fields,
+  });
+
   it("interpretFix maps each op, converts rupees to paise and drops ops on unknown items", async () => {
     const { provider } = claudeWith({
       stop_reason: "end_turn",
       parsed_output: {
         fixes: [
-          { op: "set_qty", item_id: 3, qty: 1, unit: null, rate: null, heard: "rice okati", confidence: 0.9 },
-          {
-            op: "add",
-            item_id: 7,
-            qty: null,
-            unit: null,
-            rate: null,
-            heard: "oil add cheyyi",
-            confidence: 0.8,
-          },
-          { op: "add", item_id: 404, qty: 1, unit: null, rate: null, heard: "Mtr", confidence: 0.7 },
-          {
-            op: "remove",
-            item_id: 12,
-            qty: null,
-            unit: null,
-            rate: null,
-            heard: "pappu theeseyi",
-            confidence: 0.9,
-          },
-          {
-            op: "set_rate",
-            item_id: 12,
-            qty: null,
-            unit: "kg",
-            rate: 150.5,
-            heard: "pappu rate 150.50",
-            confidence: 0.9,
-          },
-          {
-            op: "remove",
-            item_id: 404,
-            qty: null,
-            unit: null,
-            rate: null,
-            heard: "xyz vaddu",
-            confidence: 0.9,
-          },
-          { op: "set_qty", item_id: 3, qty: 0, unit: null, rate: null, heard: "rice zero", confidence: 0.9 },
+          fixOut({ op: "set_qty", line: 1, item_id: 3, qty: 1, heard: "rice okati" }),
+          fixOut({ op: "add", item_id: 7, heard: "oil add cheyyi", confidence: 0.8 }),
+          fixOut({ op: "add", item_id: 404, qty: 1, heard: "Mtr", confidence: 0.7 }),
+          fixOut({ op: "remove", item_id: 12, heard: "pappu theeseyi" }),
+          fixOut({ op: "set_rate", item_id: 12, unit: "kg", rate: 150.5, heard: "pappu rate 150.50" }),
+          fixOut({ op: "remove", item_id: 404, heard: "xyz vaddu" }),
+          fixOut({ op: "set_qty", item_id: 3, qty: 0, heard: "rice zero" }),
+          fixOut({ op: "set_rate", line: 9, item_id: null, rate: 80, heard: "no such line" }),
         ],
       },
     });
@@ -178,9 +160,156 @@ describe("Claude provider: the four tasks", () => {
     expect(ops).toEqual([
       { op: "set_qty", itemId: 3, qty: 1, unit: null, heard: "rice okati" },
       { op: "add", itemId: 7, qty: null, unit: null, heard: "oil add cheyyi", confidence: 0.8 },
-      { op: "add", itemId: null, qty: 1, unit: null, heard: "Mtr", confidence: 0 },
+      { op: "add", itemId: null, qty: 1, unit: null, heard: "Mtr", confidence: 0, name: "Mtr" },
       { op: "remove", itemId: 12, heard: "pappu theeseyi" },
       { op: "set_rate", itemId: 12, ratePaise: 15050, heard: "pappu rate 150.50" },
+    ]);
+  });
+
+  it("interpretFix reaches a line kept as said through its line number", async () => {
+    const { provider, parse } = claudeWith({
+      stop_reason: "end_turn",
+      parsed_output: {
+        fixes: [
+          fixOut({ op: "set_qty", line: 2, qty: 2, unit: "packet", heard: "MTR సాంబార్ 2 ప్యాకెట్లు" }),
+          fixOut({ op: "set_rate", line: 2, rate: 80, heard: "MTR సాంబార్ రేటు 80" }),
+          // A catalogue id beside the number of a line kept as said: the line on the bill wins.
+          fixOut({ op: "remove", line: 3, item_id: 12, heard: "palukulu vaddu" }),
+          // No real id, but the line has an item: the line's item is used.
+          fixOut({ op: "set_qty", line: 1, item_id: 404, qty: 5, unit: "kg", heard: "rice 5 kilo" }),
+          fixOut({ op: "add", line: 2, qty: 1, heard: "one more MTR Sambar" }),
+        ],
+      },
+    });
+    const ops = await provider.interpretFix({
+      text: "...",
+      lang: "te",
+      catalogue: CATALOGUE,
+      draft: [
+        { itemId: 3, heardText: "biyyam", qtyMilli: 2000, unit: "kg" },
+        { itemId: null, heardText: "MTR Sambar", qtyMilli: 1000, unit: "piece" },
+        { itemId: null, heardText: "పలుకులు", qtyMilli: 500, unit: "kg" },
+      ],
+    });
+    expect(ops).toEqual([
+      {
+        op: "set_qty",
+        itemId: null,
+        lineName: "MTR Sambar",
+        qty: 2,
+        unit: "packet",
+        heard: "MTR సాంబార్ 2 ప్యాకెట్లు",
+      },
+      { op: "set_rate", itemId: null, lineName: "MTR Sambar", ratePaise: 8000, heard: "MTR సాంబార్ రేటు 80" },
+      { op: "remove", itemId: null, lineName: "పలుకులు", heard: "palukulu vaddu" },
+      { op: "set_qty", itemId: 3, qty: 5, unit: "kg", heard: "rice 5 kilo" },
+      {
+        op: "add",
+        itemId: null,
+        qty: 1,
+        unit: null,
+        heard: "one more MTR Sambar",
+        confidence: 1,
+        name: "MTR Sambar",
+      },
+    ]);
+    // The draft goes to the model with its line numbers.
+    const message = parse.mock.calls[0]?.[0].messages[0]?.content;
+    expect(message).toContain("line | item_id | heard | qty unit");
+    expect(message).toContain("2 | null | MTR Sambar | 1 piece");
+  });
+
+  it("interpretFix keeps a draft line's name whole, and trusts a real id that is on the draft", async () => {
+    const { provider } = claudeWith({
+      stop_reason: "end_turn",
+      parsed_output: {
+        fixes: [
+          fixOut({ op: "add", line: 2, qty: 1, rate: 99, heard: "one more Dettol at 99" }),
+          // The line number and the id disagree: the id is checked and on the draft, so it wins.
+          fixOut({ op: "remove", line: 2, item_id: 3, heard: "rice vaddu" }),
+          fixOut({ op: "set_qty", line: 2.5, item_id: null, qty: 4, heard: "half a line" }),
+        ],
+      },
+    });
+    const ops = await provider.interpretFix({
+      text: "...",
+      lang: "en",
+      catalogue: CATALOGUE,
+      draft: [
+        { itemId: 3, heardText: "rice", qtyMilli: 2000, unit: "kg" },
+        { itemId: null, heardText: "Dettol 500 ml", qtyMilli: 1000, unit: "piece" },
+      ],
+    });
+    expect(ops).toEqual([
+      {
+        op: "add",
+        itemId: null,
+        qty: 1,
+        unit: null,
+        heard: "one more Dettol at 99",
+        confidence: 1,
+        name: "Dettol 500 ml",
+      },
+      {
+        op: "set_rate",
+        itemId: null,
+        lineName: "Dettol 500 ml",
+        ratePaise: 9900,
+        heard: "one more Dettol at 99",
+      },
+      { op: "remove", itemId: 3, heard: "rice vaddu" },
+    ]);
+  });
+
+  it("interpretFix names a new item by its name alone and keeps the rate said with it", async () => {
+    const { provider } = claudeWith({
+      stop_reason: "end_turn",
+      parsed_output: {
+        fixes: [
+          fixOut({
+            op: "add",
+            name: "మ్యాగీ",
+            qty: 2,
+            unit: "packet",
+            rate: 14,
+            heard: "మ్యాగీ రెండు ప్యాకెట్లు యాడ్ చేయండి, ఒక్కొక్కటి ₹14",
+            confidence: 0.8,
+          }),
+          fixOut({ op: "add", item_id: 7, qty: 1, unit: "l", rate: 140, heard: "oil 1 litre at 140" }),
+          // Said without "add": an item on neither the draft nor the catalogue, given with its name.
+          fixOut({ op: "set_qty", name: "Good Day", qty: 3, unit: "packet", heard: "Good Day 3 packets" }),
+        ],
+      },
+    });
+    const ops = await provider.interpretFix({ text: "...", lang: "te", catalogue: CATALOGUE, draft: [] });
+    expect(ops).toEqual([
+      {
+        op: "add",
+        itemId: null,
+        qty: 2,
+        unit: "packet",
+        heard: "మ్యాగీ రెండు ప్యాకెట్లు యాడ్ చేయండి, ఒక్కొక్కటి ₹14",
+        confidence: 0.8,
+        name: "మ్యాగీ",
+      },
+      {
+        op: "set_rate",
+        itemId: null,
+        lineName: "మ్యాగీ",
+        ratePaise: 1400,
+        heard: "మ్యాగీ రెండు ప్యాకెట్లు యాడ్ చేయండి, ఒక్కొక్కటి ₹14",
+      },
+      { op: "add", itemId: 7, qty: 1, unit: "l", heard: "oil 1 litre at 140", confidence: 0.9 },
+      { op: "set_rate", itemId: 7, ratePaise: 14000, heard: "oil 1 litre at 140" },
+      {
+        op: "add",
+        itemId: null,
+        qty: 3,
+        unit: "packet",
+        heard: "Good Day 3 packets",
+        confidence: 0.9,
+        name: "Good Day",
+      },
     ]);
   });
 

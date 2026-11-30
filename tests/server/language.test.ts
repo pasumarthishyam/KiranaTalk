@@ -191,19 +191,57 @@ describe("the list follows the language of the order", () => {
     expect(lineFor(order, itemIdByName(db, "Sugar")).name).toBe("चीनी");
   });
 
-  it("listens for a spoken fix in the order's language, and names what is not available in it", async () => {
+  it("hears a spoken fix in whatever language is spoken, and names what is not available in the order's", async () => {
     updateShop({ language: "en" }, db);
     const { order } = await createOrder({ kind: "text", text: TELUGU_ORDER }, db);
     const asked: TranscribeOptions[] = [];
     useNoKeyProviders(hearing("పంచదార 3 కిలోలు", "te", asked));
     const fixed = await applyVoiceFix(order.id, { filePath: "/tmp/fix.ogg" }, db);
-    expect(asked[0]?.lang).toBe("te");
+    expect(asked.map((options) => options.lang)).toEqual(["auto"]);
     expect(asked[0]?.keyterms).toContain("పంచదార");
     expect(lineFor(fixed.order, itemIdByName(db, "Sugar")).qtyMilli).toBe(3000);
 
     const sugar = lineFor(fixed.order, itemIdByName(db, "Sugar"));
     const after = editLines(order.id, [{ op: "remove", lineId: sugar.id, notAvailable: true }], db);
     expect(after.notAvailable).toEqual(["పంచదార"]);
+  });
+
+  it("applies a fix said in Hindi or English to a Telugu list", async () => {
+    const { order } = await createOrder({ kind: "text", text: TELUGU_ORDER }, db);
+    const sugar = itemIdByName(db, "Sugar");
+    useNoKeyProviders(hearing("चीनी तीन किलो कर दो।", "hi"));
+    const hindi = await applyVoiceFix(order.id, { filePath: "/tmp/fix.ogg" }, db);
+    expect(hindi.applied).toBe(1);
+    expect(lineFor(hindi.order, sugar).qtyMilli).toBe(3000);
+
+    useNoKeyProviders(hearing("Change sugar to 4 kilos.", "en"));
+    const english = await applyVoiceFix(order.id, { filePath: "/tmp/fix.ogg" }, db);
+    expect(english.applied).toBe(1);
+    expect(lineFor(english.order, sugar).qtyMilli).toBe(4000);
+    // The list stays in the language of the order.
+    expect(english.order.language).toBe("te");
+    expect(lineFor(english.order, sugar).name).toBe("పంచదార");
+  });
+
+  it("hears a fix again in the order's language when the provider names another language", async () => {
+    const { order } = await createOrder({ kind: "text", text: TELUGU_ORDER }, db);
+    const asked: TranscribeOptions[] = [];
+    setProvidersForTests({
+      speech: {
+        name: "sarvam",
+        transcribe: async (_path, options) => {
+          asked.push(options);
+          // Taken for Kannada when left to detect; right when told to listen for Telugu.
+          return options.lang === "auto"
+            ? { text: "ಪಂಚದಾರ 3 ಕಿಲೋ", lang: null }
+            : { text: "పంచదార 3 కిలోలు", lang: "te" };
+        },
+      },
+    });
+    const fixed = await applyVoiceFix(order.id, { filePath: "/tmp/fix.ogg" }, db);
+    expect(asked.map((options) => options.lang)).toEqual(["auto", "te"]);
+    expect(fixed.heard).toBe("పంచదార 3 కిలోలు");
+    expect(lineFor(fixed.order, itemIdByName(db, "Sugar")).qtyMilli).toBe(3000);
   });
 
   it("repeats a buyer's last order in the language that order was in", async () => {

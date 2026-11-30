@@ -215,7 +215,7 @@ These four samples are the ones the rules matcher was developed against, and eac
 - It matches catalogue names and their aliases, and tolerates about one spelling slip per four letters.
 - A word shared by several items ("dal", "mirchi") is marked unclear rather than guessed.
 - It reads quantity words up to ten, plus halves and quarters.
-- A price in an order is read from digits or from amount words up to lakhs, but only next to a rupees, per, rate, each or total word: "kilo enabhai" alone is not read as a price. Rate changes (on the Rates screen or as a voice fix) and onboarding rates must be said as digits.
+- A price in an order is read from digits or from amount words up to lakhs, but only next to a rupees, per, rate, each or total word: "kilo enabhai" alone is not read as a price. Rate changes on the Rates screen and onboarding rates must be said as digits. A rate said as a voice fix on a draft is read from digits, or from amount words next to a rate or rupees word ("sugar rate fifty", "pappu noota yabhai rupayalu").
 - A Latin spelling is matched against Latin aliases and a Telugu spelling against Telugu ones, so the catalogue carries both.
 
 ## Dependencies and what happens when they fail

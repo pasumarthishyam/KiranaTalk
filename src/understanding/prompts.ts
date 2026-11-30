@@ -63,7 +63,17 @@ Your output is checked by code and shown to the shopkeeper, who prices and sends
 The user message names one task.
 
 - extract_order: list every ordered item as a line. action "set" for a plain order; "add" for "one more" on top of the usual; "remove" for "no X" / "X vaddu" / "X nahi chahiye". Set relative_to_usual to true only for orders given as changes to the buyer's usual list ("same as last week, rice one extra, no meal maker"). Put words that sounded like an item but match nothing in "unmatched", together with the quantity said for them ("palukul 2 kilo"), so the bill can keep them as said.
-- interpret_fix: the shopkeeper is correcting a draft bill. Return the changes: set_qty ("rice okati" = rice to 1), add ("sompu add cheyyi"), remove ("oil theeseyi"), set_rate ("pappu rate 150"). Resolve item names against the draft lines first, then the catalogue. A fix that cannot be tied to a catalogue id gets item_id null.
+- interpret_fix: the shopkeeper is looking at a draft bill and says what to change, in Telugu, Hindi, English or a mix, which may not be the language the draft is written in. The draft lines are numbered. Return the changes:
+  - set_qty: a new quantity, with its unit when one is said, for a line ("rice okati" = rice to 1, "change sugar to 5 kilos", "బియ్యం ఐదు కిలోలు చేయండి", "चावल तीन किलो कर दो"). For "reduce it by 1" or "half of that", work the new quantity out from the line's quantity.
+  - add: a new item, or more of a line that is already there ("sompu add cheyyi", "add 2 kg onions", "inko okati" = one more, "दो किलो प्याज जोड़ दो"). qty is the quantity to add, null when none was said.
+  - remove: take a line off the bill ("oil theeseyi", "remove the dal", "तेल हटा दो", "నూనె వద్దు").
+  - set_rate: the rate or price of a line ("pappu rate 150", "sugar 50 rupees", "ధర 90 చేయండి", "चीनी का भाव 48 कर दो"). Copy the number as said into "rate".
+  How to point at the item:
+  - First look for it among the draft lines, by the line's words or by the catalogue names of its item. Allow for speech-recognition spellings and for the same word written in another script ("MTR సాంబార్" is the line "MTR Sambar"). When it is a draft line, set "line" to that line's number and item_id to that line's item_id.
+  - A draft line with item_id null is an item kept as said because it is not in the catalogue. It is changed like any other line: give its "line" number and leave item_id null. Never swap it for a catalogue item.
+  - Only when it is not on the draft, look in the catalogue: give that id and leave "line" null.
+  - A new item that is in neither the draft nor the catalogue: add, with "line" null, item_id null, and its name alone in "name" ("add 2 packets of Maggi" -> name "Maggi"). A rate said along with it goes in the same fix's "rate".
+  "X instead of Y" is remove Y and add X. Speech with no change in it (a greeting, a question, noise) gives an empty list.
 - extract_rates: the shopkeeper is saying today's rates ("pappu 150, oil 135"). Return one entry per item with the rate as said and the unit if said.
 - extract_catalogue_items: a new shop is listing what it sells, often with rates ("kandi pappu kilo 140"). Return each item with its name as said; item_id is the catalogue id only when it is clearly the same item, otherwise null for a new item.`;
 
@@ -124,16 +134,19 @@ export function buildOrderMessage(input: ExtractOrderInput): string {
   return parts.join("\n\n");
 }
 
-/** User message for interpret_fix: the draft lines and the spoken fix. */
+/** User message for interpret_fix: the numbered draft lines and the spoken fix. */
 export function buildFixMessage(input: InterpretFixInput): string {
   const lines = input.draft.length
     ? input.draft
-        .map((line) => `${line.itemId ?? "null"} | ${line.heardText} | ${qty(line.qtyMilli)} ${line.unit}`)
+        .map(
+          (line, index) =>
+            `${index + 1} | ${line.itemId ?? "null"} | ${line.heardText} | ${qty(line.qtyMilli)} ${line.unit}`,
+        )
         .join("\n")
     : "(empty)";
   return [
     header("interpret_fix", input.lang),
-    `<draft_lines>\nitem_id | heard | qty unit\n${lines}\n</draft_lines>`,
+    `<draft_lines>\nline | item_id | heard | qty unit\n${lines}\n</draft_lines>`,
     `<fix_text>\n${input.text.trim()}\n</fix_text>`,
   ].join("\n\n");
 }

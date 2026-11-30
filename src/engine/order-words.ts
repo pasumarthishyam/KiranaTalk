@@ -76,7 +76,12 @@ export const ACTION_WORDS: readonly {
   words: readonly string[];
 }[] = [
   { action: "remove", direction: "after", words: ["no", "remove", "minus", "without"] },
-  { action: "remove", direction: "either", words: ["cancel", "delete"] },
+  {
+    action: "remove",
+    direction: "either",
+    // The English words also arrive written in Telugu or Devanagari ("ఆయిల్ రిమూవ్ చేయి").
+    words: ["cancel", "delete", "రిమూవ్", "డిలీట్", "క్యాన్సిల్", "रिमूव", "डिलीट", "कैंसिल"],
+  },
   {
     action: "remove",
     direction: "before",
@@ -114,11 +119,26 @@ export const ACTION_WORDS: readonly {
     ],
   },
   { action: "add", direction: "after", words: ["plus"] },
-  { action: "add", direction: "either", words: ["add"] },
+  { action: "add", direction: "either", words: ["add", "యాడ్", "ఆడ్", "ऐड", "एड"] },
   {
     action: "add",
     direction: "before",
-    words: ["kalapandi", "kalupu", "kalapu", "kalipi", "కలపండి", "కలుపు", "jodo", "jod", "जोड़ो", "जोड़"],
+    words: [
+      "kalapandi",
+      "kalupu",
+      "kalapu",
+      "kalipi",
+      "కలపండి",
+      "కలుపు",
+      "cherchu",
+      "cherchandi",
+      "చేర్చు",
+      "చేర్చండి",
+      "jodo",
+      "jod",
+      "जोड़ो",
+      "जोड़",
+    ],
   },
 ];
 
@@ -167,6 +187,89 @@ export const CONNECTOR_WORDS: readonly string[] = [
   "మరియు",
   "కూడా",
 ];
+
+/**
+ * Words that only ask for a change in a spoken fix ("change rice to 5 kilos", "sugar rate 50 ga
+ * marchu", "चावल तीन किलो बदलो"). They never name an item, so a fix is read without them. Used for
+ * fixes only: in an order they are left to the matcher.
+ */
+export const FIX_REQUEST_WORDS: readonly string[] = [
+  // English
+  "change",
+  "changed",
+  "make",
+  "set",
+  "update",
+  "edit",
+  "modify",
+  "correct",
+  "quantity",
+  "qty",
+  "put",
+  "keep",
+  "it",
+  "its",
+  "into",
+  "at",
+  "from",
+  "should",
+  "be",
+  "instead",
+  "now",
+  // Telugu
+  "marchu",
+  "maarchu",
+  "marchandi",
+  "maarchandi",
+  "marchi",
+  "cheyali",
+  "pettu",
+  "ga",
+  "gaa",
+  "మార్చు",
+  "మార్చండి",
+  "మార్చి",
+  "మార్చాలి",
+  "చేయాలి",
+  "చెయ్యాలి",
+  "చెయ్యండి",
+  "చేసేయ్",
+  "పెట్టు",
+  "గా",
+  "చేంజ్",
+  "ఛేంజ్",
+  "అప్డేట్",
+  "క్వాంటిటీ",
+  // Hindi
+  "badlo",
+  "badal",
+  "badalo",
+  "badaldo",
+  "kardo",
+  "karna",
+  "kijiye",
+  "kariye",
+  "banao",
+  "bana",
+  "बदलो",
+  "बदल",
+  "बदलकर",
+  "करना",
+  "करदो",
+  "कीजिए",
+  "करिए",
+  "बनाओ",
+  "बना",
+  "चेंज",
+  "अपडेट",
+  "क्वांटिटी",
+];
+
+/**
+ * Words that join two fixes said in one breath ("add 1 kg onions and make the sugar rate 48"). A fix
+ * is split at them, unless they sit inside a number ("one hundred and forty").
+ */
+export const FIX_JOIN_WORDS: readonly string[] = ["and", "aur", "और", "mariyu", "మరియు"];
 
 /** Words that name a rate rather than an item ("pappu rate 150", "rates: ..."). */
 export const RATE_WORDS: readonly string[] = [
@@ -683,6 +786,11 @@ const ACTIONS = new Map(
   ),
 );
 
+const FIX_REQUESTS = nfcSet(FIX_REQUEST_WORDS);
+const FIX_JOINS = nfcSet(FIX_JOIN_WORDS);
+
+export const isFixRequestWord = (key: string): boolean => FIX_REQUESTS.has(key);
+export const isFixJoinWord = (key: string): boolean => FIX_JOINS.has(key);
 export const isFiller = (key: string): boolean => FILLERS.has(key);
 export const isRateWord = (key: string): boolean => RATES.has(key);
 export const isConnector = (key: string): boolean => CONNECTORS.has(key);

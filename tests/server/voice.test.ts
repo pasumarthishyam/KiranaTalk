@@ -5,7 +5,7 @@ import { count, eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Db } from "@/db/client";
 import { corrections, items, orders } from "@/db/schema";
-import { createOrder, applyVoiceFix } from "@/server/orders";
+import { createOrder, applyVoiceFix, getOrder } from "@/server/orders";
 import { setProvidersForTests } from "@/server/providers";
 import { applyRatesByVoice } from "@/server/rates";
 import {
@@ -20,9 +20,11 @@ import {
 } from "./helpers";
 
 let db: Db;
+let itemCount: number;
 
 beforeEach(() => {
   db = freshDb();
+  itemCount = db.select({ n: count() }).from(items).get()?.n ?? 0;
   useNoKeyProviders();
 });
 
@@ -31,6 +33,8 @@ afterEach(() => setProvidersForTests(null));
 function orderCount(): number {
   return db.select({ n: count() }).from(orders).get()?.n ?? 0;
 }
+
+const readOrder = (orderId: number) => getOrder(orderId, db).order;
 
 describe("audio without a speech key", () => {
   it("answers KEY_NOT_SET and saves no order", async () => {
@@ -76,6 +80,55 @@ describe("applyVoiceFix", () => {
     expect(usualRow(db, lakshmi, toor)?.lastRatePaise).toBe(16000);
     expect(db.select().from(items).where(eq(items.id, toor)).get()?.ratePaise).toBe(15000);
     expectConsistent(fixed.order);
+  });
+
+  it("changes a line that is not in the shop's list: its rate, its quantity, and takes it off", async () => {
+    const created = await createOrder({ kind: "text", text: "Rice 2\nPalukul 1 kg" }, db);
+    const said = () => readOrder(created.order.id).lines.find((line) => line.itemId === null);
+    expect(said()).toMatchObject({ name: "Palukul", qtyMilli: 1000, unit: "kg", ratePaise: null });
+    expect(readOrder(created.order.id).canShare).toBe(false);
+
+    const rated = await applyVoiceFix(
+      created.order.id,
+      { transcript: "Change the Palukul rate to 120 rupees." },
+      db,
+    );
+    expect(rated.applied).toBe(1);
+    expect(said()).toMatchObject({ qtyMilli: 1000, ratePaise: 12000, amountPaise: 12000 });
+    expect(rated.order.canShare).toBe(true);
+    expectConsistent(rated.order);
+    // Nothing to save the rate to: no item was made for it.
+    expect(db.select({ n: count() }).from(items).get()?.n).toBe(itemCount);
+
+    // Heard in Telugu script, for a line kept in Latin letters.
+    const more = await applyVoiceFix(created.order.id, { transcript: "పలుకుల్ 3 కిలోలు చేయండి." }, db);
+    expect(more.applied).toBe(1);
+    expect(said()).toMatchObject({ qtyMilli: 3000, unit: "kg", ratePaise: 12000, amountPaise: 36000 });
+    expectConsistent(more.order);
+
+    const rows = db.select().from(corrections).where(eq(corrections.orderId, created.order.id)).all();
+    expect(rows.map((row) => [row.field, row.newValue])).toEqual([
+      ["rate", "12000"],
+      ["qty", "3000"],
+    ]);
+
+    const removed = await applyVoiceFix(created.order.id, { transcript: "Palukul theeseyi" }, db);
+    expect(removed.applied).toBe(1);
+    expect(removed.order.lines.map((line) => line.itemId)).toEqual([itemIdByName(db, "Rice")]);
+  });
+
+  it("adds an item that is in no list under the name said, with no request words in it", async () => {
+    const created = await createOrder({ kind: "text", text: "Rice 2" }, db);
+    const fixed = await applyVoiceFix(
+      created.order.id,
+      { transcript: "Add 2 packets of Good Day biscuits and change rice to 5 kilos." },
+      db,
+    );
+    expect(fixed.applied).toBe(2);
+    expect(fixed.order.lines.map((line) => [line.itemId, line.name, line.qtyMilli, line.unit])).toEqual([
+      [itemIdByName(db, "Rice"), lineFor(fixed.order, itemIdByName(db, "Rice")).name, 5000, "kg"],
+      [null, "Good Day biscuits", 2000, "packet"],
+    ]);
   });
 
   it("answers NOTHING_HEARD for an empty fix", async () => {

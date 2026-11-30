@@ -124,11 +124,25 @@ export async function transcribeFile(
   keyterms: string[],
   db: Db = getDb(),
   lang: Lang | "auto" = getShop(db).language,
-): Promise<{ text: string; speechProvider: SpeechProviderName; lang: Lang | null }> {
+): Promise<{
+  text: string;
+  speechProvider: SpeechProviderName;
+  lang: Lang | null;
+  /**
+   * True when a provider that reports languages named none of the app's three: it heard another
+   * language, or could not tell. False for providers that never report one.
+   */
+  otherLanguage: boolean;
+}> {
   const { speech } = getProviders();
   try {
     const heard = await speech.transcribe(filePath, { lang, keyterms: keyterms.slice(0, MAX_KEYTERMS) });
-    return { text: heard.text.trim(), speechProvider: speech.name, lang: heard.lang ?? null };
+    return {
+      text: heard.text.trim(),
+      speechProvider: speech.name,
+      lang: heard.lang ?? null,
+      otherLanguage: heard.lang === null,
+    };
   } catch (error) {
     if (isAppError(error)) throw error;
     console.error("[speech] transcription failed", error);
@@ -928,6 +942,31 @@ export function editLines(orderId: number, edits: LineEdit[], db: Db = getDb()):
   return toOrderDTO(getOrderRow(orderId, db), db);
 }
 
+/**
+ * The words of a spoken fix. A recording is heard in whatever language is spoken, as a new order
+ * is: the retailer may read a Telugu list and say the change in Hindi or English, and heard as the
+ * wrong language the words come back as noise. When the speech provider names none of the app's
+ * languages (a short clip can be taken for a neighbouring one), the recording is heard once more as
+ * the list's language, and that answer is used unless it is empty.
+ */
+async function hearFix(input: VoiceInput, keyterms: () => string[], db: Db, listLang: Lang): Promise<string> {
+  if ("transcript" in input) return readVoiceInput(input, keyterms, db, listLang);
+  const terms = keyterms();
+  const first = await transcribeFile(input.filePath, terms, db, "auto");
+  let text = first.text;
+  if (first.otherLanguage) {
+    try {
+      const again = await transcribeFile(input.filePath, terms, db, listLang);
+      if (again.text !== "") text = again.text;
+    } catch (error) {
+      // The first hearing stands; a typed speech error is only worth raising when there is none.
+      if (text === "") throw error;
+    }
+  }
+  if (text === "") throw new AppError("NOTHING_HEARD", "Nothing was heard.");
+  return text;
+}
+
 /** "rice okati", "sompu add cheyyi", "oil theeseyi", "pappu rate 150", spoken against a draft. */
 export async function applyVoiceFix(
   orderId: number,
@@ -936,11 +975,11 @@ export async function applyVoiceFix(
 ): Promise<VoiceFixResult> {
   const row = getOrderRow(orderId, db);
   assertDraft(row.status);
-  // A fix is spoken against the list on screen, which is in the order's language.
+  // The list on screen is in the order's language; the fix may be said in any of the three.
   const language = listLanguage(row, getShop(db).language);
   const startRows = readLineRows(db, orderId);
 
-  const heard = await readVoiceInput(
+  const heard = await hearFix(
     input,
     () => {
       const byId = catalogueMap(loadCatalogue(db));
@@ -976,9 +1015,11 @@ export async function applyVoiceFix(
     const draftLines = before.map(rowToDraft);
 
     for (const op of ops) {
-      if (op.op !== "set_rate" || !byId.has(op.itemId)) continue;
+      // A rate for a line kept as said stays on this bill: there is no list entry to save it to.
+      if (op.op !== "set_rate" || op.itemId === null) continue;
+      const item = byId.get(op.itemId);
+      if (!item) continue;
       const onDraft = draftLines.find((line) => line.itemId === op.itemId);
-      const item = byId.get(op.itemId) as CatalogueItem;
       saveRate(
         db,
         current.buyerId,

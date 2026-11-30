@@ -39,6 +39,8 @@ export interface SegmentLine {
   heard: string;
   /** Folded item words, so a caller can re-match them against another catalogue. */
   words: string[];
+  /** The item's own words as said, without the quantity, price and add or remove words around them. */
+  name: string;
   qty: number | null;
   unit: Unit | null;
   action: LineAction;
@@ -709,6 +711,11 @@ function toLine(element: Element, tokens: readonly Token[], folded: readonly str
       .filter((raw) => raw !== "")
       .join(" "),
     words: folded.slice(element.start, element.end),
+    name: tokens
+      .slice(element.start, element.end)
+      .map((token) => token.raw)
+      .filter((raw) => raw !== "")
+      .join(" "),
     qty: oneUnit ? 1 : qty,
     unit: oneUnit ?? element.phrase?.unit ?? null,
     action: element.action,

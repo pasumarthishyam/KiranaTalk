@@ -219,7 +219,7 @@ Rules to put in the system prompt:
 5. If an item is named with no quantity, set `qty` to null. The engine fills it from the usual list.
 6. Keep `heard` in the script it was spoken or written in.
 
-The same provider also handles voice fixes on a draft ("rice okati", "sompu add cheyyi", "oil theeseyi", "pappu rate 150") and rate updates ("pappu 150, oil 135"). For rates it returns `[{item_id, rate, unit}]`.
+The same provider also handles voice fixes on a draft ("rice okati", "sompu add cheyyi", "oil theeseyi", "pappu rate 150") and rate updates ("pappu 150, oil 135"). A fix reaches any line on the draft, including one kept as said because it is not in the shop's list ("MTR Sambar rate 80"): its quantity, its rate for this bill, or its removal. A new item that is in no list is added under the name said. For rates it returns `[{item_id, rate, unit}]`.
 
 ### 7.4 Understanding provider: rules (no key)
 
@@ -324,7 +324,7 @@ Sharing in: on the deployed HTTPS link, add a web app manifest with a `share_tar
 
 - UI strings in `src/i18n/{te,hi,en}.json`. No hardcoded copy in components.
 - The shop's language decides the UI language. The shop's and buyers' names are shown in it too (a proofread name per language where stored, otherwise the typed name written in that script).
-- An order is in the language it was spoken or typed in, detected per order. Its draft list and its bill (item names, units, labels, shop and buyer names) use that language even when the app is set to another. When the language cannot be told ("rice 2, sugar 5"), the shop's language is used. A spoken fix to a draft is listened for in the order's language.
+- An order is in the language it was spoken or typed in, detected per order. Its draft list and its bill (item names, units, labels, shop and buyer names) use that language even when the app is set to another. When the language cannot be told ("rice 2, sugar 5"), the shop's language is used. A spoken fix to a draft is heard in whatever language is spoken (detected, as for a new order), so a Telugu list can be changed in Hindi or English and the other way round.
 - Item names on the Rates and Buyers screens use the shop's language; on a draft and its bill they use the order's language. Fall back to English name if a translation is missing.
 - Numbers use Western digits (0 to 9) in all languages. Currency shown as ₹.
 - All generated Telugu and Hindi copy and catalogue names are drafts. Put them in files the owner can proofread quickly; he is a native Telugu speaker.

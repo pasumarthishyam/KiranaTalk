@@ -49,6 +49,10 @@ export function qtyInUnit(qtyMilli: number, unit: Unit, target: Unit): number | 
   return null;
 }
 
+/** A line name for comparing: case, spacing and Unicode form do not matter. */
+export const lineNameKey = (name: string): string =>
+  name.normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim();
+
 /** Longest name a line kept as said may have (the line edit API accepts up to this). */
 export const MAX_LINE_NAME = 80;
 

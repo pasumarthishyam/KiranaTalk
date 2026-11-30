@@ -127,6 +127,39 @@ describe("buildDraft", () => {
     expect(draft[2]?.heardText).toHaveLength(80);
   });
 
+  it("puts unknown words on the bill once when a provider gives them as a line and as unmatched", () => {
+    const draft = buildDraft({
+      extract: result(
+        [
+          line({ heard: "పలుకులు", qty: 0.5, unit: "kg", confidence: 0.1 }),
+          line({ heard: "MTR Sambar", confidence: 0.2 }),
+        ],
+        { unmatched: ["పలుకులు 0.5 kg", "mtr sambar", "Sealar"] },
+      ),
+      ...ctx(),
+    });
+    expect(draft.map((row) => [row.heardText, row.qtyMilli, row.unit])).toEqual([
+      ["పలుకులు", 500, "kg"],
+      ["MTR Sambar", 1000, "piece"],
+      ["Sealar", 1000, "piece"],
+    ]);
+  });
+
+  it("prices unmatched words by the price said with them, and keeps it out of the name", () => {
+    const draft = buildDraft({
+      extract: result([], { unmatched: ["పలుకులు 0.5 kg ₹120", "MTR Sambar ₹75", "Sealar 2"] }),
+      ...ctx(),
+    });
+    expect(
+      draft.map((row) => [row.heardText, row.qtyMilli, row.unit, row.ratePaise, row.amountPaise]),
+    ).toEqual([
+      // ₹120 for the half kilo said with it.
+      ["పలుకులు", 500, "kg", 24000, 12000],
+      ["MTR Sambar", 1000, "piece", 7500, 7500],
+      ["Sealar", 2000, "piece", null, 0],
+    ]);
+  });
+
   it("keeps unmatched and low-confidence words as unclear lines", () => {
     const draft = buildDraft({
       extract: result(

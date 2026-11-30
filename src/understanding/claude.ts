@@ -64,7 +64,8 @@ export interface ClaudeTask<S extends z.ZodType, I extends { catalogue: readonly
   /** Always `zodOutputFormat(schema)`, built once so the compiled grammar stays identical across calls. */
   readonly format: ReturnType<typeof zodOutputFormat<S>>;
   buildMessage(input: I): string;
-  toResult(output: z.infer<S>, catalogue: readonly CatalogueItem[]): R;
+  /** Maps the validated answer to the engine type; `input` is what the task was asked about. */
+  toResult(output: z.infer<S>, input: I): R;
 }
 
 /** The only way to make a task: the output format is derived here from the task's own schema. */
@@ -75,7 +76,7 @@ export function defineTask<
 >(definition: {
   schema: S;
   buildMessage(input: I): string;
-  toResult(output: z.infer<S>, catalogue: readonly CatalogueItem[]): R;
+  toResult(output: z.infer<S>, input: I): R;
 }): ClaudeTask<S, I, R> {
   return {
     schema: definition.schema,
@@ -90,17 +91,17 @@ export const TASKS = {
   extractOrder: defineTask<typeof OrderOutputSchema, ExtractOrderInput, ExtractResult>({
     schema: OrderOutputSchema,
     buildMessage: buildOrderMessage,
-    toResult: toExtractResult,
+    toResult: (output, input) => toExtractResult(output, input.catalogue),
   }),
   interpretFix: defineTask<typeof FixOutputSchema, InterpretFixInput, FixOp[]>({
     schema: FixOutputSchema,
     buildMessage: buildFixMessage,
-    toResult: toFixOps,
+    toResult: (output, input) => toFixOps(output, input.catalogue, input.draft),
   }),
   extractRates: defineTask<typeof RatesOutputSchema, SpokenTextInput, RateUpdate[]>({
     schema: RatesOutputSchema,
     buildMessage: buildRatesMessage,
-    toResult: toRateUpdates,
+    toResult: (output, input) => toRateUpdates(output, input.catalogue),
   }),
   extractCatalogueItems: defineTask<
     typeof CatalogueItemsOutputSchema,
@@ -109,7 +110,7 @@ export const TASKS = {
   >({
     schema: CatalogueItemsOutputSchema,
     buildMessage: buildCatalogueItemsMessage,
-    toResult: toSpokenCatalogueItems,
+    toResult: (output, input) => toSpokenCatalogueItems(output, input.catalogue),
   }),
 } as const;
 
@@ -294,7 +295,7 @@ export function createClaudeProvider(options: ClaudeProviderOptions): AbortableU
         "Claude's answer did not match the expected shape.",
       );
     }
-    return task.toResult(parsed.data, input.catalogue);
+    return task.toResult(parsed.data, input);
   }
 
   return {

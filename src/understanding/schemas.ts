@@ -10,6 +10,7 @@
  */
 import { z } from "zod";
 
+import { unknownRequest } from "@/engine/line";
 import { isUsableSaidPrice } from "@/engine/said-price";
 import {
   LINE_ACTIONS,
@@ -19,6 +20,8 @@ import {
   type ExtractedLine,
   type ExtractResult,
   type FixOp,
+  type FixTarget,
+  type InterpretFixInput,
   type RateUpdate,
   type SaidPrice,
   type SpokenCatalogueItem,
@@ -86,13 +89,30 @@ export const FixOutputSchema = z.object({
   fixes: z.array(
     z.object({
       op: z.enum(FIX_OPS),
+      line: z
+        .number()
+        .nullable()
+        .describe(
+          "The number of the draft line this fix changes (first column of the draft lines), or null when the item is not on the draft yet.",
+        ),
       item_id: itemId,
-      qty: z.number().nullable().describe("For set_qty and add: the new quantity as spoken. Otherwise null."),
+      name: z
+        .string()
+        .nullable()
+        .describe(
+          'For add with item_id null and line null: the name of the new item alone, as said and in its original script ("Maggi"), without quantity, price or words like "add". Otherwise null.',
+        ),
+      qty: z
+        .number()
+        .nullable()
+        .describe("For set_qty: the new quantity. For add: the quantity to add, as spoken. Otherwise null."),
       unit,
       rate: z
         .number()
         .nullable()
-        .describe("For set_rate only: the rate in rupees exactly as spoken. Otherwise null."),
+        .describe(
+          "For set_rate: the rate in rupees exactly as spoken. For add: the rate per unit said together with the new item, when one was said. Otherwise null.",
+        ),
       heard,
       confidence,
     }),
@@ -188,45 +208,98 @@ export function toExtractResult(output: OrderOutput, catalogue: readonly Catalog
   };
 }
 
+type FixDraft = InterpretFixInput["draft"];
+
 /**
- * Fixes that must name an item (set_qty, remove, set_rate) are dropped when the id is not real;
- * an `add` with an unknown id stays as an unmatched line (null id, confidence 0) for the retailer.
+ * What a fix points at. A real catalogue id that is on the draft wins: it is checked against the
+ * catalogue and names one line. Otherwise the draft line the fix numbers wins when that line is kept
+ * as said (it has no catalogue item to go by) or when no real id came with it; otherwise the
+ * catalogue id. Null when the fix names neither.
  */
-export function toFixOps(output: FixOutput, catalogue: readonly CatalogueItem[]): FixOp[] {
+function fixTarget(fix: FixOutput["fixes"][number], draft: FixDraft, ids: Set<number>): FixTarget | null {
+  const id = checkId(fix.item_id, ids);
+  const at = fix.line !== null && Number.isInteger(fix.line) ? fix.line - 1 : -1;
+  const line = draft[at];
+  const idOnDraft = id !== null && draft.some((other) => other.itemId === id);
+  if (line && !idOnDraft && (line.itemId === null || id === null)) {
+    if (line.itemId !== null) return { itemId: line.itemId };
+    const lineName = clean(line.heardText);
+    return lineName === "" ? null : { itemId: null, lineName };
+  }
+  return id === null ? null : { itemId: id };
+}
+
+/** A spoken rate in paise, or null when none was said or it is not above zero. */
+function ratePaiseOf(rate: number | null): number | null {
+  const paise = rate === null ? null : rupeesToPaise(rate);
+  return paise !== null && paise > 0 ? paise : null;
+}
+
+/**
+ * Fixes to the engine's operations. A fix reaches its line through the draft line number or the
+ * catalogue id (`fixTarget`), so a line kept as said ("MTR Sambar", not in the shop's list) can be
+ * changed like any other. set_qty, remove and set_rate that point at nothing are dropped. An `add`
+ * that points at nothing is a new line kept as said, under the name given for it; a rate said with
+ * an `add` follows it as its own set_rate. A set_qty for an item on neither the draft nor the
+ * catalogue, given with a name, is taken as that `add`.
+ */
+export function toFixOps(
+  output: FixOutput,
+  catalogue: readonly CatalogueItem[],
+  draft: FixDraft = [],
+): FixOp[] {
   const ids = knownIds(catalogue);
   const ops: FixOp[] = [];
   for (const fix of output.fixes) {
-    const id = checkId(fix.item_id, ids);
+    const target = fixTarget(fix, draft, ids);
     const text = clean(fix.heard);
-    switch (fix.op) {
-      case "set_qty": {
-        const qty = positiveOrNull(fix.qty);
-        if (id !== null && qty !== null)
-          ops.push({ op: "set_qty", itemId: id, qty, unit: fix.unit, heard: text });
-        break;
-      }
-      case "add": {
-        const invented = fix.item_id !== null && id === null;
+    const qty = positiveOrNull(fix.qty);
+    const ratePaise = ratePaiseOf(fix.rate);
+    const newName = clean(fix.name ?? "");
+    const asAdd = fix.op === "add" || (fix.op === "set_qty" && target === null && newName !== "");
+    if (asAdd) {
+      if (target !== null && target.itemId !== null) {
         ops.push({
           op: "add",
-          itemId: id,
-          qty: positiveOrNull(fix.qty),
+          itemId: target.itemId,
+          qty,
           unit: fix.unit,
           heard: text,
-          confidence: invented ? 0 : clampConfidence(fix.confidence),
+          confidence: clampConfidence(fix.confidence),
         });
-        break;
+        if (ratePaise !== null) ops.push({ op: "set_rate", itemId: target.itemId, ratePaise, heard: text });
+        continue;
       }
+      // Not in the catalogue: more of a line kept as said, or a new one under the name as said.
+      // A line already on the draft keeps its name as it is ("Dettol 500 ml"); a new one is named as
+      // the engine will name it, so the rate said with it finds the line the add makes.
+      const invented = fix.item_id !== null;
+      const lineName =
+        target?.lineName ?? unknownRequest(newName === "" ? text : newName, null, null, 0).heard;
+      if (lineName === "") continue;
+      ops.push({
+        op: "add",
+        itemId: null,
+        qty,
+        unit: fix.unit,
+        heard: text,
+        confidence: target !== null ? 1 : invented ? 0 : clampConfidence(fix.confidence),
+        name: lineName,
+      });
+      if (ratePaise !== null) ops.push({ op: "set_rate", itemId: null, lineName, ratePaise, heard: text });
+      continue;
+    }
+    if (target === null) continue;
+    switch (fix.op) {
+      case "set_qty":
+        if (qty !== null) ops.push({ ...target, op: "set_qty", qty, unit: fix.unit, heard: text });
+        break;
       case "remove":
-        if (id !== null) ops.push({ op: "remove", itemId: id, heard: text });
+        ops.push({ ...target, op: "remove", heard: text });
         break;
-      case "set_rate": {
-        const ratePaise = fix.rate === null ? null : rupeesToPaise(fix.rate);
-        if (id !== null && ratePaise !== null && ratePaise > 0) {
-          ops.push({ op: "set_rate", itemId: id, ratePaise, heard: text });
-        }
+      case "set_rate":
+        if (ratePaise !== null) ops.push({ ...target, op: "set_rate", ratePaise, heard: text });
         break;
-      }
     }
   }
   return ops;

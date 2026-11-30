@@ -9,10 +9,11 @@
  * it overrides.
  */
 import { qtyToMilli } from "@/lib/money";
-import { buildLine, qtyInUnit, unknownRequest, type LineRequest } from "./line";
-import { withoutPriceWords } from "./order-prices";
+import { buildLine, lineNameKey, qtyInUnit, unknownRequest, type LineRequest } from "./line";
+import { findPricePhrases, normaliseMoney, withoutPriceWords } from "./order-prices";
+import { quantityTokens } from "./parse-quantity";
 import { usualFor, type DraftContext } from "./pricing";
-import { MIN_MATCH_CONFIDENCE, type DraftLine, type ExtractResult, type Unit } from "./types";
+import { MIN_MATCH_CONFIDENCE, type DraftLine, type ExtractResult, type SaidPrice, type Unit } from "./types";
 
 export interface BuildDraftInput extends DraftContext {
   extract: ExtractResult;
@@ -30,6 +31,16 @@ function carriedPrice(previous: LineRequest, before: Unit, next: Unit | null): S
   if (next !== null && qtyInUnit(1, before, next) === null) return {};
   const priceQty = previous.priceQty && { ...previous.priceQty, unit: previous.priceQty.unit ?? before };
   return { price: previous.price, ...(priceQty ? { priceQty } : {}) };
+}
+
+/** The last usable price said inside a piece of unmatched text ("Palukul 0.5 kg ₹120"), if any. */
+function saidPriceIn(heard: string): SaidPrice | undefined {
+  const phrase = findPricePhrases(quantityTokens(normaliseMoney(heard)))
+    .filter((found) => found.paise !== null)
+    .at(-1);
+  return phrase && phrase.paise !== null
+    ? { paise: phrase.paise, basis: phrase.basis, unit: phrase.unit }
+    : undefined;
 }
 
 /** Reconciles extracted lines with the buyer's usual list and prices them, in bill order. */
@@ -116,9 +127,25 @@ export function buildDraft(input: BuildDraftInput): DraftLine[] {
     else requests[at] = request;
   }
 
+  // A provider may give the same unknown words both as a line and as unmatched: one line on the
+  // bill, the line's. Two unmatched entries are both kept, as said.
+  const saidAsLines = new Set(
+    requests.filter((request) => request.itemId === null).map((request) => lineNameKey(request.heard)),
+  );
   for (const heard of extract.unmatched) {
-    const request = unknownRequest(heard, null, null, 0);
-    requests.push({ ...request, qtyMilli: request.qtyMilli ?? 1000 });
+    // "Palukul 0.5 kg ₹120": the price said with unmatched words is the line's price, not its name.
+    const price = saidPriceIn(heard);
+    const request = unknownRequest(price ? withoutPriceWords(heard, price.paise) : heard, null, null, 0);
+    if (saidAsLines.has(lineNameKey(request.heard))) continue;
+    const own: SaidPart = price
+      ? {
+          price,
+          ...(request.qtyMilli !== null
+            ? { priceQty: { qtyMilli: request.qtyMilli, unit: request.unit } }
+            : {}),
+        }
+      : {};
+    requests.push({ ...request, qtyMilli: request.qtyMilli ?? 1000, ...own });
   }
 
   return requests.map((request, position) => buildLine(request, input, position));
