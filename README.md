@@ -11,7 +11,7 @@ It goes beyond dictation. Turning speech into text is the first of eight steps; 
 
 |            |                                                                                                                                                                                           |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Demo video | _link to be added by the owner_                                                                                                                                                           |
+| Demo video | https://youtu.be/-lyphtazFWg                                                                                                                                                              |
 | Live link  | https://kiranatalk-production.up.railway.app (opens as a demo shop, no sign-in)                                                                                                           |
 | About page | https://kiranatalk-production.up.railway.app/about: this story with the bill computed live. Plain text for programs at [/llms.txt](https://kiranatalk-production.up.railway.app/llms.txt) |
 
