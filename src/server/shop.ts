@@ -1,4 +1,5 @@
 import { asc, eq } from "drizzle-orm";
+import { LIVE_URL } from "@/content/story";
 import { getDb, type Db } from "@/db/client";
 import { shops, type ShopRow } from "@/db/schema";
 import { localName } from "@/engine";
@@ -47,20 +48,23 @@ export function getShopLanguage(): Lang {
 }
 
 /** Which speech and matching providers the keys in the environment switch on. Needs no database. */
-export function liveProviders(env: Env = getEnv()): Pick<StatusDTO, "speech" | "understanding"> {
+export function liveProviders(env: Env = getEnv()): Pick<StatusDTO, "speech" | "understanding" | "liveUrl"> {
+  const speech = env.sarvamApiKey ? "sarvam" : "browser";
+  const understanding = env.anthropicApiKey ? "claude" : "rules";
   return {
-    speech: env.sarvamApiKey ? "sarvam" : "browser",
-    understanding: env.anthropicApiKey ? "claude" : "rules",
+    speech,
+    understanding,
+    // A copy that cannot transcribe a voice note points at the live one, unless it is the live one.
+    liveUrl: speech === "sarvam" || env.publicBaseUrl === LIVE_URL ? null : LIVE_URL,
   };
 }
 
 /** Which providers are live. Drives the demo-mode banner and the mic's capture path. */
 export function getStatus(env: Env = getEnv(), db: Db = getDb()): StatusDTO {
-  const { speech, understanding } = liveProviders(env);
+  const providers = liveProviders(env);
   return {
     shop: toShopDTO(getShop(db)),
-    speech,
-    understanding,
-    demoMode: speech !== "sarvam" || understanding !== "claude",
+    ...providers,
+    demoMode: providers.speech !== "sarvam" || providers.understanding !== "claude",
   };
 }

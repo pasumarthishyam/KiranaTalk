@@ -12,6 +12,7 @@ import { factsOf, llmsIndex, storyMarkdown } from "@/content/markdown";
 import {
   FEATURED_SAMPLE,
   INVEST_INDIA_URL,
+  LIVE_URL,
   REPO_URL,
   SAMPLE_NOTES,
   STORY,
@@ -393,6 +394,15 @@ describe("what this server is running", () => {
     for (const running of [NO_KEYS, WITH_KEYS]) {
       expect(runningLines(running).at(-1)).toContain("always use the rules matcher");
       expect(runningLines(running).at(-1)).toContain("stored transcripts");
+    }
+  });
+
+  it("points a copy without keys at the live app, and only that copy", () => {
+    const lines = runningLines({ ...NO_KEYS, liveUrl: LIVE_URL });
+    expect(lines.join(" ")).toContain(`[${new URL(LIVE_URL).host}](${LIVE_URL})`);
+    expect(lines.at(-1)).toContain("always use the rules matcher");
+    for (const running of [NO_KEYS, WITH_KEYS, { ...WITH_KEYS, liveUrl: null }]) {
+      expect(runningLines(running).join(" ")).not.toContain(LIVE_URL);
     }
   });
 

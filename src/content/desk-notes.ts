@@ -52,6 +52,8 @@ export const HOME_NOTE = {
     matchLabel: "Items",
     matchClaude: "Matched by Claude",
     matchRules: "Matched by built-in rules",
+    /** Followed by a link to the live app, on a copy that runs without keys. */
+    live: "Samples, typed lists and the mic work on this copy. Voice notes and Claude matching are on in the live app:",
   },
 } as const;
 

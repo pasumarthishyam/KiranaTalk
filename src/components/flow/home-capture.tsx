@@ -34,6 +34,8 @@ interface HomeCaptureProps {
   /** "record" when a speech key is set (audio goes to Sarvam), otherwise the browser's voice typing. */
   captureMode: VoiceMode;
   demoMode: boolean;
+  /** With no speech key, the public copy that has both keys on. Null on that copy itself. */
+  liveUrl: string | null;
   samples: SampleDTO[];
   hasOrders: boolean;
   /** `/?shared=<CODE>`: why a share from another app did not become an order. */
@@ -68,6 +70,7 @@ function looksLikeAudio(file: File): boolean {
 export function HomeCapture({
   captureMode,
   demoMode,
+  liveUrl,
   samples,
   hasOrders,
   sharedError,
@@ -323,7 +326,13 @@ export function HomeCapture({
         </Button>
       ) : (
         <>
-          {demoMode ? <Banner tone="info">{t("demo.banner")}</Banner> : null}
+          {demoMode && liveUrl ? (
+            <Banner tone="info" action={{ label: t("demo.openLive"), href: liveUrl, external: true }}>
+              {t("demo.bannerLive")}
+            </Banner>
+          ) : demoMode ? (
+            <Banner tone="info">{t("demo.banner")}</Banner>
+          ) : null}
           <div className="flex flex-col gap-3">
             <div className="grid grid-cols-3 gap-3">
               {/* WhatsApp's green and a chat bubble: forward a voice note (or a call recording) here. */}

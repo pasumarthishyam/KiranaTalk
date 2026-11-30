@@ -142,6 +142,19 @@ export function HomeAside({ status }: { status: StatusDTO }) {
             {status.understanding === "claude" ? running.matchClaude : running.matchRules}
           </dd>
         </dl>
+        {status.liveUrl ? (
+          <p className="text-caption text-ink-soft">
+            {running.live}{" "}
+            <a
+              href={status.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold break-all text-pen hover:underline"
+            >
+              {new URL(status.liveUrl).host}
+            </a>
+          </p>
+        ) : null}
       </div>
     </DeskNote>
   );

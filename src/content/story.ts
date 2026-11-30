@@ -18,6 +18,12 @@
 export const REPO_URL = "https://github.com/pasumarthishyam/KiranaTalk";
 
 /**
+ * The public copy, with the Sarvam and Claude keys switched on. A copy started without keys
+ * (`docker compose up` from a fresh clone) points here for the full voice path.
+ */
+export const LIVE_URL = "https://kiranatalk-production.up.railway.app";
+
+/**
  * The one outside figure the story quotes. Checked on 29 Nov 2026: the article (Invest India, 1 April
  * 2021) reads "consists of ~13 million Kirana and neighborhood stores".
  */

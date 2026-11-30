@@ -59,6 +59,8 @@
   },
   "demo": {
     "banner": "Demo mode: sample orders, typed lists and mic work. Add keys for audio files and smarter matching.",
+    "bannerLive": "Demo mode: sample orders, typed lists and mic work.",
+    "openLive": "Voice notes: open the live app",
     "basicMatching": "Basic matching"
   },
   "errors": {

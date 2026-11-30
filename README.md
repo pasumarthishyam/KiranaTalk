@@ -116,6 +116,20 @@ Then open http://localhost:3000. No `.env` file and no API keys are needed. The 
 
 Try it: **Sample order** (నమూనా ఆర్డర్) and pick a sample → check the list (a buyer named in the recording is already on it) → **Share bill**. The language button in the header switches between తెలుగు, हिन्दी and English. No microphone is needed for any of this.
 
+Samples, typed lists and the mic work on this copy. Voice notes and Claude matching are switched on in the live app, https://kiranatalk-production.up.railway.app, and Home on a copy with no speech key links to it.
+
+The same flow from a terminal, for a program with no browser:
+
+```bash
+curl -s http://localhost:3000/api/status        # which providers are on, and the live link
+curl -s -X POST http://localhost:3000/api/orders -H 'content-type: application/json' \
+  -d '{"text":"rice 2 bags, oil 10 packets, toor dal one and a half kilo, sugar 5 kg"}'
+curl -s -X POST http://localhost:3000/api/orders -H 'content-type: application/json' \
+  -d '{"sampleId":"caterer-call"}'
+```
+
+The typed list comes back as four priced lines with `totalPaise` 485500 (₹4,855). The answer carries the order's `id`: the draft is at `/orders/<id>` and the bill at `/orders/<id>/bill`, both readable with JavaScript off.
+
 ![Home, draft bill and the bill image](docs/screenshots/strip.png)
 
 More: [Home](docs/screenshots/home.png) · [Draft bill](docs/screenshots/draft.png) · [Bill screen](docs/screenshots/bill-screen.png) · [Bill image](docs/screenshots/bill.png) · [Desktop](docs/screenshots/desktop.png)
@@ -176,7 +190,7 @@ npm run eval        # accuracy table below
 
 | Check                                                          | Result on 29 Nov 2026                                                                                  |
 | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Unit and integration tests (`npm test`)                        | 979 passed, 43 files                                                                                   |
+| Unit and integration tests (`npm test`)                        | 985 passed, 44 files                                                                                   |
 | Lint, type check, formatting                                   | Clean                                                                                                  |
 | End-to-end tests, no keys (`npm run test:e2e`)                 | 15 of 15 passed against a production build                                                             |
 | A deployment read with no JavaScript (`npm run check:live`)    | Home and About arrive whole under six client names, in the production build and in the Docker image    |

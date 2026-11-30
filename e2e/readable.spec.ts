@@ -1,5 +1,6 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 import shop from "../seed/shop.json";
+import { LIVE_URL } from "../src/content/story";
 import { readPage } from "../src/lib/page-text";
 
 /**
@@ -65,6 +66,9 @@ test("Home tells a reader what the app is and where to learn more", async ({ req
   expect(text).toContain("About Kirana Talk");
   expect(page.links).toContain("/about");
   expect(page.description).toContain("It goes beyond dictation");
+  // This server has no keys, so Home also points at the copy that has both switched on.
+  expect(text).toContain("Voice notes and Claude matching are on in the live app");
+  expect(page.links).toContain(LIVE_URL);
 });
 
 test("the About page, its Markdown twin and the JSON agree on the worked bill", async ({ request }) => {
@@ -72,7 +76,7 @@ test("the About page, its Markdown twin and the JSON agree on the worked bill", 
     ok: boolean;
     data: {
       facts: { correctTotal: number; expectedTotal: number; sampleCount: number };
-      running: { speech: string; understanding: string };
+      running: { speech: string; understanding: string; liveUrl?: string | null };
       sameOrder: { agrees: boolean; variants: { total: string }[] };
       examples: {
         id: string;
@@ -111,7 +115,9 @@ test("the About page, its Markdown twin and the JSON agree on the worked bill", 
   expect(api.data.sameOrder.agrees).toBe(true);
   expect(api.data.sameOrder.variants).toHaveLength(6);
   expect(aboutText).toContain(`the same total, ${api.data.sameOrder.variants[0]?.total}.`);
-  expect(api.data.running).toEqual({ speech: "browser", understanding: "rules" });
+  // With no keys the server names the copy that has both on: in the JSON, on the page and in llms.txt.
+  expect(api.data.running).toEqual({ speech: "browser", understanding: "rules", liveUrl: LIVE_URL });
+  expect(aboutText).toContain("Claude matching are both switched on at");
 
   const full = await request.get("/llms-full.txt");
   expect(full.headers()["content-type"]).toContain("text/markdown");
@@ -124,6 +130,7 @@ test("the About page, its Markdown twin and the JSON agree on the worked bill", 
   const indexText = await index.text();
   expect(indexText.startsWith("# Kirana Talk\n")).toBe(true);
   expect(indexText).toContain(`(${origin}/about)`);
+  expect(indexText).toContain(`(${LIVE_URL})`);
 });
 
 test("robots.txt and the sitemap open the site to crawlers and agents", async ({ request }) => {

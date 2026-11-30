@@ -30,6 +30,8 @@ export interface StatusDTO {
   understanding: UnderstandingProviderName;
   /** True when either key is missing. */
   demoMode: boolean;
+  /** The public copy with both keys on, offered where no speech key is set. Null on that copy itself. */
+  liveUrl: string | null;
 }
 
 export interface ItemDTO {

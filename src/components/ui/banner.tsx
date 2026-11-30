@@ -1,5 +1,12 @@
 import Link from "next/link";
-import { CircleExclamationPoint, Info, TriangleExclamationPoint, X, type LucideIcon } from "lucide-react";
+import {
+  ArrowUpRight,
+  CircleExclamationPoint,
+  Info,
+  TriangleExclamationPoint,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { cx } from "./cx";
 
@@ -9,6 +16,8 @@ export interface BannerAction {
   label: string;
   onClick?: () => void;
   href?: string;
+  /** With `href`: a link that leaves the app. It opens in a new tab, so the screen stays open. */
+  external?: boolean;
 }
 
 export interface BannerProps {
@@ -81,7 +90,12 @@ export function Banner({
         <div className="text-body text-pretty">{children}</div>
         {action ? (
           <div className="-ml-3">
-            {action.href !== undefined ? (
+            {action.href !== undefined && action.external ? (
+              <a href={action.href} target="_blank" rel="noopener noreferrer" className={actionClasses}>
+                {action.label}
+                <ArrowUpRight size={18} strokeWidth={2.2} aria-hidden className="ml-1 shrink-0" />
+              </a>
+            ) : action.href !== undefined ? (
               <Link href={action.href} className={actionClasses}>
                 {action.label}
               </Link>

@@ -96,6 +96,8 @@ export function sameOrderRemark(showcase: Showcase): string {
 export interface Running {
   speech: "sarvam" | "browser";
   understanding: "claude" | "rules";
+  /** The public copy with both keys on. Set only on a server with no speech key that is not that copy. */
+  liveUrl?: string | null;
 }
 
 /**
@@ -110,6 +112,11 @@ export function runningLines(running: Running): string[] {
     running.understanding === "claude"
       ? "**Matching:** Claude reads new orders, with the rules matcher as its fallback."
       : "**Matching:** the built-in rules matcher. No Claude key is set on this server.",
+    ...(running.liveUrl
+      ? [
+          `**Live app:** Sarvam speech-to-text and Claude matching are both switched on at [${new URL(running.liveUrl).host}](${running.liveUrl}). A voice note or call recording shared there is transcribed and turned into a bill.`,
+        ]
+      : []),
     "**On this page:** the worked bills always use the rules matcher, so they are the same on every server. The sample voice notes and the call run from stored transcripts.",
   ];
 }

@@ -47,6 +47,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
       <HomeCapture
         captureMode={voiceModeFor(status.speech)}
         demoMode={status.demoMode}
+        liveUrl={status.liveUrl}
         samples={samples}
         hasOrders={orders.length > 0}
         sharedError={sharedErrorOf(shared)}

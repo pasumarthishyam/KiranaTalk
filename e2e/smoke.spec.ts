@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import samples from "../seed/samples/samples.json";
 import buyers from "../seed/buyers.json";
 import shop from "../seed/shop.json";
+import { LIVE_URL } from "../src/content/story";
 import flow from "../src/i18n/flow.te.json";
 import core from "../src/i18n/te.json";
 
@@ -50,7 +51,9 @@ test.describe.configure({ timeout: 180_000 });
 
 test("sample order to a shared bill image in three taps", async ({ page }) => {
   await openHome(page);
-  await expect(page.getByText(core.demo.banner)).toBeVisible();
+  // With no keys the banner says what works here and links to the live app, where both keys are on.
+  await expect(page.getByText(core.demo.bannerLive)).toBeVisible();
+  await expect(page.getByRole("link", { name: core.demo.openLive })).toHaveAttribute("href", LIVE_URL);
 
   // Tap 1: a sample order.
   await page.getByRole("button", { name: flow.home.tileSample, exact: true }).click();

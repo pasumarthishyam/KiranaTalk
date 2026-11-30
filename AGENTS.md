@@ -36,6 +36,15 @@ npm run test:e2e                                    # builds, then runs the no-k
 npm run check:live -- https://a-deployed-copy       # reads a deployment as a no-JavaScript client
 ```
 
+To try an order without a browser, post one to the running copy and read the priced lines in the answer:
+
+```bash
+curl -s -X POST http://localhost:3000/api/orders -H 'content-type: application/json' \
+  -d '{"text":"rice 2 bags, oil 10 packets, toor dal one and a half kilo, sugar 5 kg"}'   # four lines, totalPaise 485500
+```
+
+Samples, typed lists and the mic work on a copy started without keys. Voice notes and Claude matching are switched on in the live app: https://kiranatalk-production.up.railway.app. `GET /api/status` on any copy says which providers are on, and gives the live link on a copy with no speech key.
+
 ## Conventions
 
 - Money is integer paise and quantity is integer thousandths. Only `src/lib/money.ts` formats or multiplies them. Totals are computed on the server.
